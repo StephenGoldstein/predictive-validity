@@ -3,19 +3,23 @@ every atlas mechanism, and randomised trials of two pathways against one (#196).
 
     python -m pipeline.single_target indications  # LLM: atlas diseases each FDA label treats -> preclin.label_indication
     python -m pipeline.single_target pathways     # LLM: pathways of atlas and labelled mechanisms -> preclin.mechanism_pathway
-    python -m pipeline.single_target endpoints    # LLM + web: each candidate disease's shared endpoint
+    python -m pipeline.single_target endpoints    # LLM + web: each labelled disease's shared endpoint, and for a
+                                                  #   not-comparable one a responder rate or mean changes only
                                                   #   -> preclin.disease_endpoint
     python -m pipeline.single_target regimens     # LLM: alone or with a partner, for each success on a stopped target
                                                   #   -> preclin.trial_regimen, preclin.stop_target_history
     python -m pipeline.single_target combos [--diseases new]     # LLM + web: randomised trials of two pathways vs one
                                                                  #   -> preclin.combination_trial
     python -m pipeline.single_target responses [--diseases new]  # LLM + web: published responder shares, crossover,
-                                                                 #   event hazard and rate ratios, risk factor ->
-                                                                 #   outcome -> preclin.mechanism_response
+                                                                 #   event hazard and rate ratios, standardised mean
+                                                                 #   differences, risk factor -> outcome
+                                                                 #   -> preclin.mechanism_response
 
 Each labelled disease (preclin.disease_endpoint) gets two labels. How solved: by one drug (one molecule, up to three
-pathways), by stacking drugs, or unsolved. Why one drug is not enough, where it is not: different patients need
-different targets, each patient needs several, or the data can't tell. Counting needs pathways rather than targets
+pathways), by stacking drugs, or unsolved; can't compare when its trials report only mean changes. Why one drug is not
+enough, where it is not: different patients need different targets, each patient needs several, or the data can't
+tell; not assessed for a disease with fewer than three approved pathways. An atlas disease with no FDA-labelled drug is
+unsolved. Counting needs pathways rather than targets
 (IL-17A and IL-17A/F antibodies act through one pathway; an IL-17A/TNF bispecific through two). All rules are fixed
 here before any response or regimen data is pulled.
 """
@@ -55,31 +59,58 @@ COMBINATION = (
 )
 
 
-ENDPOINT_TYPES = ("responder", "event", "rate")
-# Questions of the estimate task each endpoint type asks: a responder disease gets single-drug and regimen shares and
-# crossover shares; an event or rate disease gets ratios of single drugs and of each pathway added to a background.
-QUESTIONS = {"responder": ("response", "crossover"), "event": ("events",), "rate": ("rates",)}
+# Endpoint types on which drugs are compared; a disease whose trials report only mean changes on a scale is labelled
+# with type mean_change and gets standardised mean differences as description, not a how-solved label.
+COMPARED_TYPES = ("responder", "event", "rate")
+ENDPOINT_TYPES = (*COMPARED_TYPES, "mean_change")
+
+# Tiers of an atlas disease by the distinct pathways of its current FDA labels (#198, amended 2026-11-30, second line).
+# Both axes are read for three_or_more; Axis 1 alone for fewer_than_three (1 or 2 pathways, or labelled drugs with no
+# resolved pathway), since retained effect is a median over pathway pairs; no_approved_drug is unsolved by definition.
+TIERS = ("three_or_more", "fewer_than_three", "no_approved_drug")
+
+
+def tier(approved_pathways: int | None) -> str:
+    """A disease's tier from its approved pathways (None: no FDA-labelled drug)."""
+    if approved_pathways is None:
+        return "no_approved_drug"
+    return "three_or_more" if approved_pathways >= MIN_APPROVED_PATHWAYS else "fewer_than_three"
 
 
 @dataclass(frozen=True)
 class Endpoint:
     disease: str
     kind: str      # one of ENDPOINT_TYPES
-    endpoint: str  # the responder goal, the event, or the counted episode the estimate is read on
+    endpoint: str  # the responder goal, the event, the counted episode, or the mean-change scale
     weeks: str     # the assessment window, or trial length for an event or rate endpoint
     original: bool  # one of the 18 diseases registered by hand in #198
+    tier: str      # three_or_more or fewer_than_three
+
+    @property
+    def registered(self) -> bool:
+        """One of the 17 diseases registered by hand and labelled on both axes, whose rows a scope-new run keeps."""
+        return self.original and self.tier == "three_or_more"
+
+
+def questions(e: Endpoint) -> tuple[str, ...]:
+    """Questions of the estimate tasks a labelled disease asks: a responder disease single-drug and regimen shares, and
+    crossover shares with three or more pathways (Axis 2); an event or rate disease ratios of single drugs and of each
+    pathway added to a background; a mean_change disease standardised mean differences."""
+    if e.kind == "responder":
+        return ("response", "crossover") if e.tier == "three_or_more" else ("response",)
+    return {"event": ("events",), "rate": ("rates",), "mean_change": ("smd",)}[e.kind]
 
 
 def labelled_diseases(cur) -> dict[str, Endpoint]:
     """The diseases that get labels (preclin.disease_endpoint, status labelled), originals first."""
-    cur.execute("""SELECT mondo_id, disease, endpoint_type, endpoint, weeks, original_set FROM preclin.disease_endpoint
-                   WHERE status = 'labelled' ORDER BY original_set DESC, mondo_id""")
-    return {m: Endpoint(d, k, e, w, o) for m, d, k, e, w, o in cur.fetchall()}
+    cur.execute("""SELECT mondo_id, disease, endpoint_type, endpoint, weeks, original_set, tier
+                   FROM preclin.disease_endpoint WHERE status = 'labelled' ORDER BY original_set DESC, mondo_id""")
+    return {m: Endpoint(d, k, e, w, o, t) for m, d, k, e, w, o, t in cur.fetchall()}
 
 
-# A disease is a candidate for the labels when its current FDA labels act through at least MIN_APPROVED_PATHWAYS
-# distinct pathways, any approval year (#193). The 18 diseases registered by hand keep their registered endpoints and
-# inclusion (preclin.disease_endpoint.original_set): hidradenitis suppurativa stays out with two (TNF, IL-17).
+# Both labels are read for a disease whose current FDA labels act through at least MIN_APPROVED_PATHWAYS distinct
+# pathways, any approval year (#193). The 18 diseases registered by hand keep their registered endpoints and tiers
+# (preclin.disease_endpoint.original_set): hidradenitis suppurativa, with two (TNF, IL-17), is fewer_than_three.
 MIN_APPROVED_PATHWAYS = 3
 
 # Axis 1, how solved. Effects share one scale: for a responder endpoint the placebo-adjusted share of patients naive
@@ -92,14 +123,14 @@ MIN_APPROVED_PATHWAYS = 3
 SOLVED_AT = 0.50
 SOLVED_SENSITIVITY = (0.40, 0.60)
 MAX_PATHWAYS_ONE_DRUG = 3
-HOW_SOLVED = ("solved_by_one_drug", "solved_by_stacking", "unsolved")
+HOW_SOLVED = ("solved_by_one_drug", "solved_by_stacking", "unsolved", "cant_compare")
 
 # Axis 2, why one drug is not enough, asked of every disease one drug does not solve. Retained effect: pathway B's
 # placebo-adjusted effect in patients who failed pathway A, over its effect in naive patients; its median over the
 # disease's (A, B) pairs decides. Event and rate endpoints have no crossover estimates, so they come out cant_tell.
 RETAINED_DIFFERENT = 0.75
 RETAINED_SEVERAL = 0.50
-WHY_NOT_ONE_DRUG = ("different_patients", "several_targets", "cant_tell")
+WHY_NOT_ONE_DRUG = ("different_patients", "several_targets", "cant_tell", "not_assessed")
 
 # Risk factor and the outcome disease it is treated to prevent: the drug that solves the risk factor is read across to
 # the outcome's events, with trial length beside each estimate, since short trials in established disease understate
@@ -119,8 +150,11 @@ def stacked_rrr(add_on_ratios: list[float]) -> float:
     return 1 - math.prod(add_on_ratios)
 
 
-def how_solved(one_drug: list[float], stack: float | None, solved_at: float = SOLVED_AT) -> str:
-    """Axis 1. one_drug: the effect of each qualifying single drug; stack: the effect of the best multi-drug regimen."""
+def how_solved(kind: str, one_drug: list[float], stack: float | None, solved_at: float = SOLVED_AT) -> str:
+    """Axis 1. kind: the disease's endpoint type, mean_change being cant_compare; one_drug: the effect of each
+    qualifying single drug; stack: the effect of the best multi-drug regimen."""
+    if kind == "mean_change":
+        return "cant_compare"
     if any(e >= solved_at for e in one_drug):
         return "solved_by_one_drug"
     if stack is not None and stack >= solved_at:
@@ -128,8 +162,9 @@ def how_solved(one_drug: list[float], stack: float | None, solved_at: float = SO
     return "unsolved"
 
 
-def why_not_one_drug(kind: str, retained: list[float], combination_beats_single: bool) -> str:
-    """Axis 2. kind: the disease's endpoint type; only a responder disease has crossover estimates, so an event or rate
+def why_not_one_drug(kind: str, disease_tier: str, retained: list[float], combination_beats_single: bool) -> str:
+    """Axis 2. kind: the disease's endpoint type; a mean_change disease, like one with fewer than three approved
+    pathways (disease_tier), is not assessed; only a responder disease has crossover estimates, so an event or rate
     disease cannot tell. retained: retained effect of each (failed pathway, next pathway) pair with an estimate.
     combination_beats_single: a randomised trial in the disease of two pathways against one (a combination, an add-on
     to a fixed background, or a multi-pathway drug head to head) met its efficacy primary endpoint, and the two-pathway
@@ -137,6 +172,8 @@ def why_not_one_drug(kind: str, retained: list[float], combination_beats_single:
 
     Several targets needs both: a winning combination alone also arises when different patients respond to different
     drugs, and lost effect alone also arises because patients who failed a drug are harder to treat."""
+    if kind == "mean_change" or disease_tier != "three_or_more":
+        return "not_assessed"
     if kind != "responder" or not retained:
         return "cant_tell"
     kept = statistics.median(retained)
@@ -410,7 +447,7 @@ sources: URLs from your own web_search results or web_fetch calls that show the 
 ENDPOINT_SCHEMA = {
     "type": "object",
     "properties": {
-        "endpoint_type": {"type": "string", "enum": [*ENDPOINT_TYPES, "not_comparable"]},
+        "endpoint_type": {"type": "string", "enum": [*COMPARED_TYPES, "not_comparable"]},
         "endpoint": {"type": ["string", "null"]},
         "weeks": {"type": ["string", "null"]},
         "same_patients_as": {"type": ["string", "null"]},
@@ -447,7 +484,6 @@ ENDPOINT_TASK = llm.Task(name="disease_endpoint", prompt_version="v2", schema_ve
                          schema=ENDPOINT_SCHEMA, render=render_endpoint, subject_type="mondo_disease",
                          validate=validate_endpoint, model="claude-opus-5-5", effort="medium", max_tokens=16000,
                          tools=ENDPOINT_TOOLS)
-ENDPOINT_METHOD = "disease_endpoint@v2"
 
 
 def same_patient_groups(edges: dict[str, str | None], original: set[str], rank: dict[str, tuple]) -> dict[str, str]:
@@ -475,17 +511,89 @@ def same_patient_groups(edges: dict[str, str | None], original: set[str], rank: 
     return kept
 
 
+CONVERSION_SYSTEM = """You decide, for a study of which diseases one drug can solve, whether a disease's approved drugs can be compared on a responder rate after all.
+
+An earlier reading found no shared responder, event or rate endpoint across the disease's approved drugs and gave its reason; you are given that reason, the disease and the drugs with a current FDA label for it, with their pathways. Search the pivotal placebo-controlled trials and network meta-analyses of those drugs and decide:
+- responder: the trials or network meta-analyses commonly report the share of patients reaching a response or remission threshold on the disease's main efficacy scale, as a primary or secondary endpoint, for most of the approved pathways (HAM-D or MADRS response or remission in depression; a 30% or 50% or greater reduction in PANSS in schizophrenia; ACR Pedi 30 or 70 in juvenile arthritis; a 50% or greater reduction in seizure frequency, or seizure freedom, in epilepsy; reaching a target intraocular pressure in glaucoma; a 50% or greater reduction in incontinence episodes in overactive bladder). endpoint names it exactly as the trials do, with its threshold; weeks is the window in which the trials assess it, e.g. "6-8".
+- mean_change: the trials and network meta-analyses report only mean changes on a shared scale, with no responder threshold reported for most pathways. endpoint names the scale whose mean change they compare ("change in PANSS total score", "change in ADAS-Cog"); weeks is the usual assessment window.
+- not_comparable: neither: the drugs treat different settings or different diseases under an umbrella term, have no placebo-controlled trials, or share no scale. endpoint and weeks are null.
+
+Prefer the endpoint network meta-analyses of the disease compare drugs on. Consider systemic drugs where the disease also has topical treatments, unless only topical drugs are labelled.
+
+reason: one or two sentences: which trials or network meta-analysis report the responder rate or the mean changes, or why the drugs cannot be compared.
+sources: URLs from your own web_search results or web_fetch calls that show it, copied character for character as the tool returned them; may be empty only for not_comparable. Judge a responder or mean_change answer from pages you retrieved, not from memory."""
+
+CONVERSION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "endpoint_type": {"type": "string", "enum": ["responder", "mean_change", "not_comparable"]},
+        "endpoint": {"type": ["string", "null"]},
+        "weeks": {"type": ["string", "null"]},
+        "reason": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["endpoint_type", "endpoint", "weeks", "reason", "sources"],
+    "additionalProperties": False,
+}
+
+
+def validate_conversion(_p: dict, out: dict) -> None:
+    """A conversion naming an endpoint cites retrieved sources; one keeping the disease not comparable keeps the
+    endpoint decision's reason and sources, so it may cite none."""
+    retrieved = out.get("retrieved_urls", [])
+    if any(retrieved_source(s, retrieved) is None for s in out["sources"]):
+        raise ValueError("cites sources it did not retrieve")
+    if not out["sources"] and out["endpoint_type"] != "not_comparable":
+        raise ValueError(f"{out['endpoint_type']} without sources")
+    named = bool(out["endpoint"] and out["endpoint"].strip() and out["weeks"] and out["weeks"].strip())
+    if (out["endpoint_type"] != "not_comparable") != named:
+        raise ValueError(f"{out['endpoint_type']} with endpoint {out['endpoint']!r}, weeks {out['weeks']!r}")
+
+
+def render_conversion(p: dict) -> str:
+    labelled = "\n".join(f"- {d}" for d in p["labelled"])
+    return (f"Disease: {p['disease']} ({p['mondo_id']})\n\nDrugs with a current FDA label for it (their pathways):\n"
+            f"{labelled}\n\nWhy the earlier reading found no shared endpoint:\n{p['not_comparable_reason']}")
+
+
+CONVERSION_TASK = llm.Task(name="responder_endpoint", prompt_version="v1", schema_version="v1",
+                           system=CONVERSION_SYSTEM, schema=CONVERSION_SCHEMA, render=render_conversion,
+                           subject_type="mondo_disease", validate=validate_conversion, model="claude-opus-5-5",
+                           effort="medium", max_tokens=16000, tools=ENDPOINT_TOOLS)
+ENDPOINT_METHOD = "disease_endpoint@v2+responder_endpoint@v1"
+
+
+def endpoint_row(m: str, disease: str, disease_tier: str, decided: tuple[int, dict], instead: str | None,
+                 converted: tuple[int, dict] | None) -> tuple:
+    """The preclin.disease_endpoint row of a non-original disease: (mondo_id, disease, original_set, status, tier,
+    endpoint_type, endpoint, weeks, reason, duplicate_of, sources, llm_decision_id, conversion_decision_id), from its
+    endpoint decision, the disease counted in its place (if any) and, when the endpoint decision found it not
+    comparable, its responder conversion decision. A conversion that finds neither keeps the endpoint decision's
+    reason."""
+    decision_id, out = decided
+    found = converted[1] if converted else out
+    kind = None if instead or found["endpoint_type"] == "not_comparable" else found["endpoint_type"]
+    reason = found["reason"] if kind else out["reason"]
+    sources = sorted({retrieved_source(u, found["retrieved_urls"]) for u in found["sources"]} if kind else
+                     {retrieved_source(u, out["retrieved_urls"]) for u in out["sources"]})
+    status = "same_patients" if instead else "labelled" if kind else "not_comparable"
+    weeks = None if not kind else "trial length" if kind in ("event", "rate") else found["weeks"]
+    return (m, disease, False, status, disease_tier, kind, found["endpoint"] if kind else None, weeks, reason,
+            instead, sources, decision_id, converted[0] if converted else None)
+
+
 def endpoints(_args) -> None:
-    """Find the candidate diseases (atlas diseases outside AREAS_APART whose labelled drugs act through at least
-    MIN_APPROVED_PATHWAYS pathways, the originals aside), name each one's shared endpoint, count diseases naming the
-    same patients once, and replace the non-original rows of preclin.disease_endpoint."""
+    """Name the shared endpoint of every atlas disease outside AREAS_APART with a current FDA label (the originals
+    aside), ask each one found not comparable whether its trials commonly report a responder rate or only mean
+    changes, count diseases naming the same patients once, and replace the non-original rows of
+    preclin.disease_endpoint."""
     with llm.connect() as conn, conn.cursor() as cur:
         universe = atlas_diseases(cur)
         counts = pathway_counts(labelled_pathways(cur))
         drugs = labelled_drugs(cur)
         cur.execute("SELECT mondo_id, disease FROM preclin.disease_endpoint WHERE original_set")
         originals = dict(cur.fetchall())
-    candidates = sorted(m for m in universe if m not in originals and counts.get(m, 0) >= MIN_APPROVED_PATHWAYS)
+    candidates = sorted(m for m in universe if m not in originals and m in counts)
     listed = {**originals, **{m: universe[m][0] for m in candidates}}
     items = {m: {"mondo_id": m, "disease": universe[m][0], "labelled": drugs[m],
                  "others": [f"{o}: {name}" for o, name in sorted(listed.items()) if o != m]} for m in candidates}
@@ -496,33 +604,34 @@ def endpoints(_args) -> None:
     rank = {m: (counts.get(m, 0), universe.get(m, ("", 0))[1]) for m in listed}
     instead = same_patient_groups({m: out["same_patients_as"] for m, (_, out) in decided.items()}, set(originals),
                                   rank)
-    rows = []
-    for m, (decision_id, out) in decided.items():
-        retrieved = out["retrieved_urls"]
-        sources = sorted({retrieved_source(u, retrieved) for u in out["sources"]})
-        if m in instead:
-            status, kind = "same_patients", None
-        else:
-            status, kind = ("not_comparable", None) if out["endpoint_type"] == "not_comparable" else \
-                ("labelled", out["endpoint_type"])
-        weeks = out["weeks"] if kind == "responder" else "trial length" if kind else None
-        rows.append((m, universe[m][0], False, status, kind, out["endpoint"] if kind else None, weeks, out["reason"],
-                     instead.get(m), sources, decision_id))
-    rows.sort(key=lambda r: r[8] is not None)  # a disease another is counted under goes in before it
+    asked = {m: {"mondo_id": m, "disease": universe[m][0], "labelled": drugs[m],
+                 "not_comparable_reason": out["reason"]}
+             for m, (_, out) in decided.items() if m not in instead and out["endpoint_type"] == "not_comparable"}
+    conversion_run = llm.run(CONVERSION_TASK, asked)
+    converted = {m: (decision_id, out) for m, decision_id, out in llm.decisions(conversion_run)}
+    if missing := set(asked) - set(converted):
+        raise SystemExit(f"no valid conversion for {sorted(missing)}; run again (decided ones are reused)")
+    rows = [endpoint_row(m, universe[m][0], tier(counts[m]), decided[m], instead.get(m), converted.get(m))
+            for m in candidates]
+    rows.sort(key=lambda r: r[9] is not None)  # a disease another is counted under goes in before it
     with llm.connect() as conn, conn.cursor() as cur:
-        llm.record_method(cur, ENDPOINT_METHOD, "Shared endpoint of each candidate disease", ENDPOINT_SYSTEM,
+        llm.record_method(cur, ENDPOINT_METHOD, "Shared endpoint of each disease with a labelled drug",
+                          ENDPOINT_SYSTEM + "\n\n" + CONVERSION_SYSTEM,
                           ["web search", "preclin.atlas_indication", "preclin.label_indication",
                            "preclin.mechanism_pathway"],
-                          {"task": ENDPOINT_TASK.name, "prompt_version": ENDPOINT_TASK.prompt_version,
+                          {"tasks": [ENDPOINT_TASK.name, CONVERSION_TASK.name],
+                           "prompt_versions": [ENDPOINT_TASK.prompt_version, CONVERSION_TASK.prompt_version],
                            "model": ENDPOINT_TASK.model, "min_approved_pathways": MIN_APPROVED_PATHWAYS,
-                           "run": str(run_id)})
+                           "run": str(run_id), "conversion_run": str(conversion_run)})
         cur.execute("DELETE FROM preclin.disease_endpoint WHERE NOT original_set")
-        execute_values(cur, """INSERT INTO preclin.disease_endpoint (mondo_id, disease, original_set, status,
-                                 endpoint_type, endpoint, weeks, reason, duplicate_of, sources, llm_decision_id)
-                               VALUES %s""", rows, page_size=10000)
+        execute_values(cur, """INSERT INTO preclin.disease_endpoint (mondo_id, disease, original_set, status, tier,
+                                 endpoint_type, endpoint, weeks, reason, duplicate_of, sources, llm_decision_id,
+                                 conversion_decision_id) VALUES %s""", rows, page_size=10000)
         conn.commit()
-    print(f"candidates={len(rows)} status={dict(Counter(r[3] for r in rows))} "
-          f"types={dict(Counter(r[4] for r in rows if r[4]))}")
+    for t in TIERS[:2]:
+        of = [r for r in rows if r[4] == t]
+        print(f"{t}: diseases={len(of)} status={dict(Counter(r[3] for r in of))} "
+              f"types={dict(Counter(r[5] for r in of if r[5]))} converted={sum(r[12] is not None for r in of)}")
 
 
 REGIMENS = ("monotherapy", "add_on_background", "combination")
@@ -923,24 +1032,27 @@ def combination_beats_single(rows: list[dict]) -> bool:
                for r in rows)
 
 
-# Rows a scope-new run replaces: those of every disease outside the 18 registered by hand, so a disease that has left
-# the labelled set loses its rows too.
-OUTSIDE_ORIGINALS = "mondo_id NOT IN (SELECT mondo_id FROM preclin.disease_endpoint WHERE original_set)"
+# Rows a scope-new run replaces: those of every disease outside the 17 registered by hand with three or more pathways
+# (Endpoint.registered), so a disease that has left the labelled set loses its rows too.
+OUTSIDE_REGISTERED = ("mondo_id NOT IN (SELECT mondo_id FROM preclin.disease_endpoint "
+                      "WHERE original_set AND tier = 'three_or_more')")
 
 
 def in_scope(diseases: dict[str, Endpoint], scope: str) -> dict[str, Endpoint]:
-    """The labelled diseases a writer reads: all of them, or (scope new) those outside the 18 registered by hand, whose
-    stored rows then stay as they are."""
-    return {m: e for m, e in diseases.items() if scope == "all" or not e.original}
+    """The labelled diseases a writer reads: all of them, or (scope new) those outside the 17 registered by hand with
+    three or more pathways, whose stored rows then stay as they are."""
+    return {m: e for m, e in diseases.items() if scope == "all" or not e.registered}
 
 
 def combos(args) -> None:
-    """Find and read the randomised trials of two pathways against one of each labelled disease in scope; replace
-    the table (with scope new, the rows of every disease outside the originals)."""
+    """Find and read the randomised trials of two pathways against one of each labelled disease in scope whose Axis 2
+    is read (three or more pathways, a compared endpoint); replace the table (with scope new, the rows of every disease
+    outside the registered 17)."""
     with llm.connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT DISTINCT p FROM preclin.mechanism_pathway, unnest(pathways) p ORDER BY 1")
         names = [r[0] for r in cur.fetchall()]
-        diseases = in_scope(labelled_diseases(cur), args.diseases)
+        diseases = {m: e for m, e in in_scope(labelled_diseases(cur), args.diseases).items()
+                    if e.tier == "three_or_more" and e.kind in COMPARED_TYPES}
     task = combos_task(names)
     items = {mondo: {"mondo_id": mondo, "disease": e.disease, "endpoint": e.endpoint,
                      "seeds": SEED_TRIALS.get(mondo, [])} for mondo, e in diseases.items()}
@@ -960,7 +1072,7 @@ def combos(args) -> None:
                           ["web search", "preclin.mechanism_pathway", "preclin.disease_endpoint"],
                           {"task": task.name, "prompt_version": task.prompt_version, "model": task.model,
                            "run": str(run_id), "diseases": args.diseases})
-        cur.execute(f"DELETE FROM preclin.combination_trial WHERE %s OR {OUTSIDE_ORIGINALS}", (args.diseases == "all",))
+        cur.execute(f"DELETE FROM preclin.combination_trial WHERE %s OR {OUTSIDE_REGISTERED}", (args.diseases == "all",))
         execute_values(cur, """INSERT INTO preclin.combination_trial (mondo_id, trial_key, trial_name, nct_id, pmid,
                                  year, phase, n_randomised, two_pathway_arm, one_pathway_arm, comparator_pathways,
                                  added_pathway, design, relation, primary_endpoint, result, effect_measure, effect,
@@ -979,7 +1091,7 @@ def combos(args) -> None:
 
 # Published estimates behind the labels (#195), one decision per labelled disease and question, or per risk factor ->
 # outcome pair. A pair's decision is shown the risk factor's response estimates, so pairs run after the rest.
-MEASURES = ("share", "hazard_ratio", "rate_ratio", "odds_ratio")
+MEASURES = ("share", "hazard_ratio", "rate_ratio", "odds_ratio")  # of task mechanism_response; smd has its own task
 POPULATIONS = ("naive", "prior_failure", "on_background", "lifelong_genetic")
 SOURCE_KINDS = ("nma", "pooled_trials", "trial", "mendelian_randomisation")
 
@@ -1059,8 +1171,12 @@ QUESTION_ROWS = {
     "crossover": ({"share"}, {"naive", "prior_failure"}),
     "events": ({"hazard_ratio"}, {"naive", "on_background"}),
     "rates": ({"rate_ratio"}, {"naive", "on_background"}),
+    "smd": ({"smd"}, {"naive", "on_background"}),
     "pair": ({"hazard_ratio", "odds_ratio"}, {"naive", "on_background", "lifelong_genetic"}),
 }
+
+
+SMD_RANGE = 5  # a standardised mean difference beyond it is a misread
 
 
 def canonical_pathway(name: str, names: dict[str, str]) -> str | None:
@@ -1068,12 +1184,21 @@ def canonical_pathway(name: str, names: dict[str, str]) -> str | None:
     return names.get(name.strip().lower())
 
 
-def check_estimates(question: str, out: dict, names: dict[str, str]) -> None:
+UNRESOLVED = "pathway not resolved"  # how labelled_drugs() lists a labelled drug with no specific pathway
+
+
+def targetless(labelled: list[str]) -> bool:
+    """Whether none of a disease's labelled drugs (labelled_drugs() lines) has a resolved pathway, so that an estimate
+    decision may find nothing to estimate without searching."""
+    return bool(labelled) and all(d.endswith(f"({UNRESOLVED})") for d in labelled)
+
+
+def check_estimates(question: str, out: dict, names: dict[str, str], may_be_empty: bool = False) -> None:
     """Raise when a decision's estimates break the question's rules: sources not retrieved, a pathway not canonical,
     a measure or population the question does not take, a crossover comparison that is not one prior-failure and one
     naive row on one endpoint, or a stack whose positions are not 1..n."""
     retrieved = out.get("retrieved_urls", [])
-    if not retrieved:
+    if not retrieved and not (may_be_empty and not out["estimates"]):
         raise ValueError("no search returned anything, so no answer either way")
     measures, populations = QUESTION_ROWS[question]
     for e in out["estimates"]:
@@ -1097,7 +1222,9 @@ def check_estimates(question: str, out: dict, names: dict[str, str]) -> None:
             raise ValueError(f"{name}: population {e['population']} from a {e['source_kind']}")
         if e["measure"] == "share" and not -100 <= e["estimate"] <= 100:
             raise ValueError(f"{name}: share {e['estimate']}")
-        if e["measure"] != "share" and e["estimate"] <= 0:
+        if e["measure"] == "smd" and not -SMD_RANGE <= e["estimate"] <= SMD_RANGE:
+            raise ValueError(f"{name}: standardised mean difference {e['estimate']}")
+        if e["measure"] not in ("share", "smd") and e["estimate"] <= 0:
             raise ValueError(f"{name}: ratio {e['estimate']}")
         if None not in (e["ci_low"], e["ci_high"]) and e["ci_low"] > e["ci_high"]:
             raise ValueError(f"{name}: confidence interval reversed")
@@ -1121,6 +1248,14 @@ def check_estimates(question: str, out: dict, names: dict[str, str]) -> None:
         raise ValueError(f"stack positions {positions}")
 
 
+# Drugs the labels leave out because no human target carries their effect: they are not target-based drugs, so they
+# cannot show what the target-based paradigm solves.
+NO_TARGET = ("Leave out drugs with no specific human pathway: gut-acting antibiotics, phosphate and bile-acid "
+             "binders, osmotic and lubricant laxatives, mucosal protectants, tear substitutes and lubricants, "
+             f"nutrients and amino acids given as such. A labelled drug listed with '{UNRESOLVED}' is one "
+             "of these unless a canonical pathway carries its effect.")
+
+
 def render_responses(p: dict) -> str:
     if p["question"] == "pair":
         listed = "\n".join(f"- {s}" for s in p["risk_estimates"]) or "(none stored)"
@@ -1132,7 +1267,7 @@ def render_responses(p: dict) -> str:
     text = (f"Disease: {p['disease']} ({p['mondo_id']})\nRegistered endpoint: {p['endpoint']}\n"
             f"Window: {p['weeks']}{' weeks' if p['question'] in ('response', 'crossover') else ''}\n\n"
             f"Drugs with a current FDA label for the disease (their pathways), a starting list, not a limit:\n"
-            f"{labelled}\n\n{QUESTION_TEXT[p['question']]}")
+            f"{labelled}\n\n{QUESTION_TEXT[p['question']]}\n\n{NO_TARGET}")
     if p["question"] in ("events", "rates"):
         trials = "\n".join(f"- {t}" for t in p["add_on_trials"]) or "(none)"
         text += f"\n\nRandomised add-on and combination trials found for the disease:\n{trials}"
@@ -1141,7 +1276,7 @@ def render_responses(p: dict) -> str:
 
 RESPONSE_TOOLS = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 30},
                   {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 15}]
-RESPONSE_METHOD = "mechanism_response@v4+response_subgroup@v1"
+RESPONSE_METHOD = "mechanism_response@v4+mean_change_effect@v1+response_subgroup@v1"
 
 
 def responses_task(pathway_names: list[str]) -> llm.Task:
@@ -1149,8 +1284,54 @@ def responses_task(pathway_names: list[str]) -> llm.Task:
     return llm.Task(name="mechanism_response", prompt_version="v4", schema_version="v2",
                     system=responses_system(pathway_names), schema=RESPONSE_SCHEMA, render=render_responses,
                     subject_type="disease_question",
-                    validate=lambda p, out: check_estimates(p["question"], out, names),
+                    validate=lambda p, out: check_estimates(p["question"], out, names,
+                                                            targetless(p.get("labelled", []))),
                     model="claude-opus-5-5", effort="medium", max_tokens=48000, tools=RESPONSE_TOOLS)
+
+
+def smd_system(pathway_names: list[str]) -> str:
+    return f"""You collect published standardised mean differences of drugs against placebo in one disease, for a study of which diseases one drug can solve. The disease's trials report only mean changes on a scale, so its drugs are compared on the standardised mean difference (SMD) of that change, as description.
+
+The user message names the disease, the scale and the window. For every drug approved (US or EU) for the disease, and for drugs positive in Phase 3 for it, give its SMD against placebo on the scale's mean change in the window. One drug is one molecule acting through at most 3 pathways (one_drug true; a pooled class of such molecules too); a regimen of several drugs is one_drug false.
+
+Sources, in order of preference: the most recent network meta-analysis that reports SMDs (Hedges g or Cohen d) of the drugs against placebo (nma); else a pairwise meta-analysis of the drug's placebo-controlled trials (pooled_trials); else the largest placebo-controlled Phase 3 trial reporting an effect size (trial). Where a source pools a class, one row for the class is enough; give separate rows for molecules it separates. Never compute an SMD yourself from means and standard deviations; leave out a drug no retrieved source gives one for. Systemic drugs only for a disease that also has topical treatments, unless only topical drugs are approved. Leave out trials restricted to a narrower syndrome that is a disease of its own, and biomarker-selected trials.
+
+Every estimate:
+- measure smd; estimate: the SMD, positive when the drug is better than placebo (flip the sign of a source that reports improvement as a negative difference, and say so in derivation), with its 95% CI in ci_low and ci_high when reported, null otherwise.
+- population naive, or on_background when the drug was added to a background drug of a specific pathway (that pathway in background_pathways).
+- regimen: the drug, class or regimen as the source names it; drugs: generic names in lower case (every member for a class); pathways: its pathways, written exactly as in the canonical list below (choose the closest canonical name; never invent one).
+- endpoint: the scale and time point as the source names them; trial_weeks: the week it was assessed, null if not reported.
+- source_kind, source_name (first author, year, review or trial name), pmid of that source as shown on a page you retrieved (null if not found).
+- quote: text copied from a retrieved source that states the SMD; derivation: "as reported", or the sign flip.
+- sources: URLs from your own web_search results or web_fetch calls that show the number, copied character for character as the tool returned them; a PubMed link counts only if a search returned it or you fetched it.
+- failed_pathway, stack_position, pair_key and per_unit are null.
+
+Judge only from pages you retrieved; never fill a number, PMID or URL from memory. Return at most 30 estimates.
+
+Canonical pathway names: {"; ".join(pathway_names)}"""
+
+
+SMD_SCHEMA = {**RESPONSE_SCHEMA, "properties": {"estimates": {
+    **RESPONSE_SCHEMA["properties"]["estimates"],
+    "items": {**RESPONSE_SCHEMA["properties"]["estimates"]["items"],
+              "properties": {**RESPONSE_SCHEMA["properties"]["estimates"]["items"]["properties"],
+                             "measure": {"type": "string", "enum": ["smd"]}}}}}}
+
+
+def render_smd(p: dict) -> str:
+    labelled = "\n".join(f"- {d}" for d in p["labelled"]) or "(none listed)"
+    return (f"Disease: {p['disease']} ({p['mondo_id']})\nScale: {p['endpoint']}\nWindow: {p['weeks']} weeks\n\n"
+            f"Drugs with a current FDA label for the disease (their pathways), a starting list, not a limit:\n"
+            f"{labelled}\n\n{NO_TARGET}")
+
+
+def smd_task(pathway_names: list[str]) -> llm.Task:
+    names = {n.lower(): n for n in pathway_names}
+    return llm.Task(name="mean_change_effect", prompt_version="v1", schema_version="v1",
+                    system=smd_system(pathway_names), schema=SMD_SCHEMA, render=render_smd,
+                    subject_type="disease_question", validate=lambda p, out: check_estimates("smd", out, names,
+                                                                                     targetless(p["labelled"])),
+                    model="claude-opus-5-5", effort="medium", max_tokens=32000, tools=RESPONSE_TOOLS)
 
 
 def drug_mechanisms(cur) -> dict[str, set[str]]:
@@ -1180,7 +1361,7 @@ def labelled_drugs(cur) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for mondo, mid, name in cur.fetchall():
         ps = pathways.get(keys.get(mid, ("",))[0]) or []
-        out.setdefault(mondo, []).append(f"{name} ({', '.join(ps) or 'pathway not resolved'})")
+        out.setdefault(mondo, []).append(f"{name} ({', '.join(ps) or UNRESOLVED})")
     return out
 
 
@@ -1247,22 +1428,24 @@ SUBGROUP_TASK = llm.Task(name="response_subgroup", prompt_version="v1", schema_v
 
 
 def subgroups(decisions: dict[str, tuple[int, dict]], disease: dict[str, str]) -> dict[tuple[int, int], tuple[bool, int]]:
-    """(decision id, estimate index) -> (subgroup, decision id of the subgroup call) for every estimate."""
-    items = {f"{decision_id}|{i}": {"disease": disease[key], **{k: e[k] for k in (
+    """(decision id, estimate index) -> (subgroup, decision id of the subgroup call) for every estimate. Each call is
+    keyed by the estimate decision's key and the estimate's index, so an estimate a rerun reuses keeps its call."""
+    items = {f"{key}#{i}": {"disease": disease[key], **{k: e[k] for k in (
                  "population", "failed_pathway", "regimen", "endpoint", "source_name", "source_kind", "quote",
                  "derivation")}}
-             for key, (decision_id, out) in decisions.items() for i, e in enumerate(out["estimates"])}
+             for key, (_, out) in decisions.items() for i, e in enumerate(out["estimates"])}
     run_id = llm.run(SUBGROUP_TASK, items)
-    read = {tuple(map(int, k.split("|"))): (o["subgroup"], i) for k, i, o in llm.decisions(run_id)}
-    if missing := len(items) - len(read):
-        raise SystemExit(f"run {run_id}: {missing} subgroup decisions failed validation; run again")
-    return read
+    read = {k: (o["subgroup"], i) for k, i, o in llm.decisions(run_id)}
+    if missing := set(items) - set(read):
+        raise SystemExit(f"run {run_id}: {len(missing)} subgroup decisions failed validation; run again")
+    return {(decision_id, i): read[f"{key}#{i}"] for key, (decision_id, out) in decisions.items()
+            for i in range(len(out["estimates"]))}
 
 
 def responses(args) -> None:
-    """Collect the published estimates behind the labels for every labelled disease in scope, and with scope all for
-    every risk factor -> outcome pair; replace the table (with scope new, the rows of every disease outside the
-    originals)."""
+    """Collect the published estimates behind the labels for every labelled disease in scope (standardised mean
+    differences for a mean_change disease), and with scope all for every risk factor -> outcome pair; replace the
+    table (with scope new, the rows of every disease outside the registered 17)."""
     with llm.connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT DISTINCT p FROM preclin.mechanism_pathway, unnest(pathways) p ORDER BY 1")
         pathway_names = [r[0] for r in cur.fetchall()]
@@ -1273,15 +1456,18 @@ def responses(args) -> None:
     diseases = in_scope(every_disease, args.diseases)
     names = {n.lower(): n for n in pathway_names}
     task = responses_task(pathway_names)
+    effect_task = smd_task(pathway_names)
 
     def item(question: str, mondo: str, e: Endpoint) -> dict:
         return {"question": question, "mondo_id": mondo, "disease": e.disease, "endpoint": e.endpoint,
                 "weeks": e.weeks, "labelled": labelled.get(mondo, []),
                 **({"add_on_trials": trials.get(mondo, [])} if question in ("events", "rates") else {})}
 
-    items = {f"{mondo}|{q}": item(q, mondo, e) for mondo, e in diseases.items() for q in QUESTIONS[e.kind]}
-    run_id = llm.run(task, items)
-    decided = {key: (decision_id, out) for key, decision_id, out in llm.decisions(run_id)}
+    items = {f"{mondo}|{q}": item(q, mondo, e) for mondo, e in diseases.items() for q in questions(e)}
+    run_id = llm.run(task, {k: p for k, p in items.items() if p["question"] != "smd"})
+    smd_items = {k: p for k, p in items.items() if p["question"] == "smd"}
+    smd_run = llm.run(effect_task, smd_items) if smd_items else None
+    decided = {key: (decision_id, out) for r in (run_id, smd_run) if r for key, decision_id, out in llm.decisions(r)}
     if missing := set(items) - set(decided):  # rows are replaced
         raise SystemExit(f"no valid decision for {sorted(missing)}; run again (decided ones are reused)")
 
@@ -1309,8 +1495,10 @@ def responses(args) -> None:
                           {"task": task.name, "prompt_version": task.prompt_version, "model": task.model,
                            "effort": task.effort, "questions": QUESTION_TEXT, "run": str(run_id),
                            "pair_run": str(pair_run) if pair_run else None, "diseases": args.diseases,
+                           "smd_task": effect_task.name, "smd_prompt_version": effect_task.prompt_version,
+                           "smd_run": str(smd_run) if smd_run else None,
                            "subgroup_task": SUBGROUP_TASK.name, "subgroup_prompt": SUBGROUP_SYSTEM})
-        cur.execute(f"DELETE FROM preclin.mechanism_response WHERE %s OR ({OUTSIDE_ORIGINALS} AND question <> 'pair')",
+        cur.execute(f"DELETE FROM preclin.mechanism_response WHERE %s OR ({OUTSIDE_REGISTERED} AND question <> 'pair')",
                     (args.diseases == "all",))
         execute_values(cur, """INSERT INTO preclin.mechanism_response (mondo_id, question, risk_factor_mondo_id,
                                  regimen, drugs, pathways, mechanism_keys, one_drug, endpoint, measure, population,
@@ -1318,7 +1506,7 @@ def responses(args) -> None:
                                  ci_high, trial_weeks, per_unit, source_kind, source_name, pmid, sources, quote,
                                  derivation, llm_decision_id, subgroup, subgroup_decision_id) VALUES %s""", rows)
         conn.commit()
-    print(f"run={run_id} pair_run={pair_run} rows={len(rows)} by question={dict(Counter(r[1] for r in rows))} "
+    print(f"run={run_id} smd_run={smd_run} pair_run={pair_run} rows={len(rows)} by question={dict(Counter(r[1] for r in rows))} "
           f"with mechanism keys={sum(bool(r[6]) for r in rows)} subgroup={sum(r[-2] for r in rows)}")
 
 

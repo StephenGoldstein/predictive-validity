@@ -2,12 +2,13 @@ import pandas as pd
 import pytest
 
 from pipeline.single_target import Endpoint, approved_pathways
-from report.single_target import crossover_pairs, disease_labels, label_table, shortlist_table, tried_by_area
+from report.single_target import (crossover_pairs, disease_labels, label_table, shortlist_table, tried_by_area,
+                                   universe_counts, universe_table)
 
 PSORIASIS = "MONDO:0005083"
 ENDPOINTS = pd.DataFrame([{"mondo_id": PSORIASIS, "disease": "psoriasis", "original_set": True, "status": "labelled",
-                           "endpoint_type": "responder", "endpoint": "PASI 90", "weeks": "12-16",
-                           "duplicate_of": None, "reason": ""}])
+                           "tier": "three_or_more", "endpoint_type": "responder", "endpoint": "PASI 90",
+                           "weeks": "12-16", "duplicate_of": None, "converted": False, "reason": ""}])
 
 
 def test_an_entity_without_a_resolved_target_counts_as_labelled_but_adds_no_pathway():
@@ -22,15 +23,16 @@ def test_a_disease_stays_with_three_approved_pathways_and_tried_success_is_the_o
                              "pathways": [["IL-17"], ["IL-23"], ["TNF", "IL-17"]]})
     tried = pd.DataFrame({"mondo_id": [PSORIASIS] * 3, "pathway": ["IL-17", "JAK-STAT", "IL-23"]})
     row = shortlist_table(tried, approved, ENDPOINTS).set_index("mondo_id").loc[PSORIASIS]
-    assert (row.approved_pathways, row.tried_pathways, row.tried_approved, bool(row.meets_rule)) == (3, 3, 2, True)
+    assert (row.approved_pathways, row.tried_pathways, row.tried_approved, row.tier_today) == (3, 3, 2, "three_or_more")
+    assert row.cohort == "original"
 
 
-def test_a_disease_with_two_approved_pathways_is_dropped():
+def test_a_disease_with_two_approved_pathways_has_fewer_than_three_today():
     approved = pd.DataFrame({"mondo_id": [PSORIASIS] * 2, "moiety_id": [1, 2], "kind": ["specific"] * 2,
                              "pathways": [["IL-17"], ["IL-23"]]})
     row = shortlist_table(pd.DataFrame(columns=["mondo_id", "pathway"]), approved, ENDPOINTS) \
         .set_index("mondo_id").loc[PSORIASIS]
-    assert not row.meets_rule
+    assert row.tier_today == "fewer_than_three"
 
 
 def test_oncology_and_infectious_disease_are_flagged_apart():
@@ -52,7 +54,7 @@ def estimate(**kw):
 def test_one_drug_at_half_solves_and_its_pathways_are_counted():
     rows = pd.DataFrame([estimate(regimen="bimekizumab", estimate=70.0), estimate(regimen="bispecific", estimate=30.0,
                                                                                  pathways=["IL-17", "TNF"])])
-    out = disease_labels(rows, [], "responder")
+    out = disease_labels(rows, [], "responder", "three_or_more")
     assert (out["how_solved_50"], out["best_one_drug"], out["best_one_drug_pathways"]) == ("solved_by_one_drug",
                                                                                           "bimekizumab", 1)
     assert out["why_not_one_drug"] is None
@@ -61,14 +63,14 @@ def test_one_drug_at_half_solves_and_its_pathways_are_counted():
 def test_a_prior_failure_estimate_does_not_count_toward_how_solved():
     rows = pd.DataFrame([estimate(estimate=45.0), estimate(question="crossover", population="prior_failure",
                                                            failed_pathway="TNF", pair_key="a", estimate=80.0)])
-    out = disease_labels(rows, [], "responder")
+    out = disease_labels(rows, [], "responder", "three_or_more")
     assert (out["how_solved_40"], out["how_solved_50"]) == ("solved_by_one_drug", "unsolved")
 
 
 def test_an_event_stack_multiplies_hazard_ratios_in_position_order():
     rows = pd.DataFrame([estimate(question="events", measure="hazard_ratio", estimate=hr, stack_position=i + 1,
                                   regimen=f"d{i}") for i, hr in enumerate([0.8, 0.7, 0.75])])
-    out = disease_labels(rows, [], "event")
+    out = disease_labels(rows, [], "event", "three_or_more")
     assert out["stack_effect"] == pytest.approx(1 - 0.8 * 0.7 * 0.75, abs=1e-3)
     assert (out["how_solved_50"], out["best_one_drug_effect"]) == ("solved_by_stacking", 0.3)
     assert out["why_not_one_drug"] == "cant_tell"
@@ -77,7 +79,7 @@ def test_an_event_stack_multiplies_hazard_ratios_in_position_order():
 def test_a_multi_drug_regimen_against_placebo_is_the_stack_and_an_add_on_is_not():
     rows = pd.DataFrame([estimate(estimate=30.0), estimate(one_drug=False, estimate=55.0, regimen="a + b"),
                          estimate(one_drug=False, population="on_background", estimate=70.0)])
-    out = disease_labels(rows, [], "responder")
+    out = disease_labels(rows, [], "responder", "three_or_more")
     assert (out["how_solved_50"], out["stack"]) == ("solved_by_stacking", "a + b")
 
 
@@ -90,13 +92,13 @@ def test_retained_effect_is_prior_failure_over_naive_per_comparison():
     pairs = crossover_pairs(rows)
     assert sorted(pairs.retained) == pytest.approx([0.4, 0.4])
     winning = [{"relation": "parallel", "result": "met_primary", "stopped_for_safety": False}]
-    assert disease_labels(rows, winning, "responder")["why_not_one_drug"] == "several_targets"
-    assert disease_labels(rows, [], "responder")["why_not_one_drug"] == "cant_tell"
+    assert disease_labels(rows, winning, "responder", "three_or_more")["why_not_one_drug"] == "several_targets"
+    assert disease_labels(rows, [], "responder", "three_or_more")["why_not_one_drug"] == "cant_tell"
 
 
 def test_a_subgroup_estimate_does_not_solve_a_disease():
     rows = pd.DataFrame([estimate(estimate=30.0), estimate(estimate=70.0, subgroup=True)])
-    assert disease_labels(rows, [], "responder")["how_solved_50"] == "unsolved"
+    assert disease_labels(rows, [], "responder", "three_or_more")["how_solved_50"] == "unsolved"
 
 
 def test_a_subgroup_stack_position_takes_the_whole_trial_estimate_of_its_pathway():
@@ -105,7 +107,7 @@ def test_a_subgroup_stack_position_takes_the_whole_trial_estimate_of_its_pathway
                          estimate(**hr, estimate=0.4, stack_position=2, pathways=["MR"], subgroup=True),
                          estimate(**hr, estimate=0.82, pathways=["MR"], source_kind="trial"),
                          estimate(**hr, estimate=0.77, pathways=["MR"], source_kind="pooled_trials")])
-    out = disease_labels(rows, [], "event")
+    out = disease_labels(rows, [], "event", "three_or_more")
     assert out["stack_effect"] == pytest.approx(1 - 0.8 * 0.77, abs=1e-3)
     assert out["best_one_drug_effect"] == pytest.approx(0.23)
 
@@ -115,7 +117,8 @@ def test_the_fda_sensitivity_leaves_out_drugs_without_a_label():
                               estimate(drugs=["bimekizumab"], estimate=34.0, regimen="bimekizumab")])
     combos = pd.DataFrame(columns=["mondo_id", "relation", "result", "stopped_for_safety"])
     row = label_table(responses, combos, {"bimekizumab"},
-                      {PSORIASIS: Endpoint("psoriasis", "responder", "PASI 90", "12-16", True)}) \
+                      {PSORIASIS: Endpoint("psoriasis", "responder", "PASI 90", "12-16", True, "three_or_more")},
+                      {PSORIASIS: "original"}) \
         .set_index("mondo_id").loc[PSORIASIS]
     assert bool(row.original_set)
     assert (row.how_solved_50, row.how_solved_50_fda_approved_only) == ("solved_by_one_drug", "unsolved")
@@ -125,7 +128,43 @@ def test_the_fda_sensitivity_leaves_out_drugs_without_a_label():
 def test_a_rate_stack_reads_like_an_event_stack_and_cannot_tell_why():
     rows = pd.DataFrame([estimate(question="rates", measure="rate_ratio", estimate=rr, stack_position=i + 1,
                                   regimen=f"d{i}") for i, rr in enumerate([0.6, 0.7])])
-    out = disease_labels(rows, [{"relation": "parallel", "result": "met_primary", "stopped_for_safety": False}], "rate")
+    out = disease_labels(rows, [{"relation": "parallel", "result": "met_primary", "stopped_for_safety": False}], "rate", "three_or_more")
     assert out["stack_effect"] == pytest.approx(1 - 0.6 * 0.7, abs=1e-3)
     assert (out["how_solved_50"], out["best_one_drug_effect"], out["why_not_one_drug"]) == (
         "solved_by_stacking", 0.4, "cant_tell")
+
+
+def test_a_mean_change_disease_cannot_be_compared_and_shows_its_largest_smd():
+    smd = {"question": "smd", "measure": "smd"}
+    rows = pd.DataFrame([estimate(**smd, estimate=0.3, regimen="a"), estimate(**smd, estimate=0.55, regimen="b"),
+                         estimate(**smd, estimate=0.9, regimen="a + b", one_drug=False)])
+    out = disease_labels(rows, [], "mean_change", "three_or_more")
+    assert (out["how_solved_50"], out["best_one_drug"], out["best_smd"]) == ("cant_compare", "b", 0.55)
+    assert (out["best_one_drug_effect"], out["why_not_one_drug"]) == (None, "not_assessed")
+
+
+def test_fewer_than_three_pathways_gets_how_solved_and_no_why():
+    out = disease_labels(pd.DataFrame([estimate(estimate=30.0)]), [], "responder", "fewer_than_three")
+    assert (out["how_solved_50"], out["why_not_one_drug"]) == ("unsolved", "not_assessed")
+
+
+def test_the_universe_counts_each_atlas_disease_once():
+    universe = pd.DataFrame([{"mondo_id": m, "disease": m, "area": "autoimmune", "n_programs": 1}
+                             for m in ("pso", "dup", "nc", "none")])
+    approved = pd.DataFrame({"mondo_id": ["pso", "dup", "nc"], "moiety_id": [1, 2, 3], "kind": ["specific"] * 3,
+                             "pathways": [["IL-17"], ["IL-17"], ["TNF"]]})
+    rows = [("pso", "labelled", None, "responder"), ("dup", "same_patients", "pso", None),
+            ("nc", "not_comparable", None, None)]
+    short = pd.DataFrame([{"mondo_id": m, "original_set": False, "cohort": "remaining", "status": s,
+                           "tier": "fewer_than_three", "duplicate_of": d, "endpoint_type": k, "endpoint": None}
+                          for m, s, d, k in rows])
+    labels = pd.DataFrame([{"mondo_id": "pso", "how_solved_50": "solved_by_one_drug", "how_solved_40":
+                            "solved_by_one_drug", "how_solved_60": "unsolved", "why_not_one_drug": None,
+                            "best_one_drug": "x", "best_one_drug_effect": 0.55, "best_smd": None, "stack": None,
+                            "stack_effect": None}])
+    u = universe_table(universe, approved, short, labels).set_index("mondo_id")
+    assert u.outcome_50.dropna().to_dict() == {"pso": "solved_by_one_drug", "nc": "cant_compare",
+                                               "none": "no_approved_drug"}
+    assert (u.loc["pso", "outcome_60"], u.loc["none", "tier"], u.loc["dup", "counted_under"]) == (
+        "unsolved_with_drugs", "no_approved_drug", "pso")
+    assert universe_counts(u.reset_index())["counted_once"] == 3

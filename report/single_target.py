@@ -10,12 +10,14 @@ the disease when an FDA-labelled entity acting through it is indicated for the d
 
 Pathways approved: every pathway of an entity whose current FDA label is indicated for the disease, any approval
 year. An entity with no resolvable target counts toward the disease's labelled entities but no pathway, and the share
-is reported. Every atlas disease outside oncology and infectious disease with at least MIN_APPROVED_PATHWAYS approved
-pathways must have a row in preclin.disease_endpoint (pipeline.single_target endpoints); the 18 diseases registered by
-hand keep their registered inclusion (original_set), and the outputs flag them.
+is reported. Every atlas disease outside oncology and infectious disease with an FDA-labelled entity must have a row in
+preclin.disease_endpoint (pipeline.single_target endpoints) whose tier matches its approved pathways today; the 18
+diseases registered by hand keep their registered tier (original_set), and the outputs flag them. An atlas disease with
+no FDA-labelled entity is tier no_approved_drug and unsolved.
 
 Labels (rules in pipeline.single_target, registered in #198), computed here and not stored, for every disease with
-status labelled. Subgroup estimates are left out, since #198 reads a network meta-analysis, pooled trials or a whole
+status labelled; a mean_change disease is cant_compare, its largest standardised mean difference shown as
+description. Subgroup estimates are left out, since #198 reads a network meta-analysis, pooled trials or a whole
 trial; a stack position held by a subgroup estimate takes the same pathway's whole-trial estimate instead
 (whole_trial). One drug's effect is the placebo-adjusted share of a one-drug response estimate in naive patients
 (percentage points / 100), or 1 - the ratio of a one-drug events (hazard) or rates (rate) estimate; the stack's is the
@@ -28,9 +30,16 @@ preclin.combination_trial rows. Each risk factor -> outcome pair is read across 
 Sensitivity, not part of the registered rule: how_solved at SOLVED_AT using only estimates whose drugs all have an FDA
 approval (an entity of preclin.fda_application_moiety, matched by name or alias).
 
-Writes report/output/single_target/: shortlist.csv (every disease of preclin.disease_endpoint), tried_by_area.csv,
-labels.csv, crossover.csv, pairs.csv, estimates.csv and numbers.json (label counts for every labelled disease and for
-the original 17).
+Universe: every atlas disease outside oncology and infectious disease, counted once (a same_patients row under the
+disease counted in its place) as solved by one drug, solved by stacking, unsolved with approved drugs, unsolved with
+no approved drug, or can't compare (not comparable, or mean changes only), at SOLVED_AT.
+
+Writes report/output/single_target/: shortlist.csv (every disease of preclin.disease_endpoint), universe.csv (every
+atlas disease with its tier, outcome and best drug), universe_by_area.csv, tried_by_area.csv, labels.csv,
+crossover.csv, pairs.csv, estimates.csv and numbers.json (label counts for the original 17, the 44 of the
+all-qualifying-diseases pass, every labelled disease, and the universe). cohort tells the three passes apart:
+original (the 17 registered by hand with three or more pathways), qualifying (the 27 added with three or more
+pathways and a responder, event or rate endpoint from the endpoint decision) and remaining (the rest).
 """
 from __future__ import annotations
 
@@ -39,9 +48,9 @@ import os
 
 import pandas as pd
 
-from pipeline.single_target import (AREAS_APART, MIN_APPROVED_PATHWAYS, PAIRS, SOLVED_AT, SOLVED_SENSITIVITY,
-                                    Endpoint, atlas_diseases, combination_beats_single, how_solved, labelled_diseases,
-                                    labelled_pathways, pathway_counts, stacked_rrr, why_not_one_drug)
+from pipeline.single_target import (AREAS_APART, PAIRS, SOLVED_AT, SOLVED_SENSITIVITY, TIERS, Endpoint,
+                                    combination_beats_single, how_solved, labelled_diseases, labelled_pathways,
+                                    pathway_counts, stacked_rrr, tier, why_not_one_drug)
 from report import frame
 
 OUT = os.path.join(frame.REPO, "report", "output", "single_target")
@@ -50,8 +59,10 @@ TRIED_SQL = """SELECT a.mondo_id, i.label, i.area, a.entity_id, unnest(mp.pathwa
                FROM preclin.atlas_member a JOIN preclin.atlas_indication i USING (mondo_id)
                JOIN preclin.mechanism_pathway mp ON mp.mechanism_key = a.mechanism_key
                WHERE a.excluded IS NULL AND mp.kind = 'specific'"""
-ENDPOINTS_SQL = """SELECT mondo_id, disease, original_set, status, endpoint_type, endpoint, weeks, duplicate_of, reason
+ENDPOINTS_SQL = """SELECT mondo_id, disease, original_set, status, tier, endpoint_type, endpoint, weeks, duplicate_of,
+                          conversion_decision_id IS NOT NULL AS converted, reason
                    FROM preclin.disease_endpoint ORDER BY original_set DESC, status, mondo_id"""
+UNIVERSE_SQL = "SELECT mondo_id, label AS disease, area, n_programs FROM preclin.atlas_indication WHERE area <> ALL(%s)"
 RESPONSES_SQL = """SELECT mondo_id, question, risk_factor_mondo_id, regimen, pathways, one_drug, endpoint, measure,
                           population, failed_pathway, background_pathways, stack_position, pair_key, estimate, ci_low,
                           ci_high, trial_weeks, per_unit, source_kind, source_name, pmid, drugs, subgroup
@@ -64,21 +75,34 @@ THRESHOLDS = (SOLVED_AT, *SOLVED_SENSITIVITY)
 RATIO_QUESTIONS = ("events", "rates")
 
 
+def cohort(original_set: bool, disease_tier: str, status: str, endpoint_type: str | None, converted: bool) -> str:
+    """Which pass labelled a disease: original (the 17 registered by hand with three or more pathways), qualifying
+    (#208's 27: three or more pathways, a responder, event or rate endpoint from the endpoint decision), remaining."""
+    if original_set and disease_tier == "three_or_more":
+        return "original"
+    if (not original_set and disease_tier == "three_or_more" and status == "labelled" and not converted
+            and endpoint_type != "mean_change"):
+        return "qualifying"
+    return "remaining"
+
+
 def shortlist_table(tried: pd.DataFrame, approved: pd.DataFrame, endpoints: pd.DataFrame) -> pd.DataFrame:
-    """Per disease of preclin.disease_endpoint: its status and endpoint, pathways tried in 2008-2019 and how many
-    reached approval, approved pathways of any year, labelled entities without a pathway, and whether it meets the
-    inclusion rule on today's labels (MIN_APPROVED_PATHWAYS)."""
+    """Per disease of preclin.disease_endpoint: its status, tier and endpoint, pathways tried in 2008-2019 and how many
+    reached approval, approved pathways of any year, labelled entities without a pathway, and the tier today's labels
+    give it (tier_today)."""
     out = []
     for e in endpoints.itertuples():
         a = approved[approved.mondo_id == e.mondo_id]
         ok = sorted({p for ps in a.pathways for p in ps})
         t = sorted(set(tried.loc[tried.mondo_id == e.mondo_id, "pathway"]))
-        out.append({"mondo_id": e.mondo_id, "disease": e.disease, "original_set": e.original_set, "status": e.status,
-                    "endpoint_type": e.endpoint_type, "endpoint": e.endpoint, "weeks": e.weeks,
-                    "duplicate_of": e.duplicate_of, "tried_pathways": len(t), "tried_approved": len(set(t) & set(ok)),
-                    "approved_pathways": len(ok), "labelled_entities": len(a),
-                    "labelled_without_pathway": int((a.kind != "specific").sum()),
-                    "meets_rule": len(ok) >= MIN_APPROVED_PATHWAYS, "approved": "; ".join(ok), "reason": e.reason})
+        out.append({"mondo_id": e.mondo_id, "disease": e.disease, "original_set": e.original_set,
+                    "cohort": cohort(e.original_set, e.tier, e.status, e.endpoint_type, e.converted),
+                    "status": e.status, "tier": e.tier, "endpoint_type": e.endpoint_type, "endpoint": e.endpoint,
+                    "weeks": e.weeks, "duplicate_of": e.duplicate_of, "converted": e.converted,
+                    "tried_pathways": len(t), "tried_approved": len(set(t) & set(ok)), "approved_pathways": len(ok),
+                    "labelled_entities": len(a), "labelled_without_pathway": int((a.kind != "specific").sum()),
+                    "tier_today": tier(len(ok) if len(a) else None), "approved": "; ".join(ok),
+                    "reason": e.reason})
     return pd.DataFrame(out)
 
 
@@ -154,27 +178,36 @@ def crossover_pairs(rows: pd.DataFrame) -> pd.DataFrame:
                                       "prior_failure", "naive", "retained", "source"])
 
 
-def disease_labels(rows: pd.DataFrame, combos: list[dict], kind: str) -> dict:
-    """Both labels of one disease from its estimates, its combination trials and its endpoint type: how solved at each
-    threshold, the best one drug and the pathways it spans, the stack, and why one drug is not enough where it is not
-    at SOLVED_AT."""
+def best_smd(rows: pd.DataFrame) -> pd.Series | None:
+    """A mean_change disease's one-drug estimate with the largest standardised mean difference against placebo."""
+    smd = rows[rows.question.eq("smd") & rows.one_drug]
+    return smd.loc[smd.estimate.idxmax()] if len(smd) else None
+
+
+def disease_labels(rows: pd.DataFrame, combos: list[dict], kind: str, disease_tier: str) -> dict:
+    """Both labels of one disease from its estimates, its combination trials, its endpoint type and its tier: how
+    solved at each threshold, the best one drug and the pathways it spans (for mean_change, the drug with the largest
+    standardised mean difference, as best_smd), the stack, and why one drug is not enough where it is not at
+    SOLVED_AT."""
     rows = whole_trial(rows)
     ones = one_drug_effects(rows)
     stack, stack_regimen = stack_effect(rows)
-    best = ones.iloc[0] if len(ones) else None
-    labels = {t: how_solved(list(ones.effect), stack, t) for t in THRESHOLDS}
+    best = ones.iloc[0] if len(ones) else best_smd(rows)
+    labels = {t: how_solved(kind, list(ones.effect), stack, t) for t in THRESHOLDS}
     retained = [r for r in crossover_pairs(rows).retained if r is not None and not pd.isna(r)]
     beats = combination_beats_single(combos)
     solved_alone = labels[SOLVED_AT] == "solved_by_one_drug"
+    effect_of = "best_smd" if kind == "mean_change" else "best_one_drug_effect"
     return {**{f"how_solved_{round(t * 100)}": labels[t] for t in THRESHOLDS},
             "best_one_drug": best.regimen if best is not None else None,
-            "best_one_drug_effect": round(float(best.effect), 3) if best is not None else None,
+            "best_one_drug_effect": None, "best_smd": None,
+            effect_of: round(float(best.effect if len(ones) else best.estimate), 3) if best is not None else None,
             "best_one_drug_pathways": len(best.pathways) if best is not None else None,
             "stack": stack_regimen or None, "stack_effect": round(stack, 3) if stack is not None else None,
             "crossover_pairs": len(retained),
             "median_retained": round(float(pd.Series(retained).median()), 2) if retained else None,
             "combination_beats_single": beats,
-            "why_not_one_drug": None if solved_alone else why_not_one_drug(kind, retained, beats)}
+            "why_not_one_drug": None if solved_alone else why_not_one_drug(kind, disease_tier, retained, beats)}
 
 
 def fda_approved(drugs: list[str], approved: set[str]) -> bool:
@@ -184,17 +217,20 @@ def fda_approved(drugs: list[str], approved: set[str]) -> bool:
 
 
 def label_table(responses: pd.DataFrame, combos: pd.DataFrame, approved: set[str],
-                diseases: dict[str, Endpoint]) -> pd.DataFrame:
-    """labels.csv: disease_labels() for every labelled disease, flagged when it is one of the 18 registered by hand
-    (original_set), and the sensitivity label at SOLVED_AT from estimates whose drugs all have an FDA approval."""
+                diseases: dict[str, Endpoint], cohorts: dict[str, str]) -> pd.DataFrame:
+    """labels.csv: disease_labels() for every labelled disease, with its tier and cohort and flagged when it is one of
+    the 18 registered by hand (original_set), and the sensitivity label at SOLVED_AT from estimates whose drugs all
+    have an FDA approval."""
     out = []
     for mondo_id, e in diseases.items():
         rows = responses[responses.mondo_id.eq(mondo_id) & responses.question.ne("pair")]
         trials = combos[combos.mondo_id.eq(mondo_id)].to_dict("records")
-        fda = disease_labels(rows[rows.drugs.map(lambda d: fda_approved(d, approved)).astype(bool)], trials, e.kind)
-        out.append({"mondo_id": mondo_id, "disease": e.disease, "original_set": e.original, "endpoint": e.kind,
+        fda = disease_labels(rows[rows.drugs.map(lambda d: fda_approved(d, approved)).astype(bool)], trials, e.kind,
+                             e.tier)
+        out.append({"mondo_id": mondo_id, "disease": e.disease, "original_set": e.original,
+                    "cohort": cohorts[mondo_id], "tier": e.tier, "endpoint": e.kind,
                     "endpoint_name": e.endpoint, "estimates": len(rows),
-                    **disease_labels(rows, trials, e.kind),
+                    **disease_labels(rows, trials, e.kind, e.tier),
                     "how_solved_50_fda_approved_only": fda["how_solved_50"],
                     "best_one_drug_fda_approved_only": fda["best_one_drug"]})
     return pd.DataFrame(out)
@@ -228,6 +264,74 @@ def pair_table(responses: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+UNIVERSE_OUTCOMES = ("solved_by_one_drug", "solved_by_stacking", "unsolved_with_drugs", "no_approved_drug",
+                     "cant_compare")
+
+
+def universe_outcome(disease_tier: str, status: str | None, how: str | None) -> str | None:
+    """Where an atlas disease is counted in the universe, from its tier, its preclin.disease_endpoint status (None
+    without a row) and its how-solved label: None for a disease counted under another (same_patients)."""
+    if disease_tier == "no_approved_drug":
+        return "no_approved_drug"
+    if status == "same_patients":
+        return None
+    if status == "not_comparable" or how == "cant_compare":
+        return "cant_compare"
+    return "unsolved_with_drugs" if how == "unsolved" else how
+
+
+def universe_table(universe: pd.DataFrame, approved: pd.DataFrame, short: pd.DataFrame,
+                   labels: pd.DataFrame) -> pd.DataFrame:
+    """universe.csv: every atlas disease outside AREAS_APART with its area, programs, approved pathways, tier, status,
+    the disease it is counted under (same_patients), its labels and best drug, and its universe outcome at each
+    threshold (outcome_50 at SOLVED_AT). A disease without a preclin.disease_endpoint row has no FDA-labelled entity."""
+    counts = pathway_counts(approved)
+    rows = short.set_index("mondo_id")
+    lab = labels.set_index("mondo_id")
+    out = []
+    for u in universe.sort_values(["area", "disease"]).itertuples():
+        r = rows.loc[u.mondo_id] if u.mondo_id in rows.index else None
+        lb = lab.loc[u.mondo_id] if u.mondo_id in lab.index else None
+        disease_tier = r.tier if r is not None else tier(None)
+        rec = {"mondo_id": u.mondo_id, "disease": u.disease, "area": u.area, "programs": u.n_programs,
+               "approved_pathways": counts.get(u.mondo_id, 0), "tier": disease_tier,
+               "original_set": bool(r is not None and r.original_set),
+               "cohort": r.cohort if r is not None else "remaining",
+               "status": r.status if r is not None else "no_approved_drug",
+               "counted_under": r.duplicate_of if r is not None else None,
+               "endpoint_type": r.endpoint_type if r is not None else None,
+               "endpoint": r.endpoint if r is not None else None}
+        for t in THRESHOLDS:
+            col = f"how_solved_{round(t * 100)}"
+            how = lb[col] if lb is not None else None
+            rec[col] = how if r is not None else "unsolved"
+            rec[f"outcome_{round(t * 100)}"] = universe_outcome(disease_tier, rec["status"], how)
+        for col in ("why_not_one_drug", "best_one_drug", "best_one_drug_effect", "best_smd", "stack", "stack_effect"):
+            rec[col] = lb[col] if lb is not None else None
+        out.append(rec)
+    return pd.DataFrame(out)
+
+
+def universe_counts(u: pd.DataFrame) -> dict:
+    """Universe outcomes at each threshold, and at SOLVED_AT by tier and by area, each disease counted once."""
+    once = u[u.outcome_50.notna()]
+    return {"diseases": len(u), "counted_once": len(once), "counted_under_another": int(u.outcome_50.isna().sum()),
+            **{f"outcome_{round(t * 100)}": once[f"outcome_{round(t * 100)}"].value_counts().to_dict()
+               for t in THRESHOLDS},
+            "by_tier": {t: g.outcome_50.value_counts().to_dict() for t, g in once.groupby("tier")},
+            "why_not_one_drug": once.why_not_one_drug.dropna().value_counts().to_dict()}
+
+
+def universe_by_area(u: pd.DataFrame) -> pd.DataFrame:
+    """universe_by_area.csv: per area, diseases counted once by tier (tier_*) and by outcome at SOLVED_AT."""
+    once = u[u.outcome_50.notna()]
+    by_tier = pd.crosstab(once.area, once.tier).reindex(columns=list(TIERS), fill_value=0).add_prefix("tier_")
+    by_outcome = pd.crosstab(once.area, once.outcome_50).reindex(columns=list(UNIVERSE_OUTCOMES), fill_value=0)
+    t = by_tier.join(by_outcome)
+    t.insert(0, "diseases", by_tier.sum(axis=1))
+    return t.sort_values("diseases", ascending=False).reset_index()
+
+
 def label_counts(labels: pd.DataFrame) -> dict:
     """How solved at each threshold and why one drug is not enough, as counts."""
     return {**{f"how_solved_{round(t * 100)}": labels[f"how_solved_{round(t * 100)}"].value_counts().to_dict()
@@ -239,50 +343,58 @@ def label_counts(labels: pd.DataFrame) -> dict:
 def main() -> None:
     tried = frame.query(TRIED_SQL)
     endpoints = frame.query(ENDPOINTS_SQL)
+    universe = frame.query(UNIVERSE_SQL, (list(AREAS_APART),))
     with frame.connection().cursor() as cur:
         approved = labelled_pathways(cur)
-        universe = atlas_diseases(cur)
         diseases = labelled_diseases(cur)
     short = shortlist_table(tried, approved, endpoints)
     area = tried_by_area(tried)
-    lapsed = short[~short.original_set & short.status.ne("too_few_pathways") & ~short.meets_rule]
-    unread = sorted(m for m, n in pathway_counts(approved).items()
-                    if n >= MIN_APPROVED_PATHWAYS and m in universe and m not in set(short.mondo_id))
-    if len(lapsed) or unread:
-        raise SystemExit(f"preclin.disease_endpoint is behind the labels: {lapsed.disease.tolist()} no longer meet the "
-                         f"rule and {unread} meet it without a row; run pipeline.single_target endpoints")
+    stale = short[~short.original_set & short.tier.ne(short.tier_today)]
+    unread = sorted(set(approved.mondo_id) & set(universe.mondo_id) - set(short.mondo_id))
+    if len(stale) or unread:
+        raise SystemExit(f"preclin.disease_endpoint is behind the labels: {stale.disease.tolist()} changed tier and "
+                         f"{unread} have labelled drugs without a row; run pipeline.single_target endpoints")
     responses = frame.query(RESPONSES_SQL)
-    labels = label_table(responses, frame.query(COMBOS_SQL), set(frame.query(APPROVED_NAMES_SQL).name), diseases)
+    labels = label_table(responses, frame.query(COMBOS_SQL), set(frame.query(APPROVED_NAMES_SQL).name), diseases,
+                         dict(zip(short.mondo_id, short.cohort)))
     pairs = pair_table(responses, labels)
     crossover = pd.concat([crossover_pairs(responses[responses.mondo_id.eq(m) & ~responses.subgroup]).assign(mondo_id=m)
                            for m, e in diseases.items() if e.kind == "responder"])
+    full = universe_table(universe, approved, short, labels)
+    by_area = universe_by_area(full)
     os.makedirs(OUT, exist_ok=True)
     short.to_csv(os.path.join(OUT, "shortlist.csv"), index=False)
+    full.to_csv(os.path.join(OUT, "universe.csv"), index=False)
+    by_area.to_csv(os.path.join(OUT, "universe_by_area.csv"), index=False)
     area.to_csv(os.path.join(OUT, "tried_by_area.csv"), index=False)
     labels.to_csv(os.path.join(OUT, "labels.csv"), index=False)
     pairs.to_csv(os.path.join(OUT, "pairs.csv"), index=False)
     crossover.to_csv(os.path.join(OUT, "crossover.csv"), index=False)
     responses.to_csv(os.path.join(OUT, "estimates.csv"), index=False)
-    new = short[~short.original_set]
-    numbers = {"candidates": len(new), "candidates_by_status": new.status.value_counts().to_dict(),
+    rows = short[~short.original_set]
+    numbers = {"rows": len(rows), "rows_by_tier_and_status": {t: g.status.value_counts().to_dict()
+                                                             for t, g in rows.groupby("tier")},
+               "converted": short[short.converted].endpoint_type.fillna("not_comparable").value_counts().to_dict(),
                "labelled_by_endpoint": labels.endpoint.value_counts().to_dict(),
-               "original_dropped": short.loc[short.original_set & short.status.ne("labelled"), "disease"].tolist(),
-               "original_meeting_rule_today": int((short.original_set & short.meets_rule).sum()),
+               "original_meeting_rule_today": int((short.cohort.eq("original")
+                                                   & short.tier_today.eq("three_or_more")).sum()),
                "atlas_diseases": int(tried.mondo_id.nunique()),
                "labelled_entities": int(approved.moiety_id.nunique()),
                "labelled_without_pathway": int(approved.loc[approved.kind != "specific", "moiety_id"].nunique()),
                "estimates": len(responses), "estimates_by_question": responses.question.value_counts().to_dict(),
                "subgroup_estimates": int(responses.subgroup.sum()),
                "crossover_comparisons": int(crossover.retained.notna().sum()),
-               "all": {"diseases": len(labels), **label_counts(labels)},
-               "original_17": {"diseases": int(labels.original_set.sum()),
-                               **label_counts(labels[labels.original_set])}}
+               "labelled": {"diseases": len(labels), **label_counts(labels)},
+               "qualifying_44": {"diseases": int(labels.cohort.ne("remaining").sum()),
+                                 **label_counts(labels[labels.cohort.ne("remaining")])},
+               "original_17": {"diseases": int(labels.cohort.eq("original").sum()),
+                               **label_counts(labels[labels.cohort.eq("original")])},
+               "universe": universe_counts(full)}
     with open(os.path.join(OUT, "numbers.json"), "w") as f:
         json.dump(numbers, f, indent=2)
-    print(short.drop(columns=["approved", "reason"]).to_string(index=False))
-    print(area.to_string(index=False))
     print(labels.drop(columns="mondo_id").to_string(index=False))
     print(pairs.to_string(index=False))
+    print(by_area.to_string(index=False))
     print(json.dumps(numbers, indent=2))
 
 
