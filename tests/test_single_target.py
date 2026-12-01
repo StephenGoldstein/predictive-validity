@@ -1,26 +1,28 @@
 import pytest
 
-from pipeline.single_target import (check_estimates, combination_beats_single, how_solved, partner_works_alone,
-                                    retrieved_source, stacked_rrr, success_regimen, validate_combos, validate_merge,
-                                    validate_pathway, validate_regimen, why_not_one_drug)
+from pipeline.single_target import (Endpoint, check_estimates, combination_beats_single, endpoint_row, how_solved,
+                                    partner_works_alone, questions, retrieved_source, same_patient_groups,
+                                    stacked_rrr, success_regimen, targetless, tier, validate_combos,
+                                    validate_conversion, validate_endpoint, validate_merge, validate_pathway,
+                                    validate_regimen, why_not_one_drug)
 
 
 def test_one_drug_reaching_half_solves_the_disease():
-    assert how_solved([0.70, 0.30], stack=None) == "solved_by_one_drug"
+    assert how_solved("responder", [0.70, 0.30], stack=None) == "solved_by_one_drug"
 
 
 def test_a_stack_reaching_half_when_no_single_drug_does_is_solved_by_stacking():
-    assert how_solved([0.25, 0.30], stack=1 - 0.70 * 0.80 * 0.75 * 0.80) == "solved_by_stacking"
+    assert how_solved("responder", [0.25, 0.30], stack=1 - 0.70 * 0.80 * 0.75 * 0.80) == "solved_by_stacking"
 
 
 def test_neither_reaching_half_is_unsolved():
-    assert how_solved([0.20], stack=0.35) == "unsolved"
-    assert how_solved([], stack=None) == "unsolved"
+    assert how_solved("responder", [0.20], stack=0.35) == "unsolved"
+    assert how_solved("responder", [], stack=None) == "unsolved"
 
 
 def test_the_sensitivity_threshold_moves_the_line():
-    assert how_solved([0.46], stack=None) == "unsolved"
-    assert how_solved([0.46], stack=None, solved_at=0.40) == "solved_by_one_drug"
+    assert how_solved("responder", [0.46], stack=None) == "unsolved"
+    assert how_solved("responder", [0.46], stack=None, solved_at=0.40) == "solved_by_one_drug"
 
 
 def test_stacked_risk_reduction_multiplies_the_add_on_hazard_ratios():
@@ -28,20 +30,26 @@ def test_stacked_risk_reduction_multiplies_the_add_on_hazard_ratios():
 
 
 def test_effect_that_survives_a_switch_means_different_patients():
-    assert why_not_one_drug([0.8, 0.9, 0.6], combination_beats_single=False) == "different_patients"
+    assert why_not_one_drug("responder", "three_or_more", [0.8, 0.9, 0.6], combination_beats_single=False) == "different_patients"
 
 
 def test_several_targets_needs_both_lost_effect_and_a_winning_combination():
-    assert why_not_one_drug([0.3, 0.4], combination_beats_single=True) == "several_targets"
-    assert why_not_one_drug([0.3, 0.4], combination_beats_single=False) == "cant_tell"
+    assert why_not_one_drug("responder", "three_or_more", [0.3, 0.4], combination_beats_single=True) == "several_targets"
+    assert why_not_one_drug("responder", "three_or_more", [0.3, 0.4], combination_beats_single=False) == "cant_tell"
 
 
 def test_a_winning_combination_without_crossover_data_cannot_tell():
-    assert why_not_one_drug([], combination_beats_single=True) == "cant_tell"
+    assert why_not_one_drug("responder", "three_or_more", [], combination_beats_single=True) == "cant_tell"
+
+
+@pytest.mark.parametrize("kind", ["event", "rate"])
+def test_an_event_or_rate_disease_cannot_tell_whatever_it_is_given(kind):
+    assert why_not_one_drug(kind, "three_or_more", [0.9, 0.95], combination_beats_single=False) == "cant_tell"
+    assert why_not_one_drug(kind, "three_or_more", [0.2], combination_beats_single=True) == "cant_tell"
 
 
 def test_retained_effect_between_the_thresholds_cannot_tell():
-    assert why_not_one_drug([0.6], combination_beats_single=True) == "cant_tell"
+    assert why_not_one_drug("responder", "three_or_more", [0.6], combination_beats_single=True) == "cant_tell"
 
 
 def test_a_specific_mechanism_names_one_to_three_pathways():
@@ -226,3 +234,110 @@ def test_a_mendelian_randomisation_estimate_needs_no_drug():
     check_estimates("pair", answer(mr), NAMES)
     with pytest.raises(ValueError):
         check_estimates("pair", answer({**mr, "population": "naive", "source_kind": "trial"}), NAMES)
+
+
+def test_a_rate_stack_numbers_its_positions_from_one_and_takes_rate_ratios_only():
+    rr = {"measure": "rate_ratio", "estimate": 0.5}
+    check_estimates("rates", answer(est(**rr, stack_position=1), est(**rr, stack_position=2)), NAMES)
+    with pytest.raises(ValueError):
+        check_estimates("rates", answer(est(measure="hazard_ratio", estimate=0.5)), NAMES)
+    with pytest.raises(ValueError):
+        check_estimates("response", answer(est(**rr)), NAMES)
+
+
+ENDPOINT_PAYLOAD = {"others": ["MONDO:0005083: psoriasis", "MONDO:0001134: essential hypertension"]}
+
+
+def endpoint(**kw):
+    return {"endpoint_type": "rate", "endpoint": "annualised exacerbation rate", "weeks": "trial length",
+            "same_patients_as": None, "reason": "", "sources": [PUBMED + "/"], "retrieved_urls": [PUBMED], **kw}
+
+
+def test_an_endpoint_is_named_unless_the_disease_is_not_comparable():
+    validate_endpoint(ENDPOINT_PAYLOAD, endpoint())
+    validate_endpoint(ENDPOINT_PAYLOAD, endpoint(endpoint_type="not_comparable", endpoint=None, weeks=None))
+    for bad in ({"endpoint_type": "not_comparable"}, {"endpoint": None}, {"weeks": " "},
+                {"sources": ["https://example.org/not-retrieved"]}, {"sources": []},
+                {"same_patients_as": "MONDO:0000001"}):
+        with pytest.raises(ValueError):
+            validate_endpoint(ENDPOINT_PAYLOAD, endpoint(**bad))
+    validate_endpoint(ENDPOINT_PAYLOAD, endpoint(same_patients_as="MONDO:0001134"))
+
+
+def test_diseases_naming_the_same_patients_are_counted_under_the_original_else_the_highest_ranked():
+    edges = {"hypertensive": "essential", "resistant": None, "chf": "systolic", "systolic": "chf", "dkd": None}
+    kept = same_patient_groups(edges, original={"essential"}, rank={"chf": (5, 10), "systolic": (4, 99)})
+    assert kept == {"hypertensive": "essential", "systolic": "chf"}
+
+
+def test_a_disease_tier_follows_its_approved_pathways():
+    assert [tier(n) for n in (None, 0, 2, 3, 7)] == ["no_approved_drug", "fewer_than_three", "fewer_than_three",
+                                                     "three_or_more", "three_or_more"]
+
+
+def test_mean_changes_only_cannot_be_compared_and_axis_two_is_not_assessed():
+    assert how_solved("mean_change", [0.9], stack=0.9) == "cant_compare"
+    assert why_not_one_drug("mean_change", "three_or_more", [0.9], combination_beats_single=False) == "not_assessed"
+
+
+def test_fewer_than_three_pathways_reads_axis_one_only():
+    assert how_solved("responder", [0.6], stack=None) == "solved_by_one_drug"
+    assert why_not_one_drug("responder", "fewer_than_three", [0.9, 0.9], combination_beats_single=True) == \
+        "not_assessed"
+
+
+def test_crossover_is_asked_only_with_three_or_more_pathways():
+    def e(kind, t):
+        return Endpoint("d", kind, "x", "12", False, t)
+    assert questions(e("responder", "three_or_more")) == ("response", "crossover")
+    assert questions(e("responder", "fewer_than_three")) == ("response",)
+    assert questions(e("rate", "fewer_than_three")) == ("rates",)
+    assert questions(e("mean_change", "three_or_more")) == ("smd",)
+
+
+def test_a_standardised_mean_difference_may_be_negative_but_not_implausible():
+    smd = {"measure": "smd", "estimate": -0.1}
+    check_estimates("smd", answer(est(**smd)), NAMES)
+    for bad in ({"measure": "smd", "estimate": 7.0}, {"measure": "share", "estimate": 20.0}):
+        with pytest.raises(ValueError):
+            check_estimates("smd", answer(est(**bad)), NAMES)
+    with pytest.raises(ValueError):
+        check_estimates("response", answer(est(**smd)), NAMES)
+
+
+def conversion(**kw):
+    return {"endpoint_type": "responder", "endpoint": "MADRS response (50% or greater reduction)", "weeks": "6-8",
+            "reason": "converted", "sources": [PUBMED + "/"], "retrieved_urls": [PUBMED], **kw}
+
+
+def test_a_conversion_names_its_endpoint_unless_neither_is_reported():
+    validate_conversion({}, conversion())
+    validate_conversion({}, conversion(endpoint_type="mean_change", endpoint="change in MADRS total"))
+    validate_conversion({}, conversion(endpoint_type="not_comparable", endpoint=None, weeks=None, sources=[]))
+    for bad in ({"endpoint": None}, {"endpoint_type": "not_comparable"}, {"sources": ["https://example.org/x"]},
+                {"sources": []}):
+        with pytest.raises(ValueError):
+            validate_conversion({}, conversion(**bad))
+
+
+def test_a_converted_disease_takes_the_conversion_and_the_rest_keep_their_reason():
+    nc = (7, endpoint(endpoint_type="not_comparable", endpoint=None, weeks=None, reason="mean changes only"))
+    row = endpoint_row("M:1", "depression", "three_or_more", nc, None, (9, conversion()))
+    assert row[3:8] == ("labelled", "three_or_more", "responder", "MADRS response (50% or greater reduction)", "6-8")
+    assert (row[8], row[11], row[12]) == ("converted", 7, 9)
+    kept = endpoint_row("M:1", "gout", "three_or_more", nc, None,
+                        (9, conversion(endpoint_type="not_comparable", endpoint=None, weeks=None, reason="x")))
+    assert (kept[3], kept[5], kept[8]) == ("not_comparable", None, "mean changes only")
+    rate = endpoint_row("M:2", "asthma", "fewer_than_three", (3, endpoint()), None, None)
+    assert (rate[3], rate[5], rate[7], rate[12]) == ("labelled", "rate", "trial length", None)
+    same = endpoint_row("M:3", "hypertensive disorder", "fewer_than_three", (3, endpoint()), "M:4", None)
+    assert (same[3], same[5], same[9]) == ("same_patients", None, "M:4")
+
+
+def test_an_empty_answer_needs_a_search_unless_no_labelled_drug_has_a_pathway():
+    empty = {"estimates": [], "retrieved_urls": []}
+    with pytest.raises(ValueError):
+        check_estimates("response", empty, NAMES, targetless(["moxifloxacin (pathway not resolved)", "a (TNF)"]))
+    check_estimates("response", empty, NAMES, targetless(["moxifloxacin (pathway not resolved)"]))
+    with pytest.raises(ValueError):
+        check_estimates("response", {**answer(est()), "retrieved_urls": []}, NAMES, may_be_empty=True)
