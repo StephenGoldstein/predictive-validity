@@ -622,8 +622,10 @@ POLYGENICITY_FAMILIES = {"gwas_size": "GWAS size (effective N as a covariate)",
                          "mendelian_form": "Mendelian form (none against a form), all unit diseases",
                          "negative_control": "Negative control: stops unrelated to the disease's biology, two-sided",
                          "k_corrected": "Corrected prevalence code (K), tertiles re-cut (decision of 2026-11-26)",
-                         "k_v3": "K rule v3 (phecodes through ICD-9, Pan-UKB before GBD, descendants pooled, chapter terms out), tertiles re-cut (announced 2026-11-27)",
                          "post_hoc_residual": "Post hoc (2026-11-26): score residualised on GWAS size, tertiles re-cut, two-sided, no Holm"}
+# computed and kept in sensitivities.csv and numbers.json, not tabled: rule v3 (run, graded worse, same null) is one
+# appendix line by the decision of 2026-11-30 on issue #147
+POLYGENICITY_NOT_TABLED = ("k_v3",)
 
 
 def _polygenicity_rows(t: pd.DataFrame, names: dict) -> list[list]:
@@ -648,10 +650,13 @@ def polygenicity_tests_table() -> str:
 
 def polygenicity_sensitivities_table() -> str:
     """The sensitivities as amended on 2026-11-24: GWAS size and the Mendelian form, each P1-P3 with Holm within
-    itself, and the negative control, whose p is two-sided and outside any family."""
+    itself, and the negative control, whose p is two-sided and outside any family; then the corrected-K sensitivity and
+    the post hoc of the decision of 2026-11-26. Rule v3 stays in the file and out of the table (POLYGENICITY_NOT_TABLED)."""
     t = pd.read_csv(os.path.join(OUT, "polygenicity", "sensitivities.csv"))
     rows = []
     for family, g in t.groupby("family", sort=False):
+        if family in POLYGENICITY_NOT_TABLED:
+            continue
         for row in _polygenicity_rows(g, {"P1": "P1", "P2": "P2", "P3": "P3"}):
             rows.append([POLYGENICITY_FAMILIES.get(family, family)] + row)
     cols = ["Sensitivity", "Test", "Ratio (95% CI)", "p (one-sided; two-sided where the row says so)", "p (Holm)", "Reading",

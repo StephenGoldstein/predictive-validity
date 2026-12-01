@@ -93,6 +93,19 @@ def test_sensitivities_table_shows_the_negative_control_with_its_two_sided_p(tmp
     assert "Corrected prevalence code (K)" in out and "Post hoc" in out and out.index("Corrected") < out.index("Post hoc")
 
 
+def test_sensitivities_table_leaves_rule_v3_out(tmp_path, monkeypatch):
+    """Decision of 2026-11-30: rule v3 (run, graded worse, same null) is one appendix line, with no rows in the table."""
+    from report.render import polygenicity_sensitivities_table
+    (tmp_path / "polygenicity").mkdir()
+    pd.DataFrame({"family": ["k_corrected", "k_v3"], "test": ["P1", "P1"], "rr": [1.1, 0.9], "lo": [0.9, 0.6], "hi": [1.3, 1.4],
+                  "p": [0.2, 0.6], "p_one_sided": [0.1, 0.3], "p_holm": [0.3, 0.9], "reading": ["same direction, not confirmed"] * 2,
+                  "exposed_entries": [100, 100], "exposed_events": [20, 20], "reference_entries": [100, 100],
+                  "reference_events": [10, 10]}).to_csv(tmp_path / "polygenicity" / "sensitivities.csv", index=False)
+    monkeypatch.setattr("report.render.OUT", str(tmp_path))
+    out = polygenicity_sensitivities_table()
+    assert "Corrected prevalence code (K)" in out and "v3" not in out and "k_v3" not in out
+
+
 def test_no_score_reasons_name_every_status_the_profile_can_hold():
     """Review of 2026-11-27: `no_effect` (a chosen study whose file holds no usable effect) had no plain label."""
     from report.render import NO_SCORE_REASONS
