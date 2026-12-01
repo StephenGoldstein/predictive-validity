@@ -1,8 +1,9 @@
 import pytest
 
 from pipeline.single_target import (check_estimates, combination_beats_single, how_solved, partner_works_alone,
-                                    retrieved_source, stacked_rrr, success_regimen, validate_combos, validate_merge,
-                                    validate_pathway, validate_regimen, why_not_one_drug)
+                                    retrieved_source, same_patient_groups, stacked_rrr, success_regimen,
+                                    validate_combos, validate_endpoint, validate_merge, validate_pathway,
+                                    validate_regimen, why_not_one_drug)
 
 
 def test_one_drug_reaching_half_solves_the_disease():
@@ -28,20 +29,26 @@ def test_stacked_risk_reduction_multiplies_the_add_on_hazard_ratios():
 
 
 def test_effect_that_survives_a_switch_means_different_patients():
-    assert why_not_one_drug([0.8, 0.9, 0.6], combination_beats_single=False) == "different_patients"
+    assert why_not_one_drug("responder", [0.8, 0.9, 0.6], combination_beats_single=False) == "different_patients"
 
 
 def test_several_targets_needs_both_lost_effect_and_a_winning_combination():
-    assert why_not_one_drug([0.3, 0.4], combination_beats_single=True) == "several_targets"
-    assert why_not_one_drug([0.3, 0.4], combination_beats_single=False) == "cant_tell"
+    assert why_not_one_drug("responder", [0.3, 0.4], combination_beats_single=True) == "several_targets"
+    assert why_not_one_drug("responder", [0.3, 0.4], combination_beats_single=False) == "cant_tell"
 
 
 def test_a_winning_combination_without_crossover_data_cannot_tell():
-    assert why_not_one_drug([], combination_beats_single=True) == "cant_tell"
+    assert why_not_one_drug("responder", [], combination_beats_single=True) == "cant_tell"
+
+
+@pytest.mark.parametrize("kind", ["event", "rate"])
+def test_an_event_or_rate_disease_cannot_tell_whatever_it_is_given(kind):
+    assert why_not_one_drug(kind, [0.9, 0.95], combination_beats_single=False) == "cant_tell"
+    assert why_not_one_drug(kind, [0.2], combination_beats_single=True) == "cant_tell"
 
 
 def test_retained_effect_between_the_thresholds_cannot_tell():
-    assert why_not_one_drug([0.6], combination_beats_single=True) == "cant_tell"
+    assert why_not_one_drug("responder", [0.6], combination_beats_single=True) == "cant_tell"
 
 
 def test_a_specific_mechanism_names_one_to_three_pathways():
@@ -226,3 +233,37 @@ def test_a_mendelian_randomisation_estimate_needs_no_drug():
     check_estimates("pair", answer(mr), NAMES)
     with pytest.raises(ValueError):
         check_estimates("pair", answer({**mr, "population": "naive", "source_kind": "trial"}), NAMES)
+
+
+def test_a_rate_stack_numbers_its_positions_from_one_and_takes_rate_ratios_only():
+    rr = {"measure": "rate_ratio", "estimate": 0.5}
+    check_estimates("rates", answer(est(**rr, stack_position=1), est(**rr, stack_position=2)), NAMES)
+    with pytest.raises(ValueError):
+        check_estimates("rates", answer(est(measure="hazard_ratio", estimate=0.5)), NAMES)
+    with pytest.raises(ValueError):
+        check_estimates("response", answer(est(**rr)), NAMES)
+
+
+ENDPOINT_PAYLOAD = {"others": ["MONDO:0005083: psoriasis", "MONDO:0001134: essential hypertension"]}
+
+
+def endpoint(**kw):
+    return {"endpoint_type": "rate", "endpoint": "annualised exacerbation rate", "weeks": "trial length",
+            "same_patients_as": None, "reason": "", "sources": [PUBMED + "/"], "retrieved_urls": [PUBMED], **kw}
+
+
+def test_an_endpoint_is_named_unless_the_disease_is_not_comparable():
+    validate_endpoint(ENDPOINT_PAYLOAD, endpoint())
+    validate_endpoint(ENDPOINT_PAYLOAD, endpoint(endpoint_type="not_comparable", endpoint=None, weeks=None))
+    for bad in ({"endpoint_type": "not_comparable"}, {"endpoint": None}, {"weeks": " "},
+                {"sources": ["https://example.org/not-retrieved"]}, {"sources": []},
+                {"same_patients_as": "MONDO:0000001"}):
+        with pytest.raises(ValueError):
+            validate_endpoint(ENDPOINT_PAYLOAD, endpoint(**bad))
+    validate_endpoint(ENDPOINT_PAYLOAD, endpoint(same_patients_as="MONDO:0001134"))
+
+
+def test_diseases_naming_the_same_patients_are_counted_under_the_original_else_the_highest_ranked():
+    edges = {"hypertensive": "essential", "resistant": None, "chf": "systolic", "systolic": "chf", "dkd": None}
+    kept = same_patient_groups(edges, original={"essential"}, rank={"chf": (5, 10), "systolic": (4, 99)})
+    assert kept == {"hypertensive": "essential", "systolic": "chf"}
