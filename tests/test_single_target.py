@@ -1,10 +1,13 @@
 import pytest
 
-from pipeline.single_target import (Endpoint, check_estimates, combination_beats_single, endpoint_row, how_solved,
-                                    partner_works_alone, questions, retrieved_source, same_patient_groups,
-                                    stacked_rrr, success_regimen, targetless, tier, validate_combos,
-                                    validate_conversion, validate_endpoint, validate_merge, validate_pathway,
-                                    validate_regimen, why_not_one_drug)
+import math
+
+from pipeline.single_target import (Endpoint, arm_sd, check_estimates, check_mcid, combination_beats_single,
+                                    endpoint_row, estimated_estimates, estimated_share, how_solved,
+                                    partner_works_alone, questions, responder_share, retrieved_source,
+                                    same_patient_groups, stacked_rrr, success_regimen, targetless, tier,
+                                    validate_combos, validate_conversion, validate_endpoint, validate_merge,
+                                    validate_pathway, validate_regimen, validate_resolution, why_not_one_drug)
 
 
 def test_one_drug_reaching_half_solves_the_disease():
@@ -275,8 +278,10 @@ def test_a_disease_tier_follows_its_approved_pathways():
                                                      "three_or_more", "three_or_more"]
 
 
-def test_mean_changes_only_cannot_be_compared_and_axis_two_is_not_assessed():
-    assert how_solved("mean_change", [0.9], stack=0.9) == "cant_compare"
+def test_mean_changes_without_estimated_shares_cannot_be_compared_and_axis_two_is_not_assessed():
+    assert how_solved("mean_change", [], stack=None) == "cant_compare"
+    assert how_solved("mean_change", [0.55], stack=None) == "solved_by_one_drug"
+    assert how_solved("mean_change", [0.2], stack=None) == "unsolved"
     assert why_not_one_drug("mean_change", "three_or_more", [0.9], combination_beats_single=False) == "not_assessed"
 
 
@@ -292,7 +297,7 @@ def test_crossover_is_asked_only_with_three_or_more_pathways():
     assert questions(e("responder", "three_or_more")) == ("response", "crossover")
     assert questions(e("responder", "fewer_than_three")) == ("response",)
     assert questions(e("rate", "fewer_than_three")) == ("rates",)
-    assert questions(e("mean_change", "three_or_more")) == ("smd",)
+    assert questions(e("mean_change", "three_or_more")) == ("smd", "mcid")
 
 
 def test_a_standardised_mean_difference_may_be_negative_but_not_implausible():
@@ -320,14 +325,39 @@ def test_a_conversion_names_its_endpoint_unless_neither_is_reported():
             validate_conversion({}, conversion(**bad))
 
 
-def test_a_converted_disease_takes_the_conversion_and_the_rest_keep_their_reason():
+def resolution(**kw):
+    return {"resolution": "main_goal", "endpoint_type": "responder", "endpoint": "serum urate below 6 mg/dL",
+            "weeks": "24-52", "parts": [], "reason": "resolved", "sources": [PUBMED + "/"],
+            "retrieved_urls": [PUBMED], **kw}
+
+
+def test_the_last_decision_settles_a_disease_and_gives_its_reason():
     nc = (7, endpoint(endpoint_type="not_comparable", endpoint=None, weeks=None, reason="mean changes only"))
     row = endpoint_row("M:1", "depression", "three_or_more", nc, None, (9, conversion()))
     assert row[3:8] == ("labelled", "three_or_more", "responder", "MADRS response (50% or greater reduction)", "6-8")
-    assert (row[8], row[11], row[12]) == ("converted", 7, 9)
-    kept = endpoint_row("M:1", "gout", "three_or_more", nc, None,
-                        (9, conversion(endpoint_type="not_comparable", endpoint=None, weeks=None, reason="x")))
-    assert (kept[3], kept[5], kept[8]) == ("not_comparable", None, "mean changes only")
+    assert (row[8], row[11], row[12], row[13], row[14]) == ("converted", 7, 9, None, None)
+    neither = (9, conversion(endpoint_type="not_comparable", endpoint=None, weeks=None, reason="x", sources=[]))
+    goal = endpoint_row("M:1", "gout", "three_or_more", nc, None, neither, (11, resolution()))
+    assert (goal[3], goal[5], goal[6], goal[8], goal[12], goal[14]) == (
+        "labelled", "responder", "serum urate below 6 mg/dL", "resolved", 9, 11)
+    hae = endpoint_row("M:1", "angioedema", "fewer_than_three", nc, None, neither,
+                       (11, resolution(endpoint_type="rate", endpoint="attack rate")))
+    assert (hae[5], hae[7]) == ("rate", "trial length")
+    scale = endpoint_row("M:1", "x", "fewer_than_three", nc, None, neither,
+                         (11, resolution(resolution="mean_change", endpoint_type=None, endpoint="change in IgE")))
+    assert (scale[3], scale[5], scale[6]) == ("labelled", "mean_change", "change in IgE")
+    umbrella = endpoint_row("M:1", "eye disorder", "fewer_than_three", nc, None, neither,
+                            (11, resolution(resolution="umbrella", endpoint_type=None, endpoint=None, weeks=None,
+                                            parts=["M:9", "M:8"], sources=[])))
+    assert (umbrella[3], umbrella[5], umbrella[10], umbrella[13]) == ("umbrella", None, [PUBMED], ["M:8", "M:9"])
+    none = endpoint_row("M:1", "pemphigus", "fewer_than_three", nc, None, neither,
+                        (11, resolution(resolution="no_controlled_evidence", endpoint_type=None, endpoint=None,
+                                        weeks=None)))
+    assert (none[3], none[5], none[13]) == ("no_controlled_evidence", None, None)
+    kept = endpoint_row("M:1", "x", "fewer_than_three", nc, None, neither,
+                        (11, resolution(resolution="not_comparable", endpoint_type=None, endpoint=None, weeks=None,
+                                        reason="still not")))
+    assert (kept[3], kept[5], kept[8]) == ("not_comparable", None, "still not")
     rate = endpoint_row("M:2", "asthma", "fewer_than_three", (3, endpoint()), None, None)
     assert (rate[3], rate[5], rate[7], rate[12]) == ("labelled", "rate", "trial length", None)
     same = endpoint_row("M:3", "hypertensive disorder", "fewer_than_three", (3, endpoint()), "M:4", None)
@@ -341,3 +371,75 @@ def test_an_empty_answer_needs_a_search_unless_no_labelled_drug_has_a_pathway():
     check_estimates("response", empty, NAMES, targetless(["moxifloxacin (pathway not resolved)"]))
     with pytest.raises(ValueError):
         check_estimates("response", {**answer(est()), "retrieved_urls": []}, NAMES, may_be_empty=True)
+
+
+RESOLUTION_PAYLOAD = {"mondo_id": "M:1", "atlas": ["M:1: eye disorder", "M:2: uveitis", "M:3: glaucoma"]}
+
+
+def test_a_resolution_names_what_its_kind_needs():
+    validate_resolution(RESOLUTION_PAYLOAD, resolution())
+    validate_resolution(RESOLUTION_PAYLOAD, resolution(resolution="mean_change", endpoint_type=None))
+    validate_resolution(RESOLUTION_PAYLOAD, resolution(resolution="umbrella", endpoint_type=None, endpoint=None,
+                                                       weeks=None, parts=["M:2", "M:3"], sources=[]))
+    validate_resolution(RESOLUTION_PAYLOAD, resolution(resolution="no_controlled_evidence", endpoint_type=None,
+                                                       endpoint=None, weeks=None))
+    validate_resolution(RESOLUTION_PAYLOAD, resolution(resolution="not_comparable", endpoint_type=None,
+                                                       endpoint=None, weeks=None, sources=[]))
+    for bad in ({"endpoint_type": None}, {"weeks": None}, {"sources": []}, {"parts": ["M:2"]},
+                {"sources": ["https://example.org/x"]},
+                {"resolution": "umbrella", "endpoint_type": None, "endpoint": None, "weeks": None, "parts": ["M:1"]},
+                {"resolution": "umbrella", "endpoint_type": None, "endpoint": None, "weeks": None, "parts": ["M:7"]},
+                {"resolution": "no_controlled_evidence", "endpoint_type": None, "endpoint": None, "weeks": None,
+                 "sources": []},
+                {"resolution": "mean_change", "endpoint_type": "responder"}):
+        with pytest.raises(ValueError):
+            validate_resolution(RESOLUTION_PAYLOAD, resolution(**bad))
+
+
+def test_an_arm_sd_comes_from_the_sd_else_the_standard_error_else_the_confidence_interval():
+    assert arm_sd(100, 6.0, 0.1, 1.0, 2.0) == 6.0
+    assert arm_sd(100, None, 0.5, 1.0, 2.0) == pytest.approx(5.0)
+    # Cochrane handbook 6.5.2.2: sqrt(n) x width / (2 t), t on n - 1 degrees of freedom (1.984 for n = 100)
+    assert arm_sd(100, None, None, -8.0, -4.0) == pytest.approx(10 * 4 / (2 * 1.9842), rel=1e-3)
+    assert arm_sd(100, None, None, None, None) is None
+
+
+def test_the_share_reaching_the_mcid_is_the_normal_tail_beyond_it():
+    assert responder_share(5.0, 4.0, 5.0) == pytest.approx(0.5)
+    assert responder_share(9.0, 4.0, 5.0) == pytest.approx(0.8413, abs=1e-4)
+    # drug arm improves 9 (SD 4), placebo 3 (SD 4), MCID 5: 84.1% vs 30.9%, 53.2 points
+    assert estimated_share((9.0, 4.0), (3.0, 4.0), 5.0) == pytest.approx(84.134 - 30.854, abs=1e-2)
+
+
+def mcid_answer(**kw):
+    e = {"regimen": "dupilumab", "drugs": ["dupilumab"], "pathways": ["TNF"], "one_drug": True,
+         "endpoint": "TNSS wk 12", "population": "naive", "background_pathways": [], "trial_weeks": 12,
+         "source_kind": "trial", "source_name": "T", "pmid": None, "sources": [PUBMED], "quote": "", "derivation": "",
+         "arm_mean_change": -9.0, "arm_n": 100, "arm_sd": 4.0, "arm_se": None, "arm_ci_low": None, "arm_ci_high": None,
+         "placebo_mean_change": -3.0, "placebo_n": 100, "placebo_sd": None, "placebo_se": 0.4,
+         "placebo_ci_low": None, "placebo_ci_high": None}
+    out = {"mcid": 5.0, "improvement_is": "decrease", "mcid_source_name": "Barnes 2010", "mcid_quote": "MCID 5",
+           "mcid_sources": [PUBMED], "estimates": [e], "retrieved_urls": [PUBMED]}
+    out["estimates"] = [{**e, **{k: v for k, v in kw.items() if k not in out}}]
+    return {**out, **{k: v for k, v in kw.items() if k in out}}
+
+
+def test_an_mcid_decision_becomes_a_placebo_adjusted_estimated_share():
+    out = mcid_answer()
+    check_mcid(out, NAMES)
+    [e] = estimated_estimates(out)
+    assert (e["measure"], e["population"], e["mcid"]) == ("share", "naive", 5.0)
+    assert e["arms"] == {"arm": (9.0, 4.0, 100), "placebo": (3.0, pytest.approx(4.0), 100)}
+    assert e["estimate"] == pytest.approx(53.28, abs=0.01)
+    up = estimated_estimates(mcid_answer(improvement_is="increase", arm_mean_change=9.0, placebo_mean_change=3.0))
+    assert up[0]["estimate"] == pytest.approx(e["estimate"])
+
+
+def test_an_mcid_decision_needs_a_sourced_mcid_and_usable_arms():
+    check_mcid(mcid_answer(mcid=None, mcid_source_name=None, mcid_quote=None, mcid_sources=[], estimates=[]), NAMES)
+    for bad in ({"mcid": None}, {"mcid": -1.0}, {"mcid_sources": ["https://example.org/x"]}, {"mcid_sources": []},
+                {"placebo_se": None}, {"arm_n": 0}, {"arm_sd": 0.0}, {"pathways": ["Not a pathway"]},
+                {"sources": []}):
+        with pytest.raises(ValueError):
+            check_mcid(mcid_answer(**bad), NAMES)
+    assert math.isfinite(estimated_estimates(mcid_answer())[0]["estimate"])

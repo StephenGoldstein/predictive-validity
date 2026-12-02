@@ -3,12 +3,13 @@ import pytest
 
 from pipeline.single_target import Endpoint, approved_pathways
 from report.single_target import (crossover_pairs, disease_labels, label_table, shortlist_table, tried_by_area,
-                                   universe_counts, universe_table)
+                                   universe_counts, universe_table, without_estimated)
 
 PSORIASIS = "MONDO:0005083"
 ENDPOINTS = pd.DataFrame([{"mondo_id": PSORIASIS, "disease": "psoriasis", "original_set": True, "status": "labelled",
                            "tier": "three_or_more", "endpoint_type": "responder", "endpoint": "PASI 90",
-                           "weeks": "12-16", "duplicate_of": None, "converted": False, "reason": ""}])
+                           "weeks": "12-16", "duplicate_of": None, "converted": False, "resolved": False,
+                           "parts": None, "reason": ""}])
 
 
 def test_an_entity_without_a_resolved_target_counts_as_labelled_but_adds_no_pathway():
@@ -140,7 +141,19 @@ def test_a_mean_change_disease_cannot_be_compared_and_shows_its_largest_smd():
                          estimate(**smd, estimate=0.9, regimen="a + b", one_drug=False)])
     out = disease_labels(rows, [], "mean_change", "three_or_more")
     assert (out["how_solved_50"], out["best_one_drug"], out["best_smd"]) == ("cant_compare", "b", 0.55)
-    assert (out["best_one_drug_effect"], out["why_not_one_drug"]) == (None, "not_assessed")
+    assert (out["best_one_drug_effect"], out["why_not_one_drug"], out["estimated"]) == (None, "not_assessed", False)
+
+
+def test_a_mean_change_disease_with_estimated_shares_is_labelled_on_them_and_flagged():
+    smd = {"question": "smd", "measure": "smd"}
+    rows = pd.DataFrame([estimate(**smd, estimate=0.9, regimen="a"), estimate(estimate=42.0, regimen="a"),
+                         estimate(estimate=55.0, regimen="b")])
+    out = disease_labels(rows, [], "mean_change", "three_or_more")
+    assert (out["how_solved_50"], out["how_solved_60"], out["estimated"]) == ("solved_by_one_drug", "unsolved", True)
+    assert (out["best_one_drug"], out["best_one_drug_effect"], out["best_smd"]) == ("b", 0.55, 0.9)
+    assert out["why_not_one_drug"] is None
+    unsolved = disease_labels(rows.iloc[:2], [], "mean_change", "fewer_than_three")
+    assert (unsolved["how_solved_50"], unsolved["why_not_one_drug"]) == ("unsolved", "not_assessed")
 
 
 def test_fewer_than_three_pathways_gets_how_solved_and_no_why():
@@ -149,22 +162,31 @@ def test_fewer_than_three_pathways_gets_how_solved_and_no_why():
 
 
 def test_the_universe_counts_each_atlas_disease_once():
-    universe = pd.DataFrame([{"mondo_id": m, "disease": m, "area": "autoimmune", "n_programs": 1}
-                             for m in ("pso", "dup", "nc", "none")])
-    approved = pd.DataFrame({"mondo_id": ["pso", "dup", "nc"], "moiety_id": [1, 2, 3], "kind": ["specific"] * 3,
-                             "pathways": [["IL-17"], ["IL-17"], ["TNF"]]})
-    rows = [("pso", "labelled", None, "responder"), ("dup", "same_patients", "pso", None),
-            ("nc", "not_comparable", None, None)]
+    ids = ("pso", "dup", "nc", "none", "eye", "pem", "ad")
+    universe = pd.DataFrame([{"mondo_id": m, "disease": m, "area": "autoimmune", "n_programs": 1} for m in ids])
+    approved = pd.DataFrame({"mondo_id": list(ids[:3] + ids[4:]), "moiety_id": [1, 2, 3, 4, 5, 6],
+                             "kind": ["specific"] * 6, "pathways": [["IL-17"], ["IL-17"], ["TNF"], ["TNF"],
+                                                                     ["B cells"], ["AChE"]]})
+    rows = [("pso", "labelled", None, None, "responder"), ("dup", "same_patients", "pso", None, None),
+            ("nc", "not_comparable", None, None, None), ("eye", "umbrella", None, "nc; pso", None),
+            ("pem", "no_controlled_evidence", None, None, None), ("ad", "labelled", None, None, "mean_change")]
     short = pd.DataFrame([{"mondo_id": m, "original_set": False, "cohort": "remaining", "status": s,
-                           "tier": "fewer_than_three", "duplicate_of": d, "endpoint_type": k, "endpoint": None}
-                          for m, s, d, k in rows])
-    labels = pd.DataFrame([{"mondo_id": "pso", "how_solved_50": "solved_by_one_drug", "how_solved_40":
-                            "solved_by_one_drug", "how_solved_60": "unsolved", "why_not_one_drug": None,
-                            "best_one_drug": "x", "best_one_drug_effect": 0.55, "best_smd": None, "stack": None,
-                            "stack_effect": None}])
+                           "tier": "fewer_than_three", "duplicate_of": d, "parts": p, "endpoint_type": k,
+                           "endpoint": None} for m, s, d, p, k in rows])
+
+    def label(m, how, estimated):
+        return {"mondo_id": m, "how_solved_50": how, "how_solved_40": how, "how_solved_60": "unsolved",
+                "estimated": estimated, "why_not_one_drug": None, "best_one_drug": "x", "best_one_drug_effect": 0.55,
+                "best_smd": None, "stack": None, "stack_effect": None}
+    labels = pd.DataFrame([label("pso", "solved_by_one_drug", False), label("ad", "solved_by_one_drug", True)])
     u = universe_table(universe, approved, short, labels).set_index("mondo_id")
     assert u.outcome_50.dropna().to_dict() == {"pso": "solved_by_one_drug", "nc": "cant_compare",
-                                               "none": "no_approved_drug"}
+                                               "none": "no_approved_drug", "pem": "no_controlled_evidence",
+                                               "ad": "solved_by_one_drug"}
     assert (u.loc["pso", "outcome_60"], u.loc["none", "tier"], u.loc["dup", "counted_under"]) == (
         "unsolved_with_drugs", "no_approved_drug", "pso")
-    assert universe_counts(u.reset_index())["counted_once"] == 3
+    assert (u.loc["eye", "counted_under"], bool(u.loc["ad", "estimated"])) == ("nc; pso", True)
+    counts = universe_counts(u.reset_index())
+    assert (counts["counted_once"], counts["outcome_50"]["solved_by_one_drug"]) == (5, 2)
+    before = universe_counts(without_estimated(u.reset_index()))
+    assert (before["outcome_50"]["solved_by_one_drug"], before["outcome_50"]["cant_compare"]) == (1, 2)
