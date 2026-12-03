@@ -3,23 +3,27 @@ every atlas mechanism, and randomised trials of two pathways against one (#196).
 
     python -m pipeline.single_target indications  # LLM: atlas diseases each FDA label treats -> preclin.label_indication
     python -m pipeline.single_target pathways     # LLM: pathways of atlas and labelled mechanisms -> preclin.mechanism_pathway
-    python -m pipeline.single_target endpoints    # LLM + web: each labelled disease's shared endpoint, and for a
-                                                  #   not-comparable one a responder rate or mean changes only
-                                                  #   -> preclin.disease_endpoint
+    python -m pipeline.single_target endpoints    # LLM + web: each labelled disease's shared endpoint; for a
+                                                  #   not-comparable one a responder rate or mean changes only,
+                                                  #   and for one still not comparable a main treatment goal, an
+                                                  #   umbrella or no controlled evidence -> preclin.disease_endpoint
     python -m pipeline.single_target regimens     # LLM: alone or with a partner, for each success on a stopped target
                                                   #   -> preclin.trial_regimen, preclin.stop_target_history
     python -m pipeline.single_target combos [--diseases new]     # LLM + web: randomised trials of two pathways vs one
                                                                  #   -> preclin.combination_trial
     python -m pipeline.single_target responses [--diseases new]  # LLM + web: published responder shares, crossover,
                                                                  #   event hazard and rate ratios, standardised mean
-                                                                 #   differences, risk factor -> outcome
+                                                                 #   differences and the per-arm mean changes
+                                                                 #   responder shares are estimated from, risk factor
+                                                                 #   -> outcome
                                                                  #   -> preclin.mechanism_response
 
 Each labelled disease (preclin.disease_endpoint) gets two labels. How solved: by one drug (one molecule, up to three
-pathways), by stacking drugs, or unsolved; can't compare when its trials report only mean changes. Why one drug is not
+pathways), by stacking drugs, or unsolved; for a disease whose trials report only mean changes, on responder shares
+estimated from them and the scale's minimal clinically important difference, else can't compare. Why one drug is not
 enough, where it is not: different patients need different targets, each patient needs several, or the data can't
-tell; not assessed for a disease with fewer than three approved pathways. An atlas disease with no FDA-labelled drug is
-unsolved. Counting needs pathways rather than targets
+tell; not assessed for a disease with fewer than three approved pathways or mean changes only. An atlas disease with no
+FDA-labelled drug is unsolved; one whose approved drugs have no controlled trial is apart (no controlled evidence). Counting needs pathways rather than targets
 (IL-17A and IL-17A/F antibodies act through one pathway; an IL-17A/TNF bispecific through two). All rules are fixed
 here before any response or regimen data is pulled.
 """
@@ -35,6 +39,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 from psycopg2.extras import execute_values
+from scipy import stats
 
 from pipeline import llm
 from pipeline.outcomes import squash
@@ -60,7 +65,9 @@ COMBINATION = (
 
 
 # Endpoint types on which drugs are compared; a disease whose trials report only mean changes on a scale is labelled
-# with type mean_change and gets standardised mean differences as description, not a how-solved label.
+# with type mean_change: its how-solved label reads responder shares estimated from the per-arm mean changes and the
+# scale's minimal clinically important difference (estimated_share), and its standardised mean differences are
+# description.
 COMPARED_TYPES = ("responder", "event", "rate")
 ENDPOINT_TYPES = (*COMPARED_TYPES, "mean_change")
 
@@ -95,10 +102,11 @@ class Endpoint:
 def questions(e: Endpoint) -> tuple[str, ...]:
     """Questions of the estimate tasks a labelled disease asks: a responder disease single-drug and regimen shares, and
     crossover shares with three or more pathways (Axis 2); an event or rate disease ratios of single drugs and of each
-    pathway added to a background; a mean_change disease standardised mean differences."""
+    pathway added to a background; a mean_change disease standardised mean differences, and the MCID and per-arm mean
+    changes its responder shares are estimated from (mcid)."""
     if e.kind == "responder":
         return ("response", "crossover") if e.tier == "three_or_more" else ("response",)
-    return {"event": ("events",), "rate": ("rates",), "mean_change": ("smd",)}[e.kind]
+    return {"event": ("events",), "rate": ("rates",), "mean_change": ("smd", "mcid")}[e.kind]
 
 
 def labelled_diseases(cur) -> dict[str, Endpoint]:
@@ -151,9 +159,10 @@ def stacked_rrr(add_on_ratios: list[float]) -> float:
 
 
 def how_solved(kind: str, one_drug: list[float], stack: float | None, solved_at: float = SOLVED_AT) -> str:
-    """Axis 1. kind: the disease's endpoint type, mean_change being cant_compare; one_drug: the effect of each
-    qualifying single drug; stack: the effect of the best multi-drug regimen."""
-    if kind == "mean_change":
+    """Axis 1. kind: the disease's endpoint type; one_drug: the effect of each qualifying single drug; stack: the
+    effect of the best multi-drug regimen. A mean_change disease reads its estimated responder shares, and is
+    cant_compare when it has none."""
+    if kind == "mean_change" and not one_drug and stack is None:
         return "cant_compare"
     if any(e >= solved_at for e in one_drug):
         return "solved_by_one_drug"
@@ -560,33 +569,111 @@ CONVERSION_TASK = llm.Task(name="responder_endpoint", prompt_version="v1", schem
                            system=CONVERSION_SYSTEM, schema=CONVERSION_SCHEMA, render=render_conversion,
                            subject_type="mondo_disease", validate=validate_conversion, model="claude-opus-5-5",
                            effort="medium", max_tokens=16000, tools=ENDPOINT_TOOLS)
-ENDPOINT_METHOD = "disease_endpoint@v2+responder_endpoint@v1"
+
+RESOLUTIONS = ("main_goal", "mean_change", "umbrella", "no_controlled_evidence", "not_comparable")
+
+RESOLUTION_SYSTEM = """You resolve, for a study of which diseases one drug can solve, a disease whose approved drugs could not be compared.
+
+Two earlier readings found no shared responder, event or rate endpoint across the disease's approved drugs, and no responder rate or mean-change scale they share; you are given their reasons, the disease and the drugs with a current FDA label for it, with their pathways. Search (pivotal trials, trial registries, PubMed, treatment guidelines, regulatory reviews) and give the one resolution that fits:
+- main_goal: the disease has a main treatment goal that randomised placebo- or standard-of-care-controlled trials of most of its approved pathways report, or let one read, as a responder, event or rate endpoint, even if the trials named different primary endpoints or some drugs treat another setting. Name that goal as the endpoint: the share reaching it (gout: serum urate below 6 mg/dL; neovascular age-related macular degeneration: losing fewer than 15 ETDRS letters; graft-versus-host disease: overall response; pemphigus: complete remission off corticosteroids), an event prevented (endpoint_type event), or a rate of attacks or episodes (endpoint_type rate; hereditary angioedema prevention: attack rate). Where the drugs treat different settings, take the setting most approved pathways treat. weeks: the assessment window for a responder endpoint, e.g. "24-52"; "trial length" for an event or rate.
+- mean_change: the only obstacle is that the trials report mean changes on one shared scale, with no responder threshold. endpoint names the scale ("change in total serum IgE"), weeks the usual window.
+- umbrella: the disease is a broad term spanning separate diseases whose drugs are separate (allergic disease, eye disorder, inborn errors of metabolism, hemoglobinopathy, cardiac rhythm disease). parts: the MONDO ids, from the atlas disease list below, of the specific diseases it spans that its labelled drugs treat; empty when none is listed (say so in reason).
+- no_controlled_evidence: no randomised efficacy trial of any approved drug against placebo or standard of care exists in the disease: approvals rest on single-arm, historical-control, case-series, pharmacokinetic or biomarker-surrogate data, or old drugs were approved without such trials. sources show the approval basis.
+- not_comparable: none of these fits; reason says why.
+
+Systemic drugs only where the disease also has topical treatments, unless only topical drugs are labelled. Drugs with no specific human pathway (electrolyte and dialysis solutions, nutrients, binders, lubricants) do not count toward a goal: a disease whose labelled drugs are all of that kind is no_controlled_evidence when they lack controlled trials, else not_comparable.
+
+endpoint_type is responder, event or rate for main_goal and null otherwise; endpoint and weeks are null for umbrella, no_controlled_evidence and not_comparable; parts is empty except for umbrella.
+reason: one or two sentences: where the goal or scale comes from, which diseases the umbrella spans, or why there is no controlled evidence.
+sources: URLs from your own web_search results or web_fetch calls that show it, copied character for character as the tool returned them; may be empty only for umbrella and not_comparable. Judge from pages you retrieved, not from memory."""
+
+RESOLUTION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "resolution": {"type": "string", "enum": list(RESOLUTIONS)},
+        "endpoint_type": {"anyOf": [{"type": "string", "enum": list(COMPARED_TYPES)}, {"type": "null"}]},
+        "endpoint": {"type": ["string", "null"]},
+        "weeks": {"type": ["string", "null"]},
+        "parts": {"type": "array", "items": {"type": "string"}},
+        "reason": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["resolution", "endpoint_type", "endpoint", "weeks", "parts", "reason", "sources"],
+    "additionalProperties": False,
+}
+
+
+def validate_resolution(p: dict, out: dict) -> None:
+    """A main goal names a compared endpoint type, endpoint and weeks; mean changes a scale and weeks; an umbrella's
+    parts are other atlas diseases; anything but an umbrella or a disease kept not comparable cites retrieved
+    sources."""
+    retrieved = out.get("retrieved_urls", [])
+    if any(retrieved_source(s, retrieved) is None for s in out["sources"]):
+        raise ValueError("cites sources it did not retrieve")
+    r = out["resolution"]
+    if not out["sources"] and r not in ("umbrella", "not_comparable"):
+        raise ValueError(f"{r} without sources")
+    named = bool(out["endpoint"] and out["endpoint"].strip() and out["weeks"] and out["weeks"].strip())
+    if named != (r in ("main_goal", "mean_change")):
+        raise ValueError(f"{r} with endpoint {out['endpoint']!r}, weeks {out['weeks']!r}")
+    if (out["endpoint_type"] is not None) != (r == "main_goal"):
+        raise ValueError(f"{r} with endpoint_type {out['endpoint_type']!r}")
+    atlas = {line.split(": ", 1)[0] for line in p["atlas"]} - {p["mondo_id"]}
+    if r != "umbrella" and out["parts"]:
+        raise ValueError(f"{r} with parts")
+    if unknown := [m for m in out["parts"] if m not in atlas]:
+        raise ValueError(f"parts not other atlas diseases: {unknown}")
+
+
+def render_resolution(p: dict) -> str:
+    labelled = "\n".join(f"- {d}" for d in p["labelled"])
+    atlas = "\n".join(p["atlas"])
+    return (f"Disease: {p['disease']} ({p['mondo_id']})\n\nDrugs with a current FDA label for it (their pathways):\n"
+            f"{labelled}\n\nWhy the first reading found no shared endpoint:\n{p['not_comparable_reason']}\n\n"
+            f"Why the second found no responder rate or mean-change scale:\n{p['conversion_reason']}\n\n"
+            f"Atlas diseases (for umbrella parts):\n{atlas}")
+
+
+RESOLUTION_TASK = llm.Task(name="endpoint_resolution", prompt_version="v1", schema_version="v1",
+                           system=RESOLUTION_SYSTEM, schema=RESOLUTION_SCHEMA, render=render_resolution,
+                           subject_type="mondo_disease", validate=validate_resolution, model="claude-opus-5-5",
+                           effort="medium", max_tokens=16000, tools=ENDPOINT_TOOLS)
+ENDPOINT_METHOD = "disease_endpoint@v2+responder_endpoint@v1+endpoint_resolution@v1"
 
 
 def endpoint_row(m: str, disease: str, disease_tier: str, decided: tuple[int, dict], instead: str | None,
-                 converted: tuple[int, dict] | None) -> tuple:
+                 converted: tuple[int, dict] | None, resolved: tuple[int, dict] | None = None) -> tuple:
     """The preclin.disease_endpoint row of a non-original disease: (mondo_id, disease, original_set, status, tier,
-    endpoint_type, endpoint, weeks, reason, duplicate_of, sources, llm_decision_id, conversion_decision_id), from its
-    endpoint decision, the disease counted in its place (if any) and, when the endpoint decision found it not
-    comparable, its responder conversion decision. A conversion that finds neither keeps the endpoint decision's
-    reason."""
+    endpoint_type, endpoint, weeks, reason, duplicate_of, sources, llm_decision_id, conversion_decision_id, parts,
+    resolution_decision_id), from its endpoint decision, the disease counted in its place (if any), its responder
+    conversion decision when the endpoint decision found it not comparable, and its resolution decision when the
+    conversion found neither. The last of these decisions settles the row and gives its reason, and its sources
+    unless it cites none (then the endpoint decision's)."""
     decision_id, out = decided
-    found = converted[1] if converted else out
-    kind = None if instead or found["endpoint_type"] == "not_comparable" else found["endpoint_type"]
-    reason = found["reason"] if kind else out["reason"]
-    sources = sorted({retrieved_source(u, found["retrieved_urls"]) for u in found["sources"]} if kind else
-                     {retrieved_source(u, out["retrieved_urls"]) for u in out["sources"]})
-    status = "same_patients" if instead else "labelled" if kind else "not_comparable"
-    weeks = None if not kind else "trial length" if kind in ("event", "rate") else found["weeks"]
-    return (m, disease, False, status, disease_tier, kind, found["endpoint"] if kind else None, weeks, reason,
-            instead, sources, decision_id, converted[0] if converted else None)
+    settled = resolved[1] if resolved else converted[1] if converted else out
+    if instead:
+        status, kind = "same_patients", None
+    elif resolved:
+        r = settled["resolution"]
+        kind = settled["endpoint_type"] if r == "main_goal" else "mean_change" if r == "mean_change" else None
+        status = "labelled" if kind else r
+    else:
+        kind = None if settled["endpoint_type"] == "not_comparable" else settled["endpoint_type"]
+        status = "labelled" if kind else "not_comparable"
+    cited = settled if settled["sources"] else out
+    sources = sorted({retrieved_source(u, cited["retrieved_urls"]) for u in cited["sources"]})
+    weeks = None if not kind else "trial length" if kind in ("event", "rate") else settled["weeks"]
+    return (m, disease, False, status, disease_tier, kind, settled["endpoint"] if kind else None, weeks,
+            out["reason"] if instead else settled["reason"], instead, sources, decision_id,
+            converted[0] if converted else None, sorted(settled["parts"]) if status == "umbrella" else None,
+            resolved[0] if resolved else None)
 
 
 def endpoints(_args) -> None:
     """Name the shared endpoint of every atlas disease outside AREAS_APART with a current FDA label (the originals
     aside), ask each one found not comparable whether its trials commonly report a responder rate or only mean
-    changes, count diseases naming the same patients once, and replace the non-original rows of
-    preclin.disease_endpoint."""
+    changes, resolve each one still not comparable (a main goal, mean changes, an umbrella, no controlled evidence),
+    count diseases naming the same patients once, and replace the non-original rows of preclin.disease_endpoint."""
     with llm.connect() as conn, conn.cursor() as cur:
         universe = atlas_diseases(cur)
         counts = pathway_counts(labelled_pathways(cur))
@@ -611,27 +698,38 @@ def endpoints(_args) -> None:
     converted = {m: (decision_id, out) for m, decision_id, out in llm.decisions(conversion_run)}
     if missing := set(asked) - set(converted):
         raise SystemExit(f"no valid conversion for {sorted(missing)}; run again (decided ones are reused)")
-    rows = [endpoint_row(m, universe[m][0], tier(counts[m]), decided[m], instead.get(m), converted.get(m))
-            for m in candidates]
+    atlas = [f"{o}: {name}" for o, (name, _) in sorted(universe.items())]
+    unresolved = {m: {**asked[m], "conversion_reason": out["reason"], "atlas": atlas}
+                  for m, (_, out) in converted.items() if out["endpoint_type"] == "not_comparable"}
+    resolution_run = llm.run(RESOLUTION_TASK, unresolved, context=("atlas",))
+    resolved = {m: (decision_id, out) for m, decision_id, out in llm.decisions(resolution_run)}
+    if missing := set(unresolved) - set(resolved):
+        raise SystemExit(f"no valid resolution for {sorted(missing)}; run again (decided ones are reused)")
+    rows = [endpoint_row(m, universe[m][0], tier(counts[m]), decided[m], instead.get(m), converted.get(m),
+                         resolved.get(m)) for m in candidates]
     rows.sort(key=lambda r: r[9] is not None)  # a disease another is counted under goes in before it
     with llm.connect() as conn, conn.cursor() as cur:
         llm.record_method(cur, ENDPOINT_METHOD, "Shared endpoint of each disease with a labelled drug",
-                          ENDPOINT_SYSTEM + "\n\n" + CONVERSION_SYSTEM,
+                          ENDPOINT_SYSTEM + "\n\n" + CONVERSION_SYSTEM + "\n\n" + RESOLUTION_SYSTEM,
                           ["web search", "preclin.atlas_indication", "preclin.label_indication",
                            "preclin.mechanism_pathway"],
-                          {"tasks": [ENDPOINT_TASK.name, CONVERSION_TASK.name],
-                           "prompt_versions": [ENDPOINT_TASK.prompt_version, CONVERSION_TASK.prompt_version],
+                          {"tasks": [ENDPOINT_TASK.name, CONVERSION_TASK.name, RESOLUTION_TASK.name],
+                           "prompt_versions": [ENDPOINT_TASK.prompt_version, CONVERSION_TASK.prompt_version,
+                                               RESOLUTION_TASK.prompt_version],
                            "model": ENDPOINT_TASK.model, "min_approved_pathways": MIN_APPROVED_PATHWAYS,
-                           "run": str(run_id), "conversion_run": str(conversion_run)})
+                           "run": str(run_id), "conversion_run": str(conversion_run),
+                           "resolution_run": str(resolution_run)})
         cur.execute("DELETE FROM preclin.disease_endpoint WHERE NOT original_set")
         execute_values(cur, """INSERT INTO preclin.disease_endpoint (mondo_id, disease, original_set, status, tier,
                                  endpoint_type, endpoint, weeks, reason, duplicate_of, sources, llm_decision_id,
-                                 conversion_decision_id) VALUES %s""", rows, page_size=10000)
+                                 conversion_decision_id, parts, resolution_decision_id) VALUES %s""", rows,
+                       page_size=10000)
         conn.commit()
     for t in TIERS[:2]:
         of = [r for r in rows if r[4] == t]
         print(f"{t}: diseases={len(of)} status={dict(Counter(r[3] for r in of))} "
-              f"types={dict(Counter(r[5] for r in of if r[5]))} converted={sum(r[12] is not None for r in of)}")
+              f"types={dict(Counter(r[5] for r in of if r[5]))} converted={sum(r[12] is not None for r in of)} "
+              f"resolved={dict(Counter(r[3] for r in of if r[14] is not None))}")
 
 
 REGIMENS = ("monotherapy", "add_on_background", "combination")
@@ -1098,7 +1196,7 @@ SOURCE_KINDS = ("nma", "pooled_trials", "trial", "mendelian_randomisation")
 QUESTION_TEXT = {
     "response": """Question: response. For every drug approved (US or EU) for the disease, and for drugs positive in Phase 3 for it, give its placebo-adjusted share reaching the endpoint in the window, in patients naive to advanced therapy (no prior biologic or targeted synthetic drug; for a metabolic or cardiovascular disease, patients on no drug of a specific pathway beyond the background care named below). Where a network meta-analysis pools a class, one row for the class is enough; give separate rows for molecules the source separates when they differ materially. Add every multi-drug regimen (two or more separate drugs on specific pathways, started together) tested against placebo or against background care alone on this endpoint, one_drug false; the best one matters most. A drug added to a background drug on a specific pathway, against that background alone, is population on_background with the background in background_pathways. population is naive or on_background.""",
     "crossover": """Question: crossover. For every (failed pathway A -> pathway B) comparison you can find, give two rows sharing one pair_key: B's placebo-adjusted share in patients who failed or were intolerant of A (an inadequate-responder trial such as TNF-IR in rheumatoid arthritis, psoriatic arthritis, ankylosing spondylitis, ulcerative colitis or Crohn disease, a prior-biologic subgroup of a placebo-controlled trial, or a network meta-analysis of the prior-failure population), population prior_failure with failed_pathway A; and B's placebo-adjusted share in naive patients from the same source family (the same network meta-analysis, the same programme's naive trial, or the naive subgroup of the same trial), population naive, on the same endpoint and time point, so that the ratio is like for like. The registered endpoint is preferred; when the source family reports the prior-failure result only on another responder endpoint (ACR20, clinical response), use that endpoint for both rows. Each row gives B's pathways in pathways. Search (trial registries, PubMed, reviews of resistant or refractory disease) before concluding; return no rows only when your searches found no such comparison.""",
-    "events": """Question: events. measure hazard_ratio throughout, on the registered event endpoint (or the closest composite the trial reports, named in endpoint). (a) For every drug approved or Phase 3-positive for the disease with a placebo-controlled outcome trial, its hazard ratio against placebo; population naive when the trial had no background on a specific pathway, otherwise on_background with those pathways in background_pathways (a drug added to background care is still that one drug's effect against placebo). (b) The disease's best stack: a sequence of pathways where position 1 was tested against placebo, and each later position was added to a background that included the pathways of the positions before it, against that background with placebo; mark those rows with stack_position 1, 2, 3, ... Prefer the stack modern guidelines recommend. Use the randomised add-on trials listed in the message where they fit, with their published hazard ratios on this endpoint. When an outcome trial reports only the relative risk of the event, give that and say so in derivation. trial_weeks is the median follow-up in weeks.""",
+    "events": """Question: events. measure hazard_ratio throughout, on the registered event endpoint (or the closest composite the trial reports, named in endpoint). (a) For every drug approved or Phase 3-positive for the disease with a placebo-controlled outcome trial, its hazard ratio against placebo; population naive when the trial had no background on a specific pathway, otherwise on_background with those pathways in background_pathways (a drug added to background care is still that one drug's effect against placebo). (b) The disease's best stack: a sequence of pathways where position 1 was tested against placebo, and each later position was added to a background that included the pathways of the positions before it, against that background with placebo; mark those rows with stack_position 1, 2, 3, ... Prefer the stack modern guidelines recommend. Use the randomised add-on trials listed in the message where they fit, with their published hazard ratios on this endpoint. When an outcome trial reports only the relative risk of the event, give that and say so in derivation. When the drug arm had no events, so no ratio is estimable, give the risk ratio with 0.5 added to every cell of the 2x2 table and show that arithmetic in derivation. trial_weeks is the median follow-up in weeks.""",
     "rates": """Question: rates. measure rate_ratio throughout: the annualised rate of the registered episode (attacks, relapses, exacerbations, flares) on the drug against placebo, on the registered endpoint or the closest the trial reports (named in endpoint). (a) For every drug approved or Phase 3-positive for the disease with a placebo-controlled trial reporting the rate, its rate ratio against placebo; population naive when the trial had no background on a specific pathway, otherwise on_background with those pathways in background_pathways (a drug added to background care is still that one drug's effect against placebo). (b) The disease's best stack: a sequence of pathways where position 1 was tested against placebo, and each later position was added to a background that included the pathways of the positions before it, against that background with placebo; mark those rows with stack_position 1, 2, 3, ... Prefer the stack modern guidelines recommend. Use the randomised add-on trials listed in the message where they fit. trial_weeks is the treatment period in weeks over which the rate was counted.""",
     "pair": """Question: pair. The risk factor's own response estimates are listed in the message. (a) Take the drug (or class) with the largest one-drug placebo-adjusted share there: the drug that best solves the risk factor. Give its hazard ratio on the outcome disease's event endpoint from its placebo-controlled outcome trial, with trial_weeks and in per_unit the risk-factor change the trial achieved. When that drug has no placebo-controlled outcome trial on the endpoint, give the drug of the same pathway closest to it that has one and say so in derivation; when the pathway has none, give the outcome trial of the next-best drug on the risk-factor list. (b) Any Mendelian randomisation estimate of lifelong genetically lower risk factor (or of variants in the solving drug's target gene) on the outcome: population lifelong_genetic, source_kind mendelian_randomisation, measure odds_ratio (or hazard_ratio when the study reports one), per_unit the change it is scaled to, trial_weeks null; regimen names the genetic exposure, drugs is empty, and pathways is the target gene's pathway or empty for variants across the genome. Give the largest or most cited, at most three.""",
 }
@@ -1276,7 +1374,7 @@ def render_responses(p: dict) -> str:
 
 RESPONSE_TOOLS = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 30},
                   {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 15}]
-RESPONSE_METHOD = "mechanism_response@v4+mean_change_effect@v1+response_subgroup@v1"
+RESPONSE_METHOD = "mechanism_response@v4+mean_change_effect@v1+mcid_response@v2+response_subgroup@v1"
 
 
 def responses_task(pathway_names: list[str]) -> llm.Task:
@@ -1331,6 +1429,132 @@ def smd_task(pathway_names: list[str]) -> llm.Task:
                     system=smd_system(pathway_names), schema=SMD_SCHEMA, render=render_smd,
                     subject_type="disease_question", validate=lambda p, out: check_estimates("smd", out, names,
                                                                                      targetless(p["labelled"])),
+                    model="claude-opus-5-5", effort="medium", max_tokens=32000, tools=RESPONSE_TOOLS)
+
+
+def arm_sd(n: int, sd: float | None, se: float | None, ci_low: float | None, ci_high: float | None) -> float | None:
+    """The standard deviation of an arm's change from what the source reports: the SD itself, else the standard error
+    of the arm's mean x sqrt(n), else its 95% confidence interval as sqrt(n) x width / (2 t), t the 0.975 quantile on
+    n - 1 degrees of freedom; None when none is given."""
+    if sd is not None:
+        return sd
+    if se is not None:
+        return se * math.sqrt(n)
+    if ci_low is not None and ci_high is not None:
+        return math.sqrt(n) * (ci_high - ci_low) / (2 * float(stats.t.ppf(0.975, max(n - 1, 1))))
+    return None
+
+
+def responder_share(improvement: float, sd: float, mcid: float) -> float:
+    """Share of an arm improving by at least mcid when its improvements are normal with mean improvement and SD sd."""
+    return float(stats.norm.cdf((improvement - mcid) / sd))
+
+
+def estimated_share(arm: tuple[float, float], placebo: tuple[float, float], mcid: float) -> float:
+    """Placebo-adjusted share reaching the MCID in percentage points, each arm given as (mean improvement, SD)."""
+    return 100 * (responder_share(*arm, mcid) - responder_share(*placebo, mcid))
+
+
+MCID_SYSTEM = """You collect the numbers needed to estimate, in one disease, the share of patients on each drug and on placebo whose improvement on the disease's main scale reaches the minimal clinically important difference, for a study of which diseases one drug can solve. The disease's trials report only mean changes on the scale; the shares are computed from your numbers in code, under a normal approximation. Never compute a share, an SD or a pooled number yourself.
+
+The user message names the disease, the scale and the window.
+
+1. The minimal clinically important difference (MCID) on the scale: the smallest within-patient improvement patients perceive as beneficial (a minimal important change, a meaningful within-patient change threshold, or the responder threshold regulators or consensus groups apply to this scale), not a between-group difference used to power trials. Prefer an anchor-based estimate in this disease and in the age group the trials enrolled (an adult value for adult trials), then a regulatory or consensus threshold, then a distribution-based one. A sponsor's trial-success or responder threshold in a protocol or statistical analysis plan is not an MCID; use it only when no study of the scale gives one, and say so in mcid_source_name. mcid is the size of the improvement, positive, in the units the trials report the mean change in (points, or percent when they report percent change). improvement_is: decrease when a lower score is better, increase when higher is better. mcid_source_name: first author and year as the retrieved page shows them, or the guidance; mcid_quote: text copied from a retrieved source that states it; mcid_sources: URLs. When no retrieved source gives an MCID for the scale, mcid and the source fields are null and estimates is empty.
+
+2. estimates: for every drug approved (US or EU) for the disease, and drugs positive in Phase 3 for it, one estimate at its approved dose from placebo-controlled trials on the scale in the window: the drug arm's and the placebo arm's mean change from baseline, each with the sign the source reports, the number of patients analysed, and the spread of the change: the standard deviation, or else the standard error of the arm's mean, or else the 95% confidence interval of the arm's mean change (only what the source gives; the others null). When the source reports both an observed mean change with its standard deviation and a model-based (least-squares) mean with its standard error, give the observed mean, its standard deviation and the n it was observed in. Both arms from one source. Sources, in order of preference: a network meta-analysis or pooled analysis that reports per-arm means and spreads (nma, pooled_trials); else the largest placebo-controlled Phase 3 trial reporting them (trial), from its paper, its supplement, its ClinicalTrials.gov results or its regulatory review. A multi-drug regimen tested against placebo is one_drug false. Leave out a drug for which no retrieved source gives both arms' mean, spread and n.
+
+Every estimate:
+- regimen: the drug, class or regimen as the source names it; drugs: generic names in lower case; pathways: its pathways, written exactly as in the canonical list below (choose the closest canonical name; never invent one).
+- population naive, or on_background when the drug was added to a background drug of a specific pathway (that pathway in background_pathways).
+- endpoint: the scale and time point as the source names them; trial_weeks: the week it was assessed.
+- source_kind, source_name (first author, year, trial or review name), pmid of that source as shown on a page you retrieved (null if not found).
+- quote: text copied from a retrieved source that states the arm numbers; derivation: where each number is in the source (table, figure, results section), or "as reported".
+- sources: URLs from your own web_search results or web_fetch calls that show the numbers, copied character for character as the tool returned them; a PubMed link counts only if a search returned it or you fetched it.
+
+Systemic drugs only for a disease that also has topical treatments, unless only topical drugs are approved. Leave out trials restricted to a narrower syndrome that is a disease of its own, and biomarker-selected trials. Judge only from pages you retrieved; never fill a number, PMID or URL from memory. Return at most 20 estimates.
+
+Canonical pathway names: {names}"""
+
+ARM_FIELDS = ("mean_change", "n", "sd", "se", "ci_low", "ci_high")
+MCID_ESTIMATE = {
+    "type": "object",
+    "properties": {
+        **{k: RESPONSE_SCHEMA["properties"]["estimates"]["items"]["properties"][k] for k in (
+            "regimen", "drugs", "pathways", "one_drug", "endpoint", "background_pathways", "trial_weeks",
+            "source_kind", "source_name", "pmid", "sources", "quote", "derivation")},
+        "population": {"type": "string", "enum": ["naive", "on_background"]},
+        **{f"{arm}_{k}": {"type": "integer" if k == "n" else "number"} if k in ("mean_change", "n") else
+           {"type": ["number", "null"]} for arm in ("arm", "placebo") for k in ARM_FIELDS},
+    },
+    "additionalProperties": False,
+}
+MCID_ESTIMATE["required"] = list(MCID_ESTIMATE["properties"])
+MCID_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "mcid": {"type": ["number", "null"]},
+        "improvement_is": {"type": "string", "enum": ["decrease", "increase"]},
+        "mcid_source_name": {"type": ["string", "null"]},
+        "mcid_quote": {"type": ["string", "null"]},
+        "mcid_sources": {"type": "array", "items": {"type": "string"}},
+        "estimates": {"type": "array", "items": MCID_ESTIMATE},
+    },
+    "required": ["mcid", "improvement_is", "mcid_source_name", "mcid_quote", "mcid_sources", "estimates"],
+    "additionalProperties": False,
+}
+
+
+def estimated_estimates(out: dict) -> list[dict]:
+    """An MCID decision's estimates as response estimates (measure share, population as read): the placebo-adjusted
+    share reaching the MCID (estimated_share), with the MCID, its source and each arm's improvement, SD and n."""
+    sign = -1 if out["improvement_is"] == "decrease" else 1
+    rows = []
+    for e in out["estimates"]:
+        arms = {a: (sign * e[f"{a}_mean_change"], arm_sd(e[f"{a}_n"], *(e[f"{a}_{k}"] for k in ARM_FIELDS[2:])),
+                    e[f"{a}_n"]) for a in ("arm", "placebo")}
+        share = estimated_share(arms["arm"][:2], arms["placebo"][:2], out["mcid"])
+        rows.append({**{k: e[k] for k in MCID_ESTIMATE["properties"] if not k.startswith(("arm_", "placebo_"))},
+                     "measure": "share", "estimate": share, "ci_low": None, "ci_high": None, "failed_pathway": None,
+                     "stack_position": None, "pair_key": None, "per_unit": None, "mcid": out["mcid"],
+                     "mcid_source": f"{out['mcid_source_name']}: {out['mcid_quote']}",
+                     "mcid_sources": out["mcid_sources"], "arms": arms})
+    return rows
+
+
+def check_mcid(out: dict, names: dict[str, str], may_be_empty: bool = False) -> None:
+    """Raise when an MCID decision breaks its rules: estimates without an MCID, an MCID that is not positive or not
+    sourced from a retrieved page, an arm without a positive n and a usable spread, or estimates that break the
+    response question's rules (check_estimates)."""
+    retrieved = out.get("retrieved_urls", [])
+    if out["mcid"] is None:
+        if out["estimates"]:
+            raise ValueError("estimates without an MCID")
+    elif (out["mcid"] <= 0 or not (out["mcid_source_name"] and out["mcid_quote"]) or not out["mcid_sources"]
+          or any(retrieved_source(u, retrieved) is None for u in out["mcid_sources"])):
+        raise ValueError(f"MCID {out['mcid']} not positive, or without a retrieved source")
+    for e in out["estimates"]:
+        for a in ("arm", "placebo"):
+            if e[f"{a}_n"] < 1:
+                raise ValueError(f"{e['regimen']}: {a} n {e[f'{a}_n']}")
+            sd = arm_sd(e[f"{a}_n"], *(e[f"{a}_{k}"] for k in ARM_FIELDS[2:]))
+            if sd is None or sd <= 0:
+                raise ValueError(f"{e['regimen']}: {a} has no usable spread")
+    check_estimates("response", {**out, "estimates": estimated_estimates(out)}, names, may_be_empty)
+
+
+def render_mcid(p: dict) -> str:
+    labelled = "\n".join(f"- {d}" for d in p["labelled"]) or "(none listed)"
+    return (f"Disease: {p['disease']} ({p['mondo_id']})\nScale: {p['endpoint']}\nWindow: {p['weeks']} weeks\n\n"
+            f"Drugs with a current FDA label for the disease (their pathways), a starting list, not a limit:\n"
+            f"{labelled}\n\n{NO_TARGET}")
+
+
+def mcid_task(pathway_names: list[str]) -> llm.Task:
+    names = {n.lower(): n for n in pathway_names}
+    return llm.Task(name="mcid_response", prompt_version="v2", schema_version="v1",
+                    system=MCID_SYSTEM.format(names="; ".join(pathway_names)), schema=MCID_SCHEMA, render=render_mcid,
+                    subject_type="disease_question",
+                    validate=lambda p, out: check_mcid(out, names, targetless(p["labelled"])),
                     model="claude-opus-5-5", effort="medium", max_tokens=32000, tools=RESPONSE_TOOLS)
 
 
@@ -1389,19 +1613,29 @@ def risk_estimates(rows: list[dict]) -> list[str]:
 def response_rows(question: str, mondo: str, risk_mondo: str | None, decision_id: int, out: dict,
                   names: dict[str, str], mechanisms: dict[str, set[str]],
                   subgroup: dict[tuple[int, int], tuple[bool, int]]) -> list[tuple]:
-    """Table rows of one decision: pathway names in their canonical spelling, drugs resolved to mechanism keys, and
-    whether each estimate comes from a subgroup."""
+    """Table rows of one decision: pathway names in their canonical spelling, drugs resolved to mechanism keys,
+    whether each estimate comes from a subgroup, and for an MCID decision (question mcid, stored as response) whether
+    it is estimated with the MCID and the arms it is estimated from."""
     def canon(ps: list[str]) -> list[str]:
         return sorted({names[p.strip().lower()] for p in ps})
 
-    return [(mondo, question, risk_mondo, e["regimen"], [d.strip().lower() for d in e["drugs"]],
+    def estimated(e: dict) -> tuple:
+        if "arms" not in e:
+            return (False, *[None] * 9)
+        (ai, asd, an), (pi, psd, pn) = e["arms"]["arm"], e["arms"]["placebo"]
+        return (True, e["mcid"], e["mcid_source"], sorted({retrieved_source(u, out["retrieved_urls"])
+                                                           for u in e["mcid_sources"]}),
+                ai, asd, an, pi, psd, pn)
+
+    stored_as = "response" if question == "mcid" else question
+    return [(mondo, stored_as, risk_mondo, e["regimen"], [d.strip().lower() for d in e["drugs"]],
              canon(e["pathways"]), sorted({k for d in e["drugs"] for k in mechanisms.get(d.strip().lower(), ())}),
              e["one_drug"], e["endpoint"], e["measure"], e["population"], e["failed_pathway"],
              canon(e["background_pathways"]), e["stack_position"], e["pair_key"] if question == "crossover" else None,
              e["estimate"], e["ci_low"],
              e["ci_high"], e["trial_weeks"], e["per_unit"], e["source_kind"], e["source_name"], e["pmid"],
              sorted({retrieved_source(u, out["retrieved_urls"]) for u in e["sources"]}), e["quote"],
-             e["derivation"], decision_id, *subgroup[(decision_id, i)])
+             e["derivation"], decision_id, *subgroup[(decision_id, i)], *estimated(e))
             for i, e in enumerate(out["estimates"])]
 
 
@@ -1443,8 +1677,8 @@ def subgroups(decisions: dict[str, tuple[int, dict]], disease: dict[str, str]) -
 
 
 def responses(args) -> None:
-    """Collect the published estimates behind the labels for every labelled disease in scope (standardised mean
-    differences for a mean_change disease), and with scope all for every risk factor -> outcome pair; replace the
+    """Collect the published estimates behind the labels for every labelled disease in scope (for a mean_change
+    disease, standardised mean differences and shares estimated from per-arm mean changes and the MCID), and with scope all for every risk factor -> outcome pair; replace the
     table (with scope new, the rows of every disease outside the registered 17)."""
     with llm.connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT DISTINCT p FROM preclin.mechanism_pathway, unnest(pathways) p ORDER BY 1")
@@ -1457,6 +1691,7 @@ def responses(args) -> None:
     names = {n.lower(): n for n in pathway_names}
     task = responses_task(pathway_names)
     effect_task = smd_task(pathway_names)
+    threshold_task = mcid_task(pathway_names)
 
     def item(question: str, mondo: str, e: Endpoint) -> dict:
         return {"question": question, "mondo_id": mondo, "disease": e.disease, "endpoint": e.endpoint,
@@ -1464,12 +1699,17 @@ def responses(args) -> None:
                 **({"add_on_trials": trials.get(mondo, [])} if question in ("events", "rates") else {})}
 
     items = {f"{mondo}|{q}": item(q, mondo, e) for mondo, e in diseases.items() for q in questions(e)}
-    run_id = llm.run(task, {k: p for k, p in items.items() if p["question"] != "smd"})
+    run_id = llm.run(task, {k: p for k, p in items.items() if p["question"] not in ("smd", "mcid")})
     smd_items = {k: p for k, p in items.items() if p["question"] == "smd"}
     smd_run = llm.run(effect_task, smd_items) if smd_items else None
-    decided = {key: (decision_id, out) for r in (run_id, smd_run) if r for key, decision_id, out in llm.decisions(r)}
+    mcid_items = {k: p for k, p in items.items() if p["question"] == "mcid"}
+    mcid_run = llm.run(threshold_task, mcid_items) if mcid_items else None
+    decided = {key: (decision_id, out) for r in (run_id, smd_run, mcid_run) if r
+               for key, decision_id, out in llm.decisions(r)}
     if missing := set(items) - set(decided):  # rows are replaced
         raise SystemExit(f"no valid decision for {sorted(missing)}; run again (decided ones are reused)")
+    decided |= {key: (decision_id, {"estimates": estimated_estimates(out), "retrieved_urls": out["retrieved_urls"]})
+                for key, (decision_id, out) in decided.items() if items[key]["question"] == "mcid"}
 
     pair_items = {f"{risk}>{outcome}|pair": {
         "question": "pair", "mondo_id": outcome, "disease": every_disease[outcome].disease,
@@ -1497,6 +1737,8 @@ def responses(args) -> None:
                            "pair_run": str(pair_run) if pair_run else None, "diseases": args.diseases,
                            "smd_task": effect_task.name, "smd_prompt_version": effect_task.prompt_version,
                            "smd_run": str(smd_run) if smd_run else None,
+                           "mcid_task": threshold_task.name, "mcid_prompt_version": threshold_task.prompt_version,
+                           "mcid_run": str(mcid_run) if mcid_run else None,
                            "subgroup_task": SUBGROUP_TASK.name, "subgroup_prompt": SUBGROUP_SYSTEM})
         cur.execute(f"DELETE FROM preclin.mechanism_response WHERE %s OR ({OUTSIDE_REGISTERED} AND question <> 'pair')",
                     (args.diseases == "all",))
@@ -1504,10 +1746,13 @@ def responses(args) -> None:
                                  regimen, drugs, pathways, mechanism_keys, one_drug, endpoint, measure, population,
                                  failed_pathway, background_pathways, stack_position, pair_key, estimate, ci_low,
                                  ci_high, trial_weeks, per_unit, source_kind, source_name, pmid, sources, quote,
-                                 derivation, llm_decision_id, subgroup, subgroup_decision_id) VALUES %s""", rows)
+                                 derivation, llm_decision_id, subgroup, subgroup_decision_id, estimated, mcid,
+                                 mcid_source, mcid_sources, arm_improvement, arm_sd, arm_n, placebo_improvement,
+                                 placebo_sd, placebo_n) VALUES %s""", rows)
         conn.commit()
-    print(f"run={run_id} smd_run={smd_run} pair_run={pair_run} rows={len(rows)} by question={dict(Counter(r[1] for r in rows))} "
-          f"with mechanism keys={sum(bool(r[6]) for r in rows)} subgroup={sum(r[-2] for r in rows)}")
+    print(f"run={run_id} smd_run={smd_run} mcid_run={mcid_run} pair_run={pair_run} rows={len(rows)} "
+          f"by question={dict(Counter(r[1] for r in rows))} with mechanism keys={sum(bool(r[6]) for r in rows)} "
+          f"subgroup={sum(r[27] for r in rows)} estimated={sum(r[29] for r in rows)}")
 
 
 def main() -> None:
