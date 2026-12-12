@@ -530,10 +530,10 @@ def fig3_predictions() -> pd.DataFrame:
 # Each atlas model's disease content and endpoint match (report.model_fidelity, by the pre-specified rubric
 # report/audits/model_fidelity_rubric.md), and the headings Fig. 3a groups the predictions under, in order
 FIDELITY_LABELS = os.path.join(frame.REPO, "report", "audits", "model_fidelity_labels.csv")
-CONTENT_ROWS = [("patients_disease", "Carries the patients' own disease"),
-                ("engineered_cause", "Carries the disease's engineered cause"),
-                ("provoked_disease", "Disease provoked by an insult"),
-                ("healthy_system_symptom", "Healthy system (symptom or challenge)")]
+CONTENT_ROWS = [("patients_disease", "The patients' own disease"),
+                ("engineered_cause", "The disease's cause, engineered"),
+                ("provoked_disease", "Disease induced in a healthy system"),
+                ("healthy_system_symptom", "A symptom in a healthy system")]
 CARRIES = ("patients_disease", "engineered_cause")  # the two groups whose model holds the disease or its cause
 CONTENT_SHADES = {"patients_disease": journal.MID, "engineered_cause": journal.MID,
                   "provoked_disease": journal.NEUTRAL, "healthy_system_symptom": journal.NEUTRAL}
@@ -611,7 +611,7 @@ def carries_dumbbells(ax) -> pd.DataFrame:
     handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=journal.INK, markersize=4,
                                        markerfacecolor=fill, markeredgewidth=0.8, label=label)
                for fill, label in ((journal.INK, "Carries the disease or its cause"),
-                                   ("white", "Provoked or healthy system"))]
+                                   ("white", "Induced disease or symptom in a healthy system"))]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=journal.FLOOR,
               handletextpad=0.2, borderaxespad=0.2)
     return pd.DataFrame(values)
@@ -631,7 +631,8 @@ def content_family_panel(ax) -> pd.DataFrame:
         g = f[f.disease_content.eq(content)]
         k, n, lo, hi = held_rate(g, rng)
         ax.barh(y, k / n * 100, height=0.7, color=CONTENT_SHADES[content], linewidth=0)
-        ax.plot([lo * 100, hi * 100], [y, y], color=journal.INK, linewidth=0.75)
+        ax.errorbar(k / n * 100, y, xerr=[[(k / n - lo) * 100], [(hi - k / n) * 100]], fmt="none",
+                    ecolor=journal.INK, elinewidth=0.4, capsize=1.5, capthick=0.4)
         ax.text(103, y, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
         ticks.append((y, title, True))
         values.append({"level": "group", "disease_content": content, "family": "", "kind_group": "", "held": k,
@@ -659,9 +660,10 @@ def content_family_panel(ax) -> pd.DataFrame:
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
     ax.set_xlabel("Positive efficacy predictions that held in patients")
     shown = {v["kind_group"] for v in values}
-    ax.legend(handles=[matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=GROUP_COLORS[t], markersize=3.5,
-                                               label=t) for t, _ in ORIGIN_ROWS if t in shown],
-              loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, fontsize=journal.FLOOR, handletextpad=0.2,
+    handles = [matplotlib.patches.Patch(color=journal.MID, linewidth=0, label="Group total (all models)")]
+    handles += [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=GROUP_COLORS[t], markersize=3.5,
+                                        label=t) for t, _ in ORIGIN_ROWS if t in shown]
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=journal.FLOOR, handletextpad=0.2,
               borderaxespad=0.2)
     return pd.DataFrame(values)
 
@@ -671,7 +673,7 @@ def fig3():
     """What model systems predicted: the share of positive efficacy predictions that held by how much of the
     patients' disease the model contains, each group's model families beneath it (content_family_panel)."""
     fig = plt.figure(figsize=(journal.DOUBLE, 110 * journal.MM))
-    ax = fig.add_axes((0.36, 0.10, 0.52, 0.80))
+    ax = fig.add_axes((0.36, 0.10, 0.52, 0.77))
     journal.save(fig, os.path.join(PAPER, "fig3"), content_family_panel(ax))
 
 
