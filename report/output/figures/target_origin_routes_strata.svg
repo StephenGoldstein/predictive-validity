@@ -526,9 +526,9 @@ L 492.564247 663.521557
    </g>
    <g id="legend_1">
     <g id="line2d_65">
-     <path d="M 400.320809 10.80024 
-L 406.320809 10.80024 
-L 412.320809 10.80024 
+     <path d="M 396.981434 10.80024 
+L 402.981434 10.80024 
+L 408.981434 10.80024 
 " style="fill: none; stroke: #0072b2; stroke-linecap: square"/>
      <defs>
       <path id="m8617a7a0ec" d="M 0 2 
@@ -544,16 +544,16 @@ z
 " style="stroke: #0072b2"/>
      </defs>
      <g>
-      <use xlink:href="#m8617a7a0ec" x="406.320809" y="10.80024" style="fill: #0072b2; stroke: #0072b2"/>
+      <use xlink:href="#m8617a7a0ec" x="402.981434" y="10.80024" style="fill: #0072b2; stroke: #0072b2"/>
      </g>
     </g>
     <g id="text_51">
-     <text style="font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start" x="417.120809" y="12.90024" transform="rotate(-0 417.120809 12.90024)">Approved</text>
+     <text style="font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start" x="413.781434" y="12.90024" transform="rotate(-0 413.781434 12.90024)">Approved</text>
     </g>
     <g id="line2d_66">
-     <path d="M 400.320809 19.550865 
-L 406.320809 19.550865 
-L 412.320809 19.550865 
+     <path d="M 396.981434 19.550865 
+L 402.981434 19.550865 
+L 408.981434 19.550865 
 " style="fill: none; stroke: #d55e00; stroke-linecap: square"/>
      <defs>
       <path id="m59d9834d74" d="M 0 2 
@@ -569,11 +569,11 @@ z
 " style="stroke: #d55e00"/>
      </defs>
      <g>
-      <use xlink:href="#m59d9834d74" x="406.320809" y="19.550865" style="fill: #d55e00; stroke: #d55e00"/>
+      <use xlink:href="#m59d9834d74" x="402.981434" y="19.550865" style="fill: #d55e00; stroke: #d55e00"/>
      </g>
     </g>
     <g id="text_52">
-     <text style="font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start" x="417.120809" y="21.650865" transform="rotate(-0 417.120809 21.650865)">Stopped: target not causal</text>
+     <text style="font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start" x="413.781434" y="21.650865" transform="rotate(-0 413.781434 21.650865)">Stopped: unvalidated target</text>
     </g>
    </g>
   </g>

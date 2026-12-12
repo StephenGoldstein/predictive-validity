@@ -702,7 +702,7 @@ DRILL = [
         ("no_engagement_data", "Engagement never measured", journal.EFFICACY[3], True),
         ("not_examined", "Not examined", journal.LIGHT, False)]),
     ("engaged", "Engaged the target, no benefit", [
-        ("not_causal", "The target goes along with the disease but does not cause it", journal.EFFICACY[0], False),
+        ("not_causal", "Target never validated in the disease", journal.EFFICACY[0], False),
         ("wrong_patients", "Causal, wrong patients", journal.EFFICACY[2], False),
         ("drug_fell_short", "Causal, the drug fell short", journal.EFFICACY[1], False),
         ("wrong_time", "Causal, wrong time", journal.EFFICACY[2], False),
@@ -1037,10 +1037,11 @@ def target_origin_not_causal():
     ax.set_xlim(0, right)
     ax.set_ylim(rows[-1][0] - 0.7, headings[0][0] + 0.7)
     ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
-    ax.set_xlabel("Entries that stopped because the target was not causal for the disease (95% range)")
+    ax.set_xlabel("Entries that stopped on a target never validated in the disease (95% range)")
     if any(k in CIRCULAR_ORIGINS for _, k, _ in rows):
-        ax.annotate("† An approval for another disease is the record that labels most of these stops \"not causal\" "
-                    "(the target worked only elsewhere), so this origin is shown apart from the comparison.",
+        ax.annotate("† An approval for another disease is the record that labels most of these stops "
+                    "\"unvalidated target\" (the target worked only elsewhere), so this origin is shown apart from "
+                    "the comparison.",
                     (0, 0), xycoords="axes fraction", xytext=(0, -24), textcoords="offset points", va="top",
                     fontsize=journal.FLOOR)
     journal.save(fig, trend_values("target_origin_not_causal"), pd.DataFrame(values))
@@ -1667,7 +1668,7 @@ def target_origin_by_area():
                   "targets in brackets)", fontsize=journal.BASE)
     journal.save(fig, trend_values("target_origin_by_area"), pd.DataFrame(values))
 
-ROUTE_OUTCOMES = {"approved": ("Approved", journal.BLUE), "mode_not_causal": ("Stopped: target not causal", journal.VERMILION)}
+ROUTE_OUTCOMES = {"approved": ("Approved", journal.BLUE), "mode_not_causal": ("Stopped: unvalidated target", journal.VERMILION)}
 ROUTE_LIM = (0.25, 4)
 
 
@@ -1795,7 +1796,7 @@ def target_origin_routes_grid(name: str, kind: str):
     fig.supxlabel("Unadjusted risk ratio against targets chosen any other way, within the stratum (entries in brackets)",
                   fontsize=journal.BASE)
     fig.legend(handles=[matplotlib.lines.Line2D([], [], color=c, marker="o", markersize=3, linewidth=0.75, label=l)
-                        for l, c in (("Approved", journal.BLUE), ("Stopped: target not causal", journal.VERMILION))],
+                        for l, c in ROUTE_OUTCOMES.values()],
                loc="outside upper center", ncols=2, fontsize=journal.FLOOR, frameon=False)
     journal.letters(fig, dict(zip("abcdefghijklmnop", [ax for ax in axes.flat if ax.get_visible()])))
     journal.save(fig, trend_values(f"target_origin_routes_{kind}_grid"), t)
@@ -1876,7 +1877,7 @@ def target_origin_routes_strata():
     ax.set_ylim(rows[-1][0] - 0.6, 0.6)
     ax.set_xlabel("Genetic origin against any other origin, within the stratum (unadjusted risk ratio, 95% range)")
     ax.legend(handles=[matplotlib.lines.Line2D([], [], color=c, marker="o", markersize=4, linewidth=1.0, label=l)
-                       for l, c in (("Approved", journal.BLUE), ("Stopped: target not causal", journal.VERMILION))],
+                       for l, c in ROUTE_OUTCOMES.values()],
               loc="upper right", fontsize=journal.FLOOR, frameon=False)
     journal.save(fig, trend_values("target_origin_routes_strata"),
                  pd.concat([t.assign(block=title) for title, t in blocks]))

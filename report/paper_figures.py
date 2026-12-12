@@ -83,7 +83,7 @@ OF_ALL = frozenset({("engaged", "not_causal"), ("efficacy", "not_engaged")})
 
 # Every stop as one segment, scientific failures first (shades of the efficacy hue, then safety), business in blues,
 # operational grey: (label, colour, hatched). FAMILIES label them over the top bar: (name, first, last segment).
-FAILURE_SEGMENTS = [("Target does not cause the disease", journal.EFFICACY[0], False),
+FAILURE_SEGMENTS = [("Target never validated in the disease", journal.EFFICACY[0], False),
                     ("Drug never reached its target or fell short", journal.EFFICACY[1], False),
                     ("Wrong patients or wrong time", journal.EFFICACY[2], False),
                     ("Efficacy, reason not resolved", journal.EFFICACY[3], True),

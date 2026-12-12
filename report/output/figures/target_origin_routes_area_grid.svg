@@ -1905,9 +1905,9 @@ L 513.819917 470.583933
   </g>
   <g id="legend_1">
    <g id="line2d_274">
-    <path d="M 188.706954 7.8 
-L 194.706954 7.8 
-L 200.706954 7.8 
+    <path d="M 187.037266 7.8 
+L 193.037266 7.8 
+L 199.037266 7.8 
 " style="fill: none; stroke: #0072b2; stroke-width: 0.75; stroke-linecap: square"/>
     <defs>
      <path id="md0f400bf85" d="M 0 1.5 
@@ -1923,16 +1923,16 @@ z
 " style="stroke: #0072b2"/>
     </defs>
     <g>
-     <use xlink:href="#md0f400bf85" x="194.706954" y="7.8" style="fill: #0072b2; stroke: #0072b2"/>
+     <use xlink:href="#md0f400bf85" x="193.037266" y="7.8" style="fill: #0072b2; stroke: #0072b2"/>
     </g>
    </g>
    <g id="text_98">
-    <text style="font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start" x="205.506954" y="9.9" transform="rotate(-0 205.506954 9.9)">Approved</text>
+    <text style="font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start" x="203.837266" y="9.9" transform="rotate(-0 203.837266 9.9)">Approved</text>
    </g>
    <g id="line2d_275">
-    <path d="M 243.189766 7.8 
-L 249.189766 7.8 
-L 255.189766 7.8 
+    <path d="M 241.520079 7.8 
+L 247.520079 7.8 
+L 253.520079 7.8 
 " style="fill: none; stroke: #d55e00; stroke-width: 0.75; stroke-linecap: square"/>
     <defs>
      <path id="m39f2a7748b" d="M 0 1.5 
@@ -1948,11 +1948,11 @@ z
 " style="stroke: #d55e00"/>
     </defs>
     <g>
-     <use xlink:href="#m39f2a7748b" x="249.189766" y="7.8" style="fill: #d55e00; stroke: #d55e00"/>
+     <use xlink:href="#m39f2a7748b" x="247.520079" y="7.8" style="fill: #d55e00; stroke: #d55e00"/>
     </g>
    </g>
    <g id="text_99">
-    <text style="font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start" x="259.989766" y="9.9" transform="rotate(-0 259.989766 9.9)">Stopped: target not causal</text>
+    <text style="font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start" x="258.320079" y="9.9" transform="rotate(-0 258.320079 9.9)">Stopped: unvalidated target</text>
    </g>
   </g>
  </g>
