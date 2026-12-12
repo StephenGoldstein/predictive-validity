@@ -13,12 +13,13 @@ import os
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.lines
 import matplotlib.patches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from report import figures
+from report import figures, frame
 from report import style as journal
 from report.figures import OUT, styled
 
@@ -516,61 +517,87 @@ def efficacy_tracks() -> pd.DataFrame:
     return f.assign(kind=f.family.map(figures.ATLAS_KIND), held=f.final.eq("same"))
 
 
-def family_rates(seed: int = figures.ATLAS_SEED) -> pd.DataFrame:
-    """Per atlas model family under its kind (figures.ATLAS_KIND), the compared efficacy predictions that the drug
-    would work and how many held, with a 95% interval (held_rate); a kind's families sum to the kind."""
-    rng = np.random.default_rng(seed)
-    rows = []
-    for (kind, family), g in efficacy_tracks().groupby(["kind", "family"]):
-        k, n, lo, hi = held_rate(g, rng)
-        rows.append({"kind": kind, "family": family, "matched": k, "n": n, "lo": lo, "hi": hi})
-    return pd.DataFrame(rows)
-
-
-def model_family_column(ax) -> pd.DataFrame:
-    """Each kind of Fig. 2 with at least figures.MIN_KIND_TRACKS compared predictions that the drug would work, under
-    Fig. 2's group headings and in its order and colours: the share that held across all its models (figures.kind_rates,
-    filled), then the same predictions split by every model family (family_rates), highest share first, so the rows
-    beneath a kind sum to it, each with its 95% interval."""
+def fig3_predictions() -> pd.DataFrame:
+    """The predictions Fig. 3 draws: efficacy_tracks in the kinds of Fig. 2 with at least figures.MIN_KIND_TRACKS of
+    them, with the disease area of the atlas tile (glance.csv area)."""
     kinds = figures.kind_rates()
-    kinds = kinds[kinds.n.ge(figures.MIN_KIND_TRACKS)]
-    fams = family_rates()
+    shown = set(kinds[kinds.n.ge(figures.MIN_KIND_TRACKS)].index) & {o for _, origins in ORIGIN_ROWS for o in origins}
+    f = efficacy_tracks()
+    area = pd.read_csv(figures.GLANCE)[["slug", "area"]].drop_duplicates()
+    return f[f.kind.isin(shown)].merge(area, on="slug", how="left")
+
+
+# Each atlas model's disease content and endpoint match (report.model_fidelity, by the pre-specified rubric
+# report/audits/model_fidelity_rubric.md), and the headings Fig. 3a groups the predictions under, in order
+FIDELITY_LABELS = os.path.join(frame.REPO, "report", "audits", "model_fidelity_labels.csv")
+CONTENT_ROWS = [("patients_disease", "Carries the patients' own disease"),
+                ("engineered_cause", "Carries the disease's cause, engineered or in a tumour line"),
+                ("provoked_disease", "Disease-like state provoked by an insult"),
+                ("healthy_system_symptom", "Healthy system: symptom, challenge or assay")]
+ENDPOINT_NAMES = {"same": "patients' endpoint", "proxy": "proxy"}  # suffix of a family split by endpoint
+MIN_FIDELITY_ROW = 3  # predictions a model family needs within a heading and endpoint for a row of its own
+
+
+def fidelity_predictions() -> pd.DataFrame:
+    """fig3_predictions with each model's final disease_content and endpoint_match."""
+    lab = pd.read_csv(FIDELITY_LABELS)[["slug", "model_id", "disease_content", "endpoint_match"]]
+    f = fig3_predictions().merge(lab, on=["slug", "model_id"], how="left", validate="many_to_one")
+    if f.disease_content.isna().any():
+        raise ValueError("a Fig. 3 prediction's model has no fidelity label")
+    return f
+
+
+def fidelity_column(ax) -> pd.DataFrame:
+    """The predictions of Fig. 3 under how much of the patients' disease their model contains (CONTENT_ROWS): each
+    heading's share that held (black square), then its model families split by whether the model was read out on the
+    patients' endpoint (filled) or on a proxy (open), each in its kind's colour of Fig. 2, highest share first; families
+    with fewer than MIN_FIDELITY_ROW predictions under a heading pool as other models. 95% intervals as held_rate."""
+    f = fidelity_predictions()
+    rng = np.random.default_rng(figures.ATLAS_SEED)
     names = {**family_names(), **FAMILY_LABELS}
     group_of = {o: title for title, origins in ORIGIN_ROWS for o in origins}
-    lines, headings, y = [], [], 0.0
-    for title, origins in ORIGIN_ROWS:
-        if not any(kind in kinds.index for kind in origins):
-            continue
-        headings.append((y, title))
+    lines, y = [], 0.0
+    for content, title in CONTENT_ROWS:
+        g = f[f.disease_content.eq(content)]
+        lines.append((y, title, *held_rate(g, rng), journal.INK, "pooled", content, "", ""))
         y -= 1
-        for kind in origins:
-            if kind not in kinds.index:
-                continue
-            r = kinds.loc[kind]
-            lines.append((y, ROW_NAMES.get(kind, kind), r.matched, r.n, r.lo, r.hi, GROUP_COLORS[title], True, kind))
+        rows, rest = [], []
+        for (fam, endpoint), h in g.groupby(["family", "endpoint_match"]):
+            (rows if len(h) >= MIN_FIDELITY_ROW else rest).append((h.held.mean(), len(h), fam, endpoint, h))
+        split = {fam for _, _, fam, _, _ in rows if sum(r[2] == fam for r in rows) > 1}
+        for _, _, fam, endpoint, h in sorted(rows, key=lambda x: (-x[0], -x[1])):
+            label = names.get(fam, fam) + (f", {ENDPOINT_NAMES[endpoint]}" if fam in split else "")
+            lines.append((y, label, *held_rate(h, rng), GROUP_COLORS[group_of[h.kind.iloc[0]]],
+                          endpoint, content, fam, group_of[h.kind.iloc[0]]))
             y -= 1
-            members = fams[fams.kind.eq(kind)]
-            members = members.assign(share=members.matched / members.n)
-            for fr in members.sort_values(["share", "n"], ascending=False).itertuples():
-                lines.append((y, names.get(fr.family, fr.family), fr.matched, fr.n, fr.lo, fr.hi,
-                              GROUP_COLORS[title], False, fr.family))
-                y -= 1
-            y -= 0.3
-        y -= 0.3
-    for yh, title in headings:
-        if yh != 0:
-            ax.axhline(yh + 0.75, color=journal.LIGHT, linewidth=0.5, zorder=0)
-        ax.text(-0.02, yh, title, transform=ax.get_yaxis_transform(), ha="right", va="center", fontweight="bold")
+        if rest:
+            h = pd.concat([r[4] for r in rest])
+            lines.append((y, "Other models", *held_rate(h, rng), journal.MID, "mixed", content, "other", ""))
+            y -= 1
+        y -= 0.5
     values = []
-    for y, label, k, n, lo, hi, color, pooled, key in lines:
-        ax.text(-0.04 if pooled else -0.07, y, label, transform=ax.get_yaxis_transform(), ha="right", va="center",
-                fontsize=journal.BASE if pooled else journal.FLOOR)
-        ax.plot([lo * 100, hi * 100], [y, y], color=color, linewidth=1.0 if pooled else 0.7)
-        ax.plot(k / n * 100, y, "o", markersize=4.2 if pooled else 3.2, color=color,
-                markerfacecolor=color if pooled else "white", markeredgewidth=0.8, clip_on=False, zorder=3)
-        ax.text(103, y, f"{int(k)} of {int(n)}", va="center", fontsize=journal.FLOOR)
-        values.append({"level": "kind" if pooled else "family", "key": key, "kind": group_of.get(key, ""),
-                       "held": int(k), "predictions": int(n), "lo": lo, "hi": hi})
+    for yy, label, k, n, lo, hi, color, style, content, fam, kind in lines:
+        pooled = style == "pooled"
+        if pooled and yy != 0:
+            ax.axhline(yy + 0.75, color=journal.LIGHT, linewidth=0.5, zorder=0)
+        ax.text(-0.02 if pooled else -0.05, yy, label, transform=ax.get_yaxis_transform(), ha="right", va="center",
+                fontsize=journal.BASE if pooled else journal.FLOOR, fontweight="bold" if pooled else "normal")
+        ax.plot([lo * 100, hi * 100], [yy, yy], color=color, linewidth=1.0 if pooled else 0.7)
+        ax.plot(k / n * 100, yy, "s" if pooled else "o", markersize=4.2 if pooled else 3.2, color=color,
+                markerfacecolor=color if style in ("pooled", "same") else "white", markeredgewidth=0.8,
+                clip_on=False, zorder=3)
+        ax.text(103, yy, f"{k} of {n}", va="center", fontsize=journal.FLOOR)
+        values.append({"level": "content" if pooled else "family", "disease_content": content, "family": fam,
+                       "endpoint_match": "" if pooled else style, "kind": kind, "held": k, "predictions": n,
+                       "lo": lo, "hi": hi})
+    handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=journal.INK, markersize=3.2,
+                                       markerfacecolor=fill, markeredgewidth=0.8, label=label)
+               for fill, label in ((journal.INK, "Model read out on the patients' endpoint"),
+                                   ("white", "Model read out on a proxy"))]
+    handles += [matplotlib.patches.Patch(color=GROUP_COLORS[t], label=t) for t, origins in ORIGIN_ROWS
+                if t in set(group_of[k] for k in f.kind.unique())]
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(-0.3, 1.0), ncol=2, fontsize=journal.FLOOR,
+              handlelength=1.0, columnspacing=1.0, borderaxespad=0.2)
     ax.set_ylim(lines[-1][0] - 0.7, 0.7)
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
@@ -590,13 +617,10 @@ MIN_AREA_FAMILY = 5
 
 
 def area_family_column(ax) -> pd.DataFrame:
-    """The predictions of model_family_column by disease area (FIG3_AREAS): each area's share that held (filled), then
+    """The predictions of fig3_predictions by disease area (FIG3_AREAS): each area's share that held (filled), then
     the model families it relied on (open, at least MIN_AREA_FAMILY predictions), highest share first, each in its
     kind's colour of Fig. 2, with 95% intervals (held_rate)."""
-    kinds = figures.kind_rates()
-    shown = set(kinds[kinds.n.ge(figures.MIN_KIND_TRACKS)].index) & {o for _, origins in ORIGIN_ROWS for o in origins}
-    f = efficacy_tracks()
-    f = f[f.kind.isin(shown)].merge(pd.read_csv(figures.GLANCE)[["slug", "area"]].drop_duplicates(), on="slug")
+    f = fig3_predictions()
     group_of = {o: title for title, origins in ORIGIN_ROWS for o in origins}
     names = {**family_names(), **FAMILY_LABELS}
     named = {a for _, areas in FIG3_AREAS if areas for a in areas}
@@ -634,12 +658,13 @@ def area_family_column(ax) -> pd.DataFrame:
 
 @styled
 def fig3():
-    """What model systems predicted: the share of positive predictions that held (a) by kind and model family in the
-    order and colours of Fig. 2 (model_family_column) and (b) by disease area (area_family_column)."""
-    fig = plt.figure(figsize=(journal.DOUBLE, 235 * journal.MM))
-    a = fig.add_axes((0.36, 0.45, 0.47, 0.54))
-    b = fig.add_axes((0.36, 0.04, 0.47, 0.35))
-    parts = {"a": model_family_column(a), "b": area_family_column(b)}
+    """What model systems predicted: the share of positive predictions that held (a) by how much of the patients'
+    disease the model contains and whether it was read out on the patients' endpoint, families in the colours of Fig. 2
+    (fidelity_column), and (b) by disease area (area_family_column)."""
+    fig = plt.figure(figsize=(journal.DOUBLE, 240 * journal.MM))
+    a = fig.add_axes((0.40, 0.45, 0.45, 0.49))
+    b = fig.add_axes((0.40, 0.04, 0.45, 0.33))
+    parts = {"a": fidelity_column(a), "b": area_family_column(b)}
     journal.letters(fig, {"a": a, "b": b})
     save(fig, 3, parts)
 
