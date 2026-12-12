@@ -1,15 +1,15 @@
 stratum,row,group,held,predictions,share,drawn
-By kind of evidence,People,carries the disease or its cause,12,18,0.6666666666666666,True
-By kind of evidence,People,provoked or healthy,3,18,0.16666666666666666,True
-By kind of evidence,Cells,carries the disease or its cause,28,52,0.5384615384615384,False
-By kind of evidence,Cells,provoked or healthy,0,3,0.0,False
-By kind of evidence,Animals,carries the disease or its cause,40,108,0.37037037037037035,True
-By kind of evidence,Animals,provoked or healthy,24,116,0.20689655172413793,True
-By disease area,Oncology,carries the disease or its cause,50,111,0.45045045045045046,False
-By disease area,Oncology,provoked or healthy,1,4,0.25,False
-By disease area,Immunology and inflammation,carries the disease or its cause,9,15,0.6,True
-By disease area,Immunology and inflammation,provoked or healthy,7,60,0.11666666666666667,True
-By disease area,Neuroscience,carries the disease or its cause,5,22,0.22727272727272727,True
-By disease area,Neuroscience,provoked or healthy,2,19,0.10526315789473684,True
-By disease area,Every other area,carries the disease or its cause,16,30,0.5333333333333333,True
-By disease area,Every other area,provoked or healthy,17,54,0.3148148148148148,True
+By kind of evidence,People,same cause,12,18,0.6666666666666666,True
+By kind of evidence,People,different trigger,3,18,0.16666666666666666,True
+By kind of evidence,Cells,same cause,28,52,0.5384615384615384,False
+By kind of evidence,Cells,different trigger,0,3,0.0,False
+By kind of evidence,Animals,same cause,40,108,0.37037037037037035,True
+By kind of evidence,Animals,different trigger,24,116,0.20689655172413793,True
+By disease area,Oncology,same cause,50,111,0.45045045045045046,False
+By disease area,Oncology,different trigger,1,4,0.25,False
+By disease area,Immunology and inflammation,same cause,9,15,0.6,True
+By disease area,Immunology and inflammation,different trigger,7,60,0.11666666666666667,True
+By disease area,Neuroscience,same cause,5,22,0.22727272727272727,True
+By disease area,Neuroscience,different trigger,2,19,0.10526315789473684,True
+By disease area,Every other area,same cause,16,30,0.5333333333333333,True
+By disease area,Every other area,different trigger,17,54,0.3148148148148148,True
