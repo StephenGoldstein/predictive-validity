@@ -490,7 +490,8 @@ def family_names() -> dict[str, str]:
 
 
 # Plain names for the model families whose atlas short names are jargon
-FAMILY_LABELS = {"target_lof_genetics": "People lacking a working copy of the target",
+FAMILY_LABELS = {"cell_line_viral": "Viral replicon or infected culture", "cell_line_cancer": "Cancer cell line",
+                 "target_lof_genetics": "People lacking a working copy of the target",
                  "pharmacogenetic_stratification": "Patients grouped by genotype",
                  "cross_indication": "The drug's effect in another disease",
                  "pharmacological_challenge_human": "Drug challenge in people",
@@ -530,16 +531,29 @@ def fig3_predictions() -> pd.DataFrame:
 # Each atlas model's disease content and endpoint match (report.model_fidelity, by the pre-specified rubric
 # report/audits/model_fidelity_rubric.md), and the headings Fig. 3a groups the predictions under, in order
 FIDELITY_LABELS = os.path.join(frame.REPO, "report", "audits", "model_fidelity_labels.csv")
-# Fig. 3's groups, top to bottom, under two headings: (heading, title, examples, disease_content levels of the rubric
-# pooled into the group, bar shade). The rubric's provoked and healthy-system levels are pooled as a different
-# trigger; report.model_fidelity keeps all four
-FIG3_GROUPS = [("Same cause as the patients' disease", "The patients' own disease",
-                "patient cells and tumours, people with the disease", ("patients_disease",), journal.MID),
-               ("Same cause as the patients' disease", "Same cause, put into a model",
-                "tumour driver mutations, human disease mutations, viral replicons", ("engineered_cause",), journal.MID),
-               ("Different trigger", "A different trigger",
-                "collagen, bleomycin, high-fat diet, allergen, scopolamine",
-                ("provoked_disease", "healthy_system_symptom"), journal.NEUTRAL)]
+# Fig. 3's rows: (title, examples, disease_content levels of the rubric pooled into it, bar shade, subgroups), each
+# subgroup (title, examples, levels); a group with subgroups lists its model families under each subgroup. The
+# rubric's induced-disease and healthy-system levels pool as one group; report.model_fidelity keeps all four
+FIG3_GROUPS = [("Carries the disease's cause", "", ("patients_disease", "engineered_cause"), journal.MID,
+                [("The patients' own disease", "patient cells and tumours, people with the disease",
+                  ("patients_disease",)),
+                 ("The cause put into a model", "tumour driver mutations, human disease mutations, viral replicons",
+                  ("engineered_cause",))]),
+               ("Mimics the disease by another route", "collagen, bleomycin, high-fat diet, allergen, scopolamine",
+                ("provoked_disease", "healthy_system_symptom"), journal.NEUTRAL, [])]
+FIG3_UNDRAWN_FAMILIES = {"target_knockout"}  # counted in their group's total, not drawn as a row
+# The atlas cell-line family split for Fig. 3 by what the cells carry, by model_id (the rest stay "cell_line_assay")
+CELL_LINE_ROWS = {**{m: "cell_line_viral" for m in (
+                      "hcv-replicon-huh7", "hcv-gt1-replicon", "hiv-insti-resistant-mutant-phenotype",
+                      "hiv-gag-polymorph-cell-panel", "hiv-nrti-cell-culture-panel")},
+                  **{m: "cell_line_cancer" for m in (
+                      "breast-cell-line-panel", "breast-line-panel-pik3ca-genotype",
+                      "double-pik3ca-cis-mutant-isogenic-cells", "gastric-cell-lines-atm-low",
+                      "cell-line-panel-ras-genotype", "r1507-nsclc-cell-line-panel",
+                      "her2-ex20-mutant-cells-dacomitinib", "bb2121-bcma-density-cell-panel",
+                      "hrr-gene-panel-cell-screen")}}
+KIND_LEGEND = {"Tests causation in people": "In people", "Perturbs the target outside the patient": "In cells",
+               "Tests it in another species": "In animals"}
 CARRIES = ("patients_disease", "engineered_cause")  # the levels whose model holds the disease or its cause
 # extended_model_fidelity's strata: the broad groups of Fig. 2's kinds and the disease areas of the atlas glance (area of each tile),
 # the areas not named pooled as the rest
@@ -587,7 +601,7 @@ def carries_dumbbells(ax) -> pd.DataFrame:
         for title, mask in rows:
             g = f[mask]
             dots, text = {}, []
-            for carries, name in ((True, "same cause"), (False, "different trigger")):
+            for carries, name in ((True, "carries the disease's cause"), (False, "mimics the disease by another route")):
                 h = g[g.carries.eq(carries)]
                 k, n = int(h.held.sum()), len(h)
                 shown = n >= MIN_FIG3_DOT
@@ -614,58 +628,74 @@ def carries_dumbbells(ax) -> pd.DataFrame:
     axis_share(ax)
     handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=journal.INK, markersize=4,
                                        markerfacecolor=fill, markeredgewidth=0.8, label=label)
-               for fill, label in ((journal.INK, "Same cause as the patients' disease"),
-                                   ("white", "Different trigger"))]
+               for fill, label in ((journal.INK, "Carries the disease's cause"),
+                                   ("white", "Mimics the disease by another route"))]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=journal.FLOOR,
               handletextpad=0.2, borderaxespad=0.2)
     return pd.DataFrame(values)
 
 
 def content_family_panel(ax) -> pd.DataFrame:
-    """Each group of FIG3_GROUPS under its heading: its share of Fig. 3's positive predictions that held as a bar, with
-    its examples beneath the title, then each model family with at least MIN_FAMILY_ROW of the group's predictions
-    as a dot in its kind's colour of Fig. 2, highest share first; 95% intervals from resampling disease-mechanism
-    pairs (held_rate)."""
+    """Each group of FIG3_GROUPS as a bar of the share of Fig. 3's positive predictions that held, with its subgroups
+    as narrower bars beneath it, and under each subgroup (or the group, where it has none) each model family with at
+    least MIN_FAMILY_ROW of its predictions as a dot in its kind's colour of Fig. 2, highest share first; the
+    cell-line family split by CELL_LINE_ROWS, FIG3_UNDRAWN_FAMILIES left out. 95% intervals from resampling
+    disease-mechanism pairs (held_rate)."""
     f = fidelity_predictions()
+    f = f.assign(row=[CELL_LINE_ROWS.get(m, fam) if fam == "cell_line_assay" else fam
+                      for fam, m in zip(f.family, f.model_id)])
     rng = np.random.default_rng(figures.ATLAS_SEED)
     names = {**family_names(), **FAMILY_LABELS}
     group_of = {o: title for title, origins in ORIGIN_ROWS for o in origins}
-    values, labels, y, heading = [], [], 0.0, None
-    for head, title, examples, levels, shade in FIG3_GROUPS:
-        if head != heading:
-            if heading is not None:
-                ax.axhline(y + 0.6, color=journal.LIGHT, linewidth=0.5, zorder=0)
-                y -= 0.3
-            labels.append((y, head, "heading"))
-            heading, y = head, y - 1
+    values, labels, y = [], [], 0.0
+
+    def bar(title, examples, levels, shade, height, indent):
+        nonlocal y
         g = f[f.disease_content.isin(levels)]
         k, n, lo, hi = held_rate(g, rng)
-        ax.barh(y, k / n * 100, height=0.7, color=shade, linewidth=0)
+        ax.barh(y, k / n * 100, height=height, color=shade, linewidth=0)
         ax.errorbar(k / n * 100, y, xerr=[[(k / n - lo) * 100], [(hi - k / n) * 100]], fmt="none",
                     ecolor=journal.INK, elinewidth=0.4, capsize=1.5, capthick=0.4)
         ax.text(103, y, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
-        labels += [(y + 0.18, title, "group"), (y - 0.3, examples, "examples")]
-        values.append({"level": "group", "group": title, "disease_content": "+".join(levels), "family": "",
-                       "kind_group": "", "held": k, "predictions": n, "lo": lo, "hi": hi})
-        y -= 1.2
-        fams = [(h.held.mean(), len(h), fam, h) for fam, h in g.groupby("family") if len(h) >= MIN_FAMILY_ROW]
+        size = journal.BASE if not indent else journal.FLOOR + 0.5
+        labels.append((y + (0.18 if examples else 0), title, -0.02 - indent, size, "bold", "normal"))
+        if examples:
+            labels.append((y - 0.3, examples, -0.02 - indent, journal.FLOOR, "normal", "italic"))
+        values.append({"level": "subgroup" if indent else "group", "group": title,
+                       "disease_content": "+".join(levels), "family": "", "kind_group": "", "held": k,
+                       "predictions": n, "lo": lo, "hi": hi})
+        y -= 1.2 if examples else 1
+        return g
+
+    def families(g, group):
+        nonlocal y
+        fams = [(h.held.mean(), len(h), fam, h) for fam, h in g.groupby("row")
+                if len(h) >= MIN_FAMILY_ROW and fam not in FIG3_UNDRAWN_FAMILIES]
         for _, _, fam, h in sorted(fams, key=lambda x: (-x[0], -x[1])):
             k, n, lo, hi = held_rate(h, rng)
-            group = group_of[h.kind.iloc[0]]
-            ax.plot([lo * 100, hi * 100], [y, y], color=GROUP_COLORS[group], linewidth=0.75)
-            ax.plot(k / n * 100, y, "o", markersize=3.5, color=GROUP_COLORS[group], zorder=3, clip_on=False)
+            kind = group_of[h.kind.iloc[0]]
+            ax.plot([lo * 100, hi * 100], [y, y], color=GROUP_COLORS[kind], linewidth=0.75)
+            ax.plot(k / n * 100, y, "o", markersize=3.5, color=GROUP_COLORS[kind], zorder=3, clip_on=False)
             ax.text(103, y, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
-            labels.append((y, names.get(fam, fam), "family"))
-            values.append({"level": "family", "group": title, "disease_content": "+".join(levels), "family": fam,
-                           "kind_group": group, "held": k, "predictions": n, "lo": lo, "hi": hi})
+            labels.append((y, names.get(fam, fam), -0.07, journal.FLOOR, "normal", "normal"))
+            values.append({"level": "family", "group": group, "disease_content": "", "family": fam,
+                           "kind_group": kind, "held": k, "predictions": n, "lo": lo, "hi": hi})
             y -= 1
-        y -= 0.4
-    style = {"heading": (-0.8, journal.BASE, "bold", "normal"), "group": (-0.02, journal.BASE, "bold", "normal"),
-             "examples": (-0.02, journal.FLOOR, "normal", "italic"), "family": (-0.05, journal.FLOOR, "normal", "normal")}
-    for yy, text, kind in labels:
-        x, size, weight, slant = style[kind]
-        ax.text(x, yy, text, transform=ax.get_yaxis_transform(), ha="left" if kind == "heading" else "right",
-                va="center", fontsize=size, fontweight=weight, fontstyle=slant)
+
+    for i, (title, examples, levels, shade, subgroups) in enumerate(FIG3_GROUPS):
+        if i:
+            ax.axhline(y + 0.55, color=journal.LIGHT, linewidth=0.5, zorder=0)
+            y -= 0.2
+        g = bar(title, examples, levels, shade, 0.75, 0)
+        for sub, sub_examples, sub_levels in subgroups:
+            families(bar(sub, sub_examples, sub_levels, shade, 0.4, 0.03), sub)
+            y -= 0.3
+        if not subgroups:
+            families(g, title)
+        y -= 0.3
+    for yy, text, x, size, weight, slant in labels:
+        ax.text(x, yy, text, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=size,
+                fontweight=weight, fontstyle=slant)
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_ylim(y + 0.6, 0.6)
@@ -673,11 +703,11 @@ def content_family_panel(ax) -> pd.DataFrame:
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
     ax.set_xlabel("Positive efficacy predictions that held in patients")
     shown = {v["kind_group"] for v in values}
-    handles = [matplotlib.patches.Patch(color=journal.MID, linewidth=0, label="Group total (all models)")]
+    handles = [matplotlib.patches.Patch(color=journal.MID, linewidth=0, label="Group total")]
     handles += [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=GROUP_COLORS[t], markersize=3.5,
-                                        label=t) for t, _ in ORIGIN_ROWS if t in shown]
-    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=journal.FLOOR,
-              handletextpad=0.2, borderaxespad=0.2)
+                                        label=KIND_LEGEND[t]) for t, _ in ORIGIN_ROWS if t in shown]
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4, fontsize=journal.FLOOR,
+              handletextpad=0.3, borderaxespad=0.2)
     return pd.DataFrame(values)
 
 
