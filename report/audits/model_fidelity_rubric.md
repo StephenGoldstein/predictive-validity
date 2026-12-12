@@ -14,8 +14,8 @@ Written and committed before any model was labelled. The labellers receive the t
   the atlas entries and is told to drop every result, direction, verdict and judgement; a second pass checks
   each redacted record for leaked outcome text and the record is redacted again if it leaks. The labellers never
   see whether a prediction held, the drug class's fate, the atlas family, the Fig. 3 kind, or any rate.
-- **Labellers.** Two independent passes by different models (Claude Opus 5.5, Claude Sonnet 5.5) with this rubric
-  as the system prompt. Disagreements go to a third pass (Claude Opus 5) that sees the same input and the two
+- **Labellers.** Two independent passes by different models (Claude Opus 5, Claude Sonnet 5.5) with this rubric
+  as the system prompt. Disagreements go to a third pass (Claude Opus 4.8) that sees the same input and the two
   labels with their reasons, and nothing else.
 - **Agreement.** Cohen's kappa for each label over the 237 models (unweighted; disease_content also with linear
   weights on the order a > b > c > d).
@@ -25,8 +25,20 @@ Written and committed before any model was labelled. The labellers receive the t
   errors clustered on disease-mechanism pairs, AIC and likelihood-ratio tests for kind-only vs fidelity-only vs
   both, and AUROC under leave-one-pair-out cross-validation. Within kinds (human, cells, animals) and within
   disease areas (oncology, immunology and inflammation, neuroscience, other) where counts allow.
-- **Pre-specified sensitivity.** Xenografts and transplanted tumour lines (rule 6) moved from engineered_cause to
-  provoked_disease; the primary analysis keeps them where rule 6 puts them.
+- **Pre-specified sensitivity.** Cell-line xenografts and syngeneic tumours (rule 6) moved from engineered_cause to
+  provoked_disease, and, the other way, to patients_disease; the primary analysis keeps them where rule 6 puts them.
+
+## Revision before analysis (v2)
+
+The first labelling run (v1) was inspected for agreement and for compliance with the rubric's fixed placements,
+with no outcome joined to the labels. Both coders departed from two placements the rubric states outright: they
+called established human tumour lines and their xenografts patients_disease (rule 6 puts them in
+engineered_cause), and they called tumour growth in a model against tumour response or progression in patients
+proxy (the endpoint_match examples call it same). Claude Opus 5.5 also refused 70 of the 237 descriptions. v2
+makes those two placements explicit in the level definitions without changing any of them, adds a second
+direction to the transplanted-tumour sensitivity, and replaces Opus 5.5 with Claude Opus 5 as the first coder and
+Opus 5 with Claude Opus 4.8 as the adjudicator. Every model was labelled again from scratch under v2; v1's labels
+are not used.
 
 RUBRIC START
 
@@ -39,8 +51,9 @@ happened to the drug: it is irrelevant to both labels.
 How much of the patients' disease the model system itself contains. Choose exactly one.
 
 - **patients_disease**: the model contains the patients' own disease or its natural occurrence.
-  - Cells, tissue, tumour or organoids taken from patients with the disease and tested ex vivo (primary blasts,
-    patient-derived organoids, lesional skin explants, patient bronchial epithelium).
+  - Cells, tissue, tumour or organoids taken from patients with the disease and tested ex vivo without first
+    being grown into an established cell line (primary blasts, patient-derived organoids, lesional skin explants,
+    patient bronchial epithelium).
   - Patient-derived xenografts (PDX): a patient's tumour, implanted without first being grown as an
     established cell line.
   - Studies in people who have the disease, including people grouped by genotype within the disease
@@ -53,8 +66,10 @@ How much of the patients' disease the model system itself contains. Choose exact
   - A human causal variant, driver mutation or transgene engineered into a cell line or animal: GEMMs with the
     driver, knock-ins of the patients' mutation, transgenic familial mutations (APP, tau P301L, SOD1),
     reporter cells carrying the patients' mutant protein.
-  - An established human tumour cell line carrying the tumour's driver, in vitro or grown in a mouse as a
-    cell-line xenograft (rule 6), and a transplanted rodent tumour line (syngeneic tumour).
+  - An established human tumour cell line (MV4-11, MCF-7, A549, BT-474, HCT116 and the like), in vitro or grown
+    in a mouse as a cell-line xenograft, and a transplanted rodent tumour line (syngeneic tumour). An established
+    line is engineered_cause even though it was once taken from a patient and carries the cancer's own driver:
+    it is not patients_disease (rule 6).
   - The human pathogen or its replicating genome placed in cells or animals (viral replicons, infected cell
     cultures, animals infected with the human pathogen or with its close natural counterpart in its natural
     host, such as woodchuck hepatitis virus).
@@ -112,7 +127,8 @@ Whether the model was read out on the same measure as the patient endpoint it wa
 - **same**: the model's readout scores the same quantity or the same manifestation of the disease that the
   patient endpoint scores. Examples: blood glucose or HbA1c in a diabetes model against HbA1c or glucose in
   the trial; tumour growth, regression or tumour-bearing survival against tumour response, progression or
-  survival; viral load or replication against viral load or virological response; lung function (airway
+  survival (in oncology the model's tumour burden, measured on any scale, matches any tumour-burden endpoint:
+  response, remission, pathological response, progression or survival); viral load or replication against viral load or virological response; lung function (airway
   obstruction, FEV1) against FEV1; liver histology against a biopsy endpoint; LDL against LDL; bleeding against
   bleeding rate; the mutation found at relapse against the mutation found at relapse.
 - **proxy**: the model's readout differs from the patient endpoint. Examples: rodent behaviour, reflex
@@ -134,7 +150,9 @@ Decision rules:
    against sweat chloride or FEV1 is proxy; cell killing in vitro against tumour response is proxy.
 5. When several patient endpoints are listed, judge against the one the prediction was mainly compared with;
    if the readout matches only a secondary one, it is proxy.
-6. When unsure, choose proxy and say why.
+6. Judge the quantity, not the species, scale or instrument: tumour volume in mice against RECIST response is
+   same; glucose in rats against HbA1c is same.
+7. When the examples and rules above do not decide and you are unsure, choose proxy and say why.
 
 ## Output
 
