@@ -623,6 +623,35 @@ def pathogen_origin_table() -> str:
     return table(df)
 
 
+# Columns of the route composition table (report.target_origin route_composition.csv): (route, group, heading)
+COMPOSITION_COLUMNS = [("genetics", "route", "Genetics, human or tumour"), ("human_genetics", "route", "Human genetics"),
+                       ("tumour_genetics", "route", "Tumour genetics"),
+                       ("genetics", "others", "Every other settled route")]
+COVARIATE_NAMES = {"bio_area": "Disease area", "modality": "Modality", "era": "Entry period", "phase": "Phase",
+                   "novel": "New drug (no FDA approval before entry)"}
+LEVEL_NAMES = {("phase", "2"): "Phase 2", ("phase", "3"): "Phase 3", ("novel", "True"): "yes", ("novel", "False"): "no",
+               ("modality", "car_t"): "CAR-T", ("modality", "sirna_rnai"): "siRNA or RNAi", ("modality", "mrna"): "mRNA"}
+
+
+def route_composition_table() -> str:
+    """Share of entries in each level of each covariate of the route ratios, for the genetic routes and for every other
+    settled route they are compared with, with each column's entries."""
+    t = pd.read_csv(os.path.join(OUT, "target_origin", "route_composition.csv"), dtype={"level": str})
+    rows = []
+    for covariate, name in COVARIATE_NAMES.items():
+        c = t[t.covariate.eq(covariate)]
+        for level in sorted(c.level.unique()):
+            cells = []
+            for route, group, _ in COMPOSITION_COLUMNS:
+                x = c[c.route.eq(route) & c.group.eq(group) & c.level.eq(level)]
+                cells.append(pct(x.share.iloc[0], 0) if len(x) else "0%")
+            rows.append([name, LEVEL_NAMES.get((covariate, level), level.replace("_", " ")), *cells])
+    entries = [f"{int(t[t.route.eq(r) & t.group.eq(g) & t.covariate.eq('phase')].entries.sum()):,}"
+               for r, g, _ in COMPOSITION_COLUMNS]
+    rows.append(["All", "entries", *entries])
+    return table(pd.DataFrame(rows, columns=["Covariate", "Level", *(h for *_, h in COMPOSITION_COLUMNS)]))
+
+
 def target_origin_tests_table() -> str:
     """Risk ratio (95% CI) of each target-origin contrast in each analysis, with the O1 groups' entries and events."""
     t = pd.read_csv(os.path.join(OUT, "target_origin", "tests.csv"))
@@ -656,7 +685,8 @@ TABLES = {"TRANSITIONS_TABLE": transitions_table, "SENSITIVITY_TABLE": sensitivi
           "ENGAGED_AREA_MODES_TABLE": lambda: engaged_area_table(detail=True),
           "ENGAGED_EVIDENCE_TABLE": engaged_evidence_table,
           "ENGAGED_DISEASE_TABLE": engaged_disease_table, "AMENDMENT_HYPOTHESES_TABLE": amendment_hypotheses_table,
-          "TARGET_ORIGIN_TESTS_TABLE": target_origin_tests_table, "PATHOGEN_ORIGIN_TABLE": pathogen_origin_table}
+          "TARGET_ORIGIN_TESTS_TABLE": target_origin_tests_table, "PATHOGEN_ORIGIN_TABLE": pathogen_origin_table,
+          "ROUTE_COMPOSITION_TABLE": route_composition_table}
 
 
 def flatten(d, prefix=""):

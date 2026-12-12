@@ -1674,7 +1674,7 @@ ROUTE_LIM = (0.25, 4)
 @styled
 def target_origin_routes():
     """For each route of target selection and the genetic routes pooled (report.target_origin.route_contrasts), the
-    adjusted risk ratio of approval and of a not-causal stop against every other settled origin (routes_forest)."""
+    unadjusted risk ratio of approval and of a not-causal stop against every other settled origin (routes_forest)."""
     routes_forest(pd.read_csv(os.path.join(OUT, "target_origin", "route_contrasts.csv")), "target_origin_routes")
 
 
@@ -1723,7 +1723,7 @@ def routes_forest(t: pd.DataFrame, stem: str) -> None:
     ax.set_xticks(np.log2(ticks), [f"{x:g}×" for x in ticks])
     ax.set_xlim(*lim)
     ax.set_ylim(-len(order) + 0.4, 0.6)
-    ax.set_xlabel("Relative to targets chosen any other way (adjusted risk ratio, 95% range)")
+    ax.set_xlabel("Relative to targets chosen any other way (unadjusted risk ratio, 95% range)")
     ax.legend(handles=[matplotlib.lines.Line2D([], [], color=color, marker="o", markersize=3.5, linewidth=0.9,
                                                label=label) for label, color in ROUTE_OUTCOMES.values()],
               loc="lower left", bbox_to_anchor=(0, 1.0), ncols=2, fontsize=journal.FLOOR, frameon=False)
@@ -1745,7 +1745,7 @@ GRID_COLS = 3
 def target_origin_routes_grid(name: str, kind: str):
     """routes_forest within each stratum of `name` (report.target_origin route_contrasts_by_class or _by_area) as one
     figure of small panels, GRID_COLS across, every panel with the same rows on a shared axis and the
-    origin names in the first column: the adjusted risk ratio of approval (blue) and of a not-causal stop
+    origin names in the first column: the unadjusted risk ratio of approval (blue) and of a not-causal stop
     (vermilion), filled where the 95% range excludes 1, an arrowhead where it runs past the axis. Strata with no
     estimable route are left out."""
     # rows, top to bottom: the pooled genetic routes, then the origins in the order and groups of FRAMEWORK_GROUPS
@@ -1792,7 +1792,7 @@ def target_origin_routes_grid(name: str, kind: str):
         ax.set_xticks(np.log2(ticks), [f"{x:g}" for x in ticks])
         ax.set_ylim(-len(GRID_ROUTES) + 0.5, 0.6)
         ax.set_yticks([-y for y in range(len(GRID_ROUTES))], [names[r] for r in GRID_ROUTES])
-    fig.supxlabel("Adjusted risk ratio against targets chosen any other way, within the stratum (entries in brackets)",
+    fig.supxlabel("Unadjusted risk ratio against targets chosen any other way, within the stratum (entries in brackets)",
                   fontsize=journal.BASE)
     fig.legend(handles=[matplotlib.lines.Line2D([], [], color=c, marker="o", markersize=3, linewidth=0.75, label=l)
                         for l, c in (("Approved", journal.BLUE), ("Stopped: target not causal", journal.VERMILION))],
@@ -1823,7 +1823,7 @@ STRATUM_ROUTE = "genetics"
 @styled
 def target_origin_routes_strata():
     """The pooled genetics row of target_origin_routes within each disease class (route_contrasts_by_class.csv) and
-    each disease area (route_contrasts_by_area.csv): the adjusted risk ratio of approval and of a not-causal stop for
+    each disease area (route_contrasts_by_area.csv): the unadjusted risk ratio of approval and of a not-causal stop for
     entries whose target came from human or tumour genetics against every other settled origin, in the stratum. A
     filled mark's 95% range excludes 1; a stratum without an estimate (too few genetic targets or no events in an arm)
     is named with its genetic entries."""
@@ -1874,7 +1874,7 @@ def target_origin_routes_strata():
     ax.set_xticks(np.log2(ticks), [f"{x:g}×" for x in ticks])
     ax.set_xlim(*lim)
     ax.set_ylim(rows[-1][0] - 0.6, 0.6)
-    ax.set_xlabel("Genetic origin against any other origin, within the stratum (adjusted risk ratio, 95% range)")
+    ax.set_xlabel("Genetic origin against any other origin, within the stratum (unadjusted risk ratio, 95% range)")
     ax.legend(handles=[matplotlib.lines.Line2D([], [], color=c, marker="o", markersize=4, linewidth=1.0, label=l)
                        for l, c in (("Approved", journal.BLUE), ("Stopped: target not causal", journal.VERMILION))],
               loc="upper right", fontsize=journal.FLOOR, frameon=False)
@@ -1900,7 +1900,7 @@ NOT_ONE_DRUG = [("different_patients", "Different patients need different target
 
 
 def origin_ratio_panel(a) -> pd.DataFrame:
-    """The adjusted risk ratio of approval for each origin against targets chosen any other way (report.target_origin
+    """The unadjusted risk ratio of approval for each origin against targets chosen any other way (report.target_origin
     route_contrasts), grouped by what the evidence tests (FRAMEWORK_GROUPS)."""
     t = pd.read_csv(os.path.join(OUT, "target_origin", "route_contrasts.csv"))
     t = t[t.outcome.eq("approved")].set_index("route")

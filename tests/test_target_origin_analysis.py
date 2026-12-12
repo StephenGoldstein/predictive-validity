@@ -3,7 +3,7 @@ import pandas as pd
 
 from report.target_origin import (APPROVED, NEVER_WORKED, OUTCOME, STRICT, any_date_labels, by_origin, circular, contrast,
                                   contrasts, contrasts_table, descriptive_contrasts, entry_origin, history_outcomes,
-                                  origin_counts, pair_frame, route_contrasts, shares)
+                                  origin_counts, pair_frame, route_composition, route_contrasts, shares)
 from report.engaged_modes import ENGAGED_MODES
 
 
@@ -111,6 +111,40 @@ def test_each_route_is_compared_with_every_other_settled_origin_on_approval_and_
     # with no tumour genetics entries, the pooled row is human genetics alone
     assert r.loc[("human_genetics", OUTCOME)].rr == r.loc[("genetics", OUTCOME)].rr
     assert r.loc[("mouse_genetics", APPROVED)].exposed_entries == 0 and pd.isna(r.loc[("mouse_genetics", APPROVED)].rr)
+
+
+def confounded(seed: int = 0) -> pd.DataFrame:
+    """Approval depends on disease area alone (oncology 0.1, neurology 0.4), and human-genetics entries are mostly
+    neurology while diseased-tissue entries are mostly oncology."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for origin, neuro in (("human_genetics", 0.8), ("diseased_tissue", 0.2)):
+        for t in range(100):
+            area = "neurology" if t < neuro * 100 else "oncology"
+            for i in range(3):
+                rows.append({"origin": origin, "target": f"{origin}-{t}", "pairs": (f"{origin}-{t}|M{i}",),
+                             "phase": 2 + (i == 2), "bio_area": area, "modality": "small_molecule",
+                             "era": "2008-11", "novel": 1.0,
+                             APPROVED: float(rng.random() < (0.4 if area == "neurology" else 0.1)), OUTCOME: 0.0})
+    d = pd.DataFrame(rows)
+    d.loc[d.index % 7 == 0, OUTCOME] = 1.0
+    return d
+
+
+def test_route_ratios_are_crude_with_the_adjusted_ratio_as_a_check():
+    d = confounded()
+    r = route_contrasts(d).set_index(["route", "outcome"]).loc[("human_genetics", APPROVED)]
+    assert np.isclose(r.rr, r.exposed_rate / r.reference_rate)  # the crude ratio is the ratio of the two rates
+    assert r.rr > 2 and r.lo > 1
+    assert 0.6 < r.adj_rr < 1.6 and r.adj_lo < 1 < r.adj_hi  # disease area explains the gap
+
+
+def test_route_composition_shares_each_covariate_for_the_route_and_its_comparison():
+    c = route_composition(confounded()).set_index(["route", "group", "covariate", "level"])
+    assert c.loc[("human_genetics", "route", "bio_area", "neurology")].entries == 240
+    assert np.isclose(c.loc[("human_genetics", "others", "bio_area", "neurology")].share, 0.2)
+    assert np.isclose(c.loc[("human_genetics", "route", "phase", "3")].share, 1 / 3)
+    assert c.xs(("human_genetics", "route", "era"), level=[0, 1, 2]).entries.sum() == 300
 
 
 def test_an_earlier_drug_origin_enters_no_not_causal_comparison():

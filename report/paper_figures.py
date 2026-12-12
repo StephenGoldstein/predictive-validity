@@ -284,7 +284,7 @@ def pathogen_rows(a, b, top: float, values: list) -> float:
 
 def origin_columns(a, b) -> pd.DataFrame:
     """One row per origin across two aligned columns: (a) settled targets first proposed by it (report.target_origin
-    origin_counts); (b) the adjusted risk ratio of approval against targets chosen any other way (route_contrasts);
+    origin_counts); (b) the unadjusted risk ratio of approval against targets chosen any other way (route_contrasts);
     then the pathogen targets of infectious disease (pathogen_rows)."""
     counts = pd.read_csv(os.path.join(OUT, "target_origin", "origin_counts.csv")).set_index("origin")
     settled = json.load(open(os.path.join(OUT, "target_origin", "numbers.json")))["origins"]["settled"]

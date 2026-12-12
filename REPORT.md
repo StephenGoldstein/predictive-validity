@@ -207,11 +207,11 @@ For every target–disease pair whose first Phase 2 or 3 trial started in 2008�
 
 Most "not causal" calls rest on the target never later working in the disease rather than on a trial that showed it, so the comparison is largely about which origins lead to targets that never succeed; an earlier drug approved for another disease is shown apart, because that approval is the record that labels most of its stops "not causal".
 
-**Targets chosen from genetics were approved about twice as often.** Programs whose target was first proposed by human or tumour genetics reached approval 1.81 times as often as programs whose target came by any other settled route (1.37–2.40), and fewer of them stopped because the target was not causal (0.76×), though that difference is not significant (0.47–1.23). Replacement therapies, where the drug is itself the missing protein or gene (enzyme or clotting-factor replacement, gene therapy), account for 59 of the genetics programs; without them the ratio is 1.70 (1.24–2.32).
+**Targets chosen from genetics were approved about twice as often.** Programs whose target was first proposed by human or tumour genetics reached approval 1.96 times as often as programs whose target came by any other settled route (1.43–2.68), and fewer of them stopped because the target was not causal (0.52×, 0.31–0.87). Replacement therapies, where the drug is itself the missing protein or gene (enzyme or clotting-factor replacement, gene therapy), account for 59 of the genetics programs; without them the ratio is 1.80 (1.23–2.64). Genetics-first programs were more often in metabolic, blood and eye disease, newer, and more often gene therapies, oligonucleotides or proteins (appendix). Holding disease area, modality, entry period, novelty and phase equal, as a robustness check, leaves approval at 1.81 times as often (1.37–2.40) and the not-causal stops at 0.76× (0.47–1.23), a range that includes 1.
 
 ![How often programs were approved, and stopped because the target was not causal, by what first proposed the target, relative to every other route](report/output/figures/target_origin_routes.png)
 
-*Phase 2 and 3 entries 2008–2019 developed in the US whose target–disease pairs share one settled origin. Each route against every other settled route, adjusted as in the registered test; blue, approval; orange, a stop because the target was not causal. Rows run from most to least often approved, with human and tumour genetics pooled at the top. Programs that stopped although the target was causal count as not stopping for a non-causal target. For an earlier drug approved for another disease, that approval is itself much of what labels a stop not causal.*
+*Phase 2 and 3 entries 2008–2019 developed in the US whose target–disease pairs share one settled origin. Each route against every other settled route, unadjusted risk ratios; adjusting for disease area, modality, entry period, novelty and phase, as in the registered test, is a robustness check (appendix). Blue, approval; orange, a stop because the target was not causal. Rows run from most to least often approved, with human and tumour genetics pooled at the top. Programs that stopped although the target was causal count as not stopping for a non-causal target. For an earlier drug approved for another disease, that approval is itself much of what labels a stop not causal.*
 
 
 ### What predicts safety failures
@@ -544,7 +544,7 @@ Sources that encode clinical outcomes or literature co-mention (ChEMBL clinical 
 
 **Labelling.** Each target–disease pair is a drug's primary target gene and the program's disease, dated by the pair's first Phase 2 or 3 entry; 5,412 pairs were first tested in 2008–2019. Entries come from ClinicalTrials.gov and, from 2013, from China's drug-trial registry, where every trial under a Chinese drug application is registered: an industry Phase 2 or 3 trial there of a drug acting on the disease through the target enters its pair, with the drug, its targets and the disease read from the registration by an LLM. 741 labelled pairs have such a trial, and 329 of them (175 targets) have no development program on ClinicalTrials.gov. For each, PubMed and Europe PMC were searched for records naming the gene and the disease and published before the entry year. An LLM read the earliest and latest of them, and could search the web under the same date rule, and named what first proposed the target for the disease, from the kinds of evidence of the shared list (Definitions in the Appendix detail tab), with a quote and a source dated before entry. It graded its answer as stated by the source, inferred from a pattern of sources, or unsettled. Two checker models then verified each graded label: that the quote is in the source, that the source is dated before entry, and that the quote supports the origin. Dated facts such as a drug's approval for another disease were checked in code against the FDA records, not by a model. Pairs the labelling model refused to answer on every pass were labelled by a second model (Claude Sonnet 5) under the same prompt and checks. A label either checker rejected became unclear; one the two checkers disagreed on was disputed, and was settled by one further reading of the cited text alone, without search. The result: 4,126 pairs with a settled origin, 1,242 unclear, 28 still disputed, and 16 for which labelling never returned a valid answer. Before the full run, two sets of pairs were labelled again by independent blind readings from the same records; agreement on the origin was Cohen's κ 0.65 and 0.69 (47 and 48 pairs).
 
-**Counting by drug group.** The origin counts, their shares and the charts count targets, not pairs: within each disease, the genes one drug acting on the disease carries as primary targets are one target, so a receptor complex, a multi-kinase inhibitor's kinases or the chains of a bispecific count once. 5,412 pairs make 3,243 targets, 957 of them of more than one gene (the largest 16). A target takes the earliest settled origin among its pairs, else unclear, disputed or unanswered in that order. The registered test keeps its entry rule; with entries taking their target's origin instead, so fewer multi-target entries are mixed, genetics-first programs reached approval 1.22 times as often as programs of every other settled route (0.98–1.52). That is weaker than the registered rule's 1.81, and the grouping rule is the likely reason: the earliest origin of a multi-gene target is often an old genetic link to one of its genes, so multi-target drugs, which more often fail, move into the genetics group. It is reported as a description of how much the count depends on the unit, not as a test.
+**Counting by drug group.** The origin counts, their shares and the charts count targets, not pairs: within each disease, the genes one drug acting on the disease carries as primary targets are one target, so a receptor complex, a multi-kinase inhibitor's kinases or the chains of a bispecific count once. 5,412 pairs make 3,243 targets, 957 of them of more than one gene (the largest 16). A target takes the earliest settled origin among its pairs, else unclear, disputed or unanswered in that order. The registered test keeps its entry rule; with entries taking their target's origin instead, so fewer multi-target entries are mixed, genetics-first programs reached approval 1.34 times as often as programs of every other settled route (0.99–1.80). That is weaker than the registered rule's 1.96, and the grouping rule is the likely reason: the earliest origin of a multi-gene target is often an old genetic link to one of its genes, so multi-target drugs, which more often fail, move into the genetics group. It is reported as a description of how much the count depends on the unit, not as a test.
 
 **The registered test (O1).** Registered before it was run: among Phase 2 and 3 entries of 2008–2019 developed in the US (5,864 entries, 645 stops where the target was not causal), entries whose origin is an observational biomarker or a diseased-tissue change stop because the target was not causal more often than entries whose origin is human genetics; each of the two exposed origins is also compared alone. Only origins a stated or pattern label settles enter the comparison. The outcome is a stop in the "target not causal" failure mode of Section 1, per entry. The risk ratio comes from a modified Poisson model adjusted for disease area, modality, entry period, novelty and phase, with intervals clustered by the entry's set of primary targets, as for the other stop analyses. Phase 1 entries are left out, because no Phase 1 stop has the target's later record that the failure mode is read from.
 
@@ -552,7 +552,7 @@ Sources that encode clinical outcomes or literature co-mention (ChEMBL clinical 
 
 **An earlier drug as origin.** An entry whose target was first proposed by a drug approved for another disease is reported alone, compared with the other routes on approval only, and left out of every group a not-causal comparison draws on. That approval is itself the record the failure mode reads: a target that worked only in another disease is "not causal" for this one. Of its 220 entries, 35 stopped as not causal, 25 of them because the target had worked only elsewhere.
 
-**Sensitivity and descriptive analyses.** The registered sensitivities add the unclear origins, and then also the disputed and unanswered ones, to each compared group in turn; keep Phase 2 entries only; and admit labels whose source was dated in or after the entry year (29 labels, moving 19 entries). Two descriptive outcomes, not registered, replace the failure mode: a stop whose own sources call the target not causal (188 stops, against 645 by the failure mode), and a stop whose target never worked in this disease, whatever the failure mode (618). A third descriptive comparison sets each route against every other settled origin, pooling human and tumour genetics as one route, for two outcomes: approval of the program for its disease, and a stop because the target was not causal; it is adjusted as the registered test is. A circularity check, not registered, repeats the registered contrasts and the route comparison among entries whose target had no FDA-approved drug for any disease at entry (3,143 entries, 371 not-causal stops): there no origin can carry the approval for another disease that the not-causal rule reads. Biomarker or tissue against genetics gives 1.34 (0.69–2.63), and genetics as a route is approved 1.73 times as often (1.20–2.51). Risk ratios with 95% intervals; "of entries" counts the O1 groups' not-causal stops and entries.
+**Sensitivity and descriptive analyses.** The registered sensitivities add the unclear origins, and then also the disputed and unanswered ones, to each compared group in turn; keep Phase 2 entries only; and admit labels whose source was dated in or after the entry year (29 labels, moving 19 entries). Two descriptive outcomes, not registered, replace the failure mode: a stop whose own sources call the target not causal (188 stops, against 645 by the failure mode), and a stop whose target never worked in this disease, whatever the failure mode (618). A third descriptive comparison sets each route against every other settled origin, pooling human and tumour genetics as one route, for two outcomes: approval of the program for its disease, and a stop because the target was not causal. Its risk ratios are unadjusted, from the same modified Poisson model with only the route in it and intervals clustered by primary-target set; as a robustness check the comparison is repeated adjusted as the registered test is, for disease area, modality, entry period, novelty and phase, and how the genetic routes' entries and those of every other settled route spread over those covariates is tabulated below. A circularity check, not registered, repeats the registered contrasts and the route comparison among entries whose target had no FDA-approved drug for any disease at entry (3,143 entries, 371 not-causal stops): there no origin can carry the approval for another disease that the not-causal rule reads. Biomarker or tissue against genetics gives 1.34 (0.69–2.63), and genetics as a route is approved 1.84 times as often (1.28–2.63). Risk ratios with 95% intervals; "of entries" counts the O1 groups' not-causal stops and entries.
 
 | Analysis | Kind | Biomarker or tissue: stops of entries | Human genetics: stops of entries | Biomarker or tissue vs genetics | Biomarker alone | Tissue alone |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -566,6 +566,50 @@ Sources that encode clinical outcomes or literature co-mention (ChEMBL clinical 
 | Targets with no approved drug for any disease at entry | circularity check | 83 of 501 | 9 of 125 | 1.34 (0.69–2.63) | 1.04 (0.44–2.44) | 1.67 (0.83–3.38) |
 | Outcome: the stop's own sources call the target not causal | descriptive | 30 of 780 | 4 of 174 | 0.85 (0.27–2.71) | 1.23 (0.11–13.97) | 1.03 (0.31–3.40) |
 | Outcome: the target never worked in this disease, whatever the failure mode | descriptive | 139 of 780 | 11 of 174 | 1.78 (0.89–3.55) | 1.43 (0.66–3.09) | 2.27 (1.08–4.78) |
+
+*Entries of the genetic routes and of every other settled route they are compared with, by the covariates the robustness check adjusts for: the share of each column's entries in each level.*
+
+| Covariate | Level | Genetics, human or tumour | Human genetics | Tumour genetics | Every other settled route |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| Disease area | allergy | 0% | 0% | 0% | 1% |
+| Disease area | autoimmune | 8% | 11% | 0% | 12% |
+| Disease area | cardiovascular | 5% | 6% | 0% | 3% |
+| Disease area | endocrine | 1% | 1% | 0% | 3% |
+| Disease area | gastroenterology | 0% | 1% | 0% | 4% |
+| Disease area | hematology | 9% | 12% | 0% | 2% |
+| Disease area | infectious disease | 0% | 0% | 0% | 1% |
+| Disease area | metabolic | 14% | 18% | 0% | 3% |
+| Disease area | neurology | 13% | 17% | 0% | 10% |
+| Disease area | oncology | 24% | 0% | 100% | 37% |
+| Disease area | ophthalmology | 13% | 17% | 0% | 6% |
+| Disease area | other | 9% | 11% | 0% | 9% |
+| Disease area | psychiatry | 3% | 5% | 0% | 4% |
+| Disease area | respiratory | 0% | 1% | 0% | 4% |
+| Disease area | urology | 0% | 0% | 0% | 1% |
+| Modality | antibody drug conjugate | 0% | 0% | 0% | 2% |
+| Modality | antisense oligonucleotide | 7% | 10% | 0% | 1% |
+| Modality | CAR-T | 0% | 0% | 0% | 1% |
+| Modality | gene therapy | 13% | 16% | 4% | 2% |
+| Modality | microbiome or live biotherapeutic | 0% | 0% | 0% | 0% |
+| Modality | monoclonal antibody | 17% | 19% | 11% | 31% |
+| Modality | mRNA | 0% | 0% | 0% | 0% |
+| Modality | multispecific antibody | 0% | 0% | 0% | 0% |
+| Modality | other | 0% | 0% | 0% | 0% |
+| Modality | other cell therapy | 5% | 7% | 0% | 1% |
+| Modality | other oligonucleotide | 0% | 0% | 2% | 1% |
+| Modality | peptide | 2% | 3% | 0% | 4% |
+| Modality | protein | 12% | 16% | 0% | 6% |
+| Modality | radioligand | 0% | 0% | 0% | 0% |
+| Modality | siRNA or RNAi | 3% | 3% | 2% | 1% |
+| Modality | small molecule | 40% | 26% | 82% | 50% |
+| Entry period | 2008-11 | 15% | 17% | 7% | 25% |
+| Entry period | 2012-15 | 34% | 28% | 54% | 31% |
+| Entry period | 2016-19 | 51% | 55% | 39% | 45% |
+| Phase | Phase 2 | 70% | 68% | 77% | 76% |
+| Phase | Phase 3 | 30% | 32% | 23% | 24% |
+| New drug (no FDA approval before entry) | no | 4% | 4% | 4% | 19% |
+| New drug (no FDA approval before entry) | yes | 96% | 96% | 96% | 81% |
+| All | entries | 230 | 174 | 56 | 1,975 |
 
 
 ### What first proposed pathogen targets
