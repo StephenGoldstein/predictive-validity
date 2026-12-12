@@ -28,17 +28,21 @@ Written and committed before any model was labelled. The labellers receive the t
 - **Pre-specified sensitivity.** Cell-line xenografts and syngeneic tumours (rule 6) moved from engineered_cause to
   provoked_disease, and, the other way, to patients_disease; the primary analysis keeps them where rule 6 puts them.
 
-## Revision before analysis (v2)
+## Revisions before analysis
 
-The first labelling run (v1) was inspected for agreement and for compliance with the rubric's fixed placements,
-with no outcome joined to the labels. Both coders departed from two placements the rubric states outright: they
-called established human tumour lines and their xenografts patients_disease (rule 6 puts them in
-engineered_cause), and they called tumour growth in a model against tumour response or progression in patients
-proxy (the endpoint_match examples call it same). Claude Opus 5.5 also refused 70 of the 237 descriptions. v2
-makes those two placements explicit in the level definitions without changing any of them, adds a second
-direction to the transplanted-tumour sensitivity, and replaces Opus 5.5 with Claude Opus 5 as the first coder and
-Opus 5 with Claude Opus 4.8 as the adjudicator. Every model was labelled again from scratch under v2; v1's labels
-are not used.
+No outcome was joined to any label before the final run; each revision below was made looking only at the labels.
+
+- **v2.** The first two labelling runs were inspected for agreement and for compliance with the rubric's fixed
+  placements. Both coders called established human tumour lines and their xenografts patients_disease, and
+  tumour growth against tumour response proxy. v2 states those two placements outright in the level definitions
+  (rule 6 and the tumour-burden example; no placement changed) and adds a second direction to the
+  transplanted-tumour sensitivity. Claude Opus 5.5 refused 70 of the 237 descriptions, so Claude Opus 5 replaced
+  it as the first coder and Claude Opus 4.8 replaced Opus 5 as the adjudicator.
+- **The cause of the non-compliance.** It was a code fault, not the wording: the labelling code cut the rubric
+  out of this file at the first mention of its start marker, in the design paragraph above, so both runs sent the
+  coders a five-character system prompt instead of the rubric. Both runs are void and unused. With the extraction
+  fixed, every model was labelled from scratch once, under v2, and that run is the one analysed. Opus 5.5 still
+  refused 3 of 25 descriptions in a check with the full rubric, so the v2 coders stand.
 
 RUBRIC START
 
