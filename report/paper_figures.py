@@ -537,7 +537,7 @@ CONTENT_ROWS = [("patients_disease", "Carries the patients' own disease"),
 CARRIES = ("patients_disease", "engineered_cause")  # the two groups whose model holds the disease or its cause
 CONTENT_SHADES = {"patients_disease": journal.MID, "engineered_cause": journal.MID,
                   "provoked_disease": journal.NEUTRAL, "healthy_system_symptom": journal.NEUTRAL}
-# Fig. 3b's strata: the broad groups of Fig. 2's kinds and the disease areas of the atlas glance (area of each tile),
+# extended_model_fidelity's strata: the broad groups of Fig. 2's kinds and the disease areas of the atlas glance (area of each tile),
 # the areas not named pooled as the rest
 FIG3_KINDS = [("People", ("human_genetics", "clinical_observation")),
               ("Cells", ("human_cell_perturbation", "cell_line_perturbation")),
@@ -546,8 +546,8 @@ FIG3_AREAS = [("Oncology", ("oncology",)),
               ("Immunology and inflammation", ("autoimmune", "respiratory", "allergy", "gastroenterology")),
               ("Neuroscience", ("neurology", "psychiatry")),
               ("Every other area", None)]
-MIN_FIG3_DOT = 8  # predictions a Fig. 3b cell needs for its dot to be drawn
-MIN_FAMILY_ROW = 8  # predictions a model family needs under a heading for a row of the supplementary figure
+MIN_FIG3_DOT = 8  # predictions each dot of an extended_model_fidelity row needs for the row to be drawn
+MIN_FAMILY_ROW = 8  # predictions a model family needs under a heading of Fig. 3 for a row of its own
 
 
 def fidelity_predictions() -> pd.DataFrame:
@@ -566,30 +566,10 @@ def axis_share(ax, label: str = "Positive efficacy predictions that held in pati
     bare_y(ax)
 
 
-def content_bars(ax) -> pd.DataFrame:
-    """The share of Fig. 3's positive predictions that held under each disease-content group (CONTENT_ROWS), darker
-    for the two that carry the disease or its cause, with the 95% interval from resampling disease-mechanism pairs
-    (held_rate)."""
-    f = fidelity_predictions()
-    rng = np.random.default_rng(figures.ATLAS_SEED)
-    values = []
-    for i, (content, label) in enumerate(CONTENT_ROWS):
-        k, n, lo, hi = held_rate(f[f.disease_content.eq(content)], rng)
-        ax.barh(-i, k / n * 100, height=0.6, color=CONTENT_SHADES[content], linewidth=0)
-        ax.plot([lo * 100, hi * 100], [-i, -i], color=journal.INK, linewidth=0.75)
-        ax.text(103, -i, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
-        values.append({"panel_row": label, "disease_content": content, "held": k, "predictions": n,
-                       "share": k / n, "lo": lo, "hi": hi})
-    ax.set_yticks([-i for i in range(len(CONTENT_ROWS))], [label for _, label in CONTENT_ROWS])
-    ax.set_ylim(-len(CONTENT_ROWS) + 0.4, 0.6)
-    axis_share(ax)
-    return pd.DataFrame(values)
-
-
 def carries_dumbbells(ax) -> pd.DataFrame:
     """Within each broad kind (FIG3_KINDS) and disease area (FIG3_AREAS), the share held for models that carry the
     disease or its cause (CARRIES, filled) against provoked or healthy-system models (open), joined by a line; a dot
-    with fewer than MIN_FIG3_DOT predictions is left out and recorded as omitted."""
+    with fewer than MIN_FIG3_DOT predictions leaves its row out, recorded in the values as not drawn."""
     f = fidelity_predictions()
     f = f.assign(carries=f.disease_content.isin(CARRIES))
     named = {a for _, areas in FIG3_AREAS if areas for a in areas}
@@ -612,8 +592,11 @@ def carries_dumbbells(ax) -> pd.DataFrame:
                 text.append(f"{k} of {n}" if shown else "–")
                 values.append({"stratum": heading, "row": title, "group": name, "held": k, "predictions": n,
                                "share": k / n if n else float("nan"), "drawn": shown})
-            if len(dots) == 2:
-                ax.plot([dots[True], dots[False]], [y, y], color=journal.MID, linewidth=0.75, zorder=1)
+            if len(dots) < 2:  # a row with one dot compares nothing; its counts stay in the values as not drawn
+                for v in values[-2:]:
+                    v["drawn"] = False
+                continue
+            ax.plot([dots[True], dots[False]], [y, y], color=journal.MID, linewidth=0.75, zorder=1)
             for carries, x in dots.items():
                 ax.plot(x, y, "o", markersize=4, color=journal.INK, markeredgewidth=0.8,
                         markerfacecolor=journal.INK if carries else "white", zorder=3, clip_on=False)
@@ -634,34 +617,26 @@ def carries_dumbbells(ax) -> pd.DataFrame:
     return pd.DataFrame(values)
 
 
-@styled
-def fig3():
-    """What model systems predicted: the share of positive efficacy predictions that held (a) by how much of the
-    patients' disease the model contains (content_bars) and (b) for models that carry the disease or its cause
-    against the rest, within each kind of evidence and disease area (carries_dumbbells)."""
-    fig = plt.figure(figsize=(journal.DOUBLE, 120 * journal.MM))
-    a = fig.add_axes((0.34, 0.70, 0.52, 0.26))
-    b = fig.add_axes((0.34, 0.09, 0.52, 0.47))
-    parts = {"a": content_bars(a), "b": carries_dumbbells(b)}
-    journal.letters(fig, {"a": a, "b": b})
-    save(fig, 3, parts)
-
-
-@styled
-def supplementary_model_families():
-    """Supplementary: Fig. 3a by model family, each family with at least MIN_FAMILY_ROW positive predictions under a
-    disease-content heading on one row, in its kind's colour of Fig. 2, highest share first, with 95% intervals
-    (held_rate)."""
+def content_family_panel(ax) -> pd.DataFrame:
+    """Each disease-content group (CONTENT_ROWS): its share of Fig. 3's positive predictions that held as a bar, darker
+    for the two that carry the disease or its cause, then beneath it each model family with at least MIN_FAMILY_ROW
+    of the group's predictions as a dot in its kind's colour of Fig. 2, highest share first; 95% intervals from
+    resampling disease-mechanism pairs (held_rate)."""
     f = fidelity_predictions()
     rng = np.random.default_rng(figures.ATLAS_SEED)
     names = {**family_names(), **FAMILY_LABELS}
     group_of = {o: title for title, origins in ORIGIN_ROWS for o in origins}
-    lines, ticks, y = [], [], 0.0
-    fig, ax = journal.figure("double", 120 * journal.MM)
+    values, ticks, y = [], [], 0.0
     for content, title in CONTENT_ROWS:
-        ax.text(-0.02, y, title, transform=ax.get_yaxis_transform(), ha="right", va="center", fontweight="bold")
-        y -= 1
         g = f[f.disease_content.eq(content)]
+        k, n, lo, hi = held_rate(g, rng)
+        ax.barh(y, k / n * 100, height=0.7, color=CONTENT_SHADES[content], linewidth=0)
+        ax.plot([lo * 100, hi * 100], [y, y], color=journal.INK, linewidth=0.75)
+        ax.text(103, y, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
+        ticks.append((y, title, True))
+        values.append({"level": "group", "disease_content": content, "family": "", "kind_group": "", "held": k,
+                       "predictions": n, "lo": lo, "hi": hi})
+        y -= 1
         fams = [(h.held.mean(), len(h), fam, h) for fam, h in g.groupby("family") if len(h) >= MIN_FAMILY_ROW]
         for _, _, fam, h in sorted(fams, key=lambda x: (-x[0], -x[1])):
             k, n, lo, hi = held_rate(h, rng)
@@ -669,20 +644,44 @@ def supplementary_model_families():
             ax.plot([lo * 100, hi * 100], [y, y], color=GROUP_COLORS[group], linewidth=0.75)
             ax.plot(k / n * 100, y, "o", markersize=3.5, color=GROUP_COLORS[group], zorder=3, clip_on=False)
             ax.text(103, y, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
-            ticks.append((y, names.get(fam, fam)))
-            lines.append({"disease_content": content, "family": fam, "kind_group": group, "held": k,
-                          "predictions": n, "lo": lo, "hi": hi})
+            ticks.append((y, names.get(fam, fam), False))
+            values.append({"level": "family", "disease_content": content, "family": fam, "kind_group": group,
+                           "held": k, "predictions": n, "lo": lo, "hi": hi})
             y -= 1
         y -= 0.4
-    ax.set_yticks([t for t, _ in ticks], [label for _, label in ticks], fontsize=journal.FLOOR)
+    for yy, label, heading in ticks:
+        ax.text(-0.02 if heading else -0.05, yy, label, transform=ax.get_yaxis_transform(), ha="right", va="center",
+                fontsize=journal.BASE if heading else journal.FLOOR, fontweight="bold" if heading else "normal")
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
     ax.set_ylim(y + 0.6, 0.6)
-    axis_share(ax)
-    shown = {line["kind_group"] for line in lines}
+    ax.set_xlim(0, 100)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.set_xlabel("Positive efficacy predictions that held in patients")
+    shown = {v["kind_group"] for v in values}
     ax.legend(handles=[matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=GROUP_COLORS[t], markersize=3.5,
                                                label=t) for t, _ in ORIGIN_ROWS if t in shown],
               loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, fontsize=journal.FLOOR, handletextpad=0.2,
               borderaxespad=0.2)
-    journal.save(fig, os.path.join(PAPER, "supplementary_model_families"), pd.DataFrame(lines))
+    return pd.DataFrame(values)
+
+
+@styled
+def fig3():
+    """What model systems predicted: the share of positive efficacy predictions that held by how much of the
+    patients' disease the model contains, each group's model families beneath it (content_family_panel)."""
+    fig = plt.figure(figsize=(journal.DOUBLE, 110 * journal.MM))
+    ax = fig.add_axes((0.36, 0.10, 0.52, 0.80))
+    journal.save(fig, os.path.join(PAPER, "fig3"), content_family_panel(ax))
+
+
+@styled
+def extended_model_fidelity():
+    """Extended Data: models that carry the disease or its cause against provoked or healthy-system models, within
+    each kind of evidence and disease area where both have enough predictions (carries_dumbbells)."""
+    fig = plt.figure(figsize=(journal.DOUBLE, 75 * journal.MM))
+    ax = fig.add_axes((0.34, 0.16, 0.52, 0.66))
+    journal.save(fig, os.path.join(PAPER, "extended_model_fidelity"), carries_dumbbells(ax))
 
 
 @styled
@@ -907,7 +906,7 @@ def supplementary_map():
 def main():
     for draw in (fig1, fig2, fig3, fig4, extended_entry, extended_six_year, extended_atlas,
                  extended_burden_route, extended_target_role, supplementary_map, supplementary_phases,
-                 supplementary_model_families, table1,
+                 extended_model_fidelity, table1,
                  extended_therapy_types):
         draw()
 

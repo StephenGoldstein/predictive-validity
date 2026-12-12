@@ -1,19 +1,16 @@
-panel_row,disease_content,held,predictions,share,lo,hi,panel,stratum,row,group,drawn
-Carries the patients' own disease,patients_disease,34,67,0.5074626865671642,0.3332142857142857,0.675,a,,,,
-Carries the disease's engineered cause,engineered_cause,46,111,0.4144144144144144,0.3008849557522124,0.5392308693388859,a,,,,
-Disease provoked by an insult,provoked_disease,22,106,0.20754716981132076,0.12263102725366877,0.3235364145658263,a,,,,
-Healthy system (symptom or challenge),healthy_system_symptom,5,31,0.16129032258064516,0.030303030303030304,0.36,a,,,,
-,,12,18,0.6666666666666666,,,b,By kind of evidence,People,carries the disease or its cause,True
-,,3,18,0.16666666666666666,,,b,By kind of evidence,People,provoked or healthy,True
-,,28,52,0.5384615384615384,,,b,By kind of evidence,Cells,carries the disease or its cause,True
-,,0,3,0.0,,,b,By kind of evidence,Cells,provoked or healthy,False
-,,40,108,0.37037037037037035,,,b,By kind of evidence,Animals,carries the disease or its cause,True
-,,24,116,0.20689655172413793,,,b,By kind of evidence,Animals,provoked or healthy,True
-,,50,111,0.45045045045045046,,,b,By disease area,Oncology,carries the disease or its cause,True
-,,1,4,0.25,,,b,By disease area,Oncology,provoked or healthy,False
-,,9,15,0.6,,,b,By disease area,Immunology and inflammation,carries the disease or its cause,True
-,,7,60,0.11666666666666667,,,b,By disease area,Immunology and inflammation,provoked or healthy,True
-,,5,22,0.22727272727272727,,,b,By disease area,Neuroscience,carries the disease or its cause,True
-,,2,19,0.10526315789473684,,,b,By disease area,Neuroscience,provoked or healthy,True
-,,16,30,0.5333333333333333,,,b,By disease area,Every other area,carries the disease or its cause,True
-,,17,54,0.3148148148148148,,,b,By disease area,Every other area,provoked or healthy,True
+level,disease_content,family,kind_group,held,predictions,lo,hi
+group,patients_disease,,,34,67,0.3332142857142857,0.675
+family,patients_disease,target_lof_genetics,Tests causation in people,8,10,0.5,1.0
+family,patients_disease,patient_material_ex_vivo,Perturbs the target outside the patient,8,14,0.25,0.8333333333333334
+family,patients_disease,xenograft_pdx,Tests it in another species,6,18,0.0625,0.625
+group,engineered_cause,,,46,111,0.29806301652892564,0.5384920634920632
+family,engineered_cause,syngeneic_tumour,Tests it in another species,6,10,0.2222222222222222,0.9166666666666666
+family,engineered_cause,cell_line_assay,Perturbs the target outside the patient,10,22,0.23076923076923078,0.7
+family,engineered_cause,xenograft_cell_line,Tests it in another species,15,39,0.21212121212121213,0.5555555555555556
+family,engineered_cause,genetic_disease_model,Tests it in another species,0,11,0.0,0.0
+group,provoked_disease,,,22,106,0.11861914257228315,0.32099867724867714
+family,provoked_disease,metabolic_disease_model,Tests it in another species,11,19,0.3333333333333333,0.8
+family,provoked_disease,inflammatory_disease_model,Tests it in another species,7,54,0.043462732919254655,0.23809523809523808
+family,provoked_disease,allergen_challenge_human,Tests causation in people,1,10,0.0,0.23076923076923078
+group,healthy_system_symptom,,,5,31,0.030303030303030304,0.3548387096774194
+family,healthy_system_symptom,behaviour_cns_model,Tests it in another species,0,11,0.0,0.0
