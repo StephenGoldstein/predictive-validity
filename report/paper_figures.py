@@ -531,15 +531,27 @@ def fig3_predictions() -> pd.DataFrame:
 # report/audits/model_fidelity_rubric.md), and the headings Fig. 3a groups the predictions under, in order
 FIDELITY_LABELS = os.path.join(frame.REPO, "report", "audits", "model_fidelity_labels.csv")
 CONTENT_ROWS = [("patients_disease", "Carries the patients' own disease"),
-                ("engineered_cause", "Carries the disease's cause, engineered or in a tumour line"),
-                ("provoked_disease", "Disease-like state provoked by an insult"),
-                ("healthy_system_symptom", "Healthy system: symptom, challenge or assay")]
-ENDPOINT_NAMES = {"same": "patients' endpoint", "proxy": "proxy"}  # suffix of a family split by endpoint
-MIN_FIDELITY_ROW = 3  # predictions a model family needs within a heading and endpoint for a row of its own
+                ("engineered_cause", "Carries the disease's engineered cause"),
+                ("provoked_disease", "Disease provoked by an insult"),
+                ("healthy_system_symptom", "Healthy system (symptom or challenge)")]
+CARRIES = ("patients_disease", "engineered_cause")  # the two groups whose model holds the disease or its cause
+CONTENT_SHADES = {"patients_disease": journal.MID, "engineered_cause": journal.MID,
+                  "provoked_disease": journal.NEUTRAL, "healthy_system_symptom": journal.NEUTRAL}
+# Fig. 3b's strata: the broad groups of Fig. 2's kinds and the disease areas of the atlas glance (area of each tile),
+# the areas not named pooled as the rest
+FIG3_KINDS = [("People", ("human_genetics", "clinical_observation")),
+              ("Cells", ("human_cell_perturbation", "cell_line_perturbation")),
+              ("Animals", ("mouse_genetics", "animal_model_pharmacology"))]
+FIG3_AREAS = [("Oncology", ("oncology",)),
+              ("Immunology and inflammation", ("autoimmune", "respiratory", "allergy", "gastroenterology")),
+              ("Neuroscience", ("neurology", "psychiatry")),
+              ("Every other area", None)]
+MIN_FIG3_DOT = 8  # predictions a Fig. 3b cell needs for its dot to be drawn
+MIN_FAMILY_ROW = 8  # predictions a model family needs under a heading for a row of the supplementary figure
 
 
 def fidelity_predictions() -> pd.DataFrame:
-    """fig3_predictions with each model's final disease_content and endpoint_match."""
+    """fig3_predictions with each model's final disease_content."""
     lab = pd.read_csv(FIDELITY_LABELS)[["slug", "model_id", "disease_content", "endpoint_match"]]
     f = fig3_predictions().merge(lab, on=["slug", "model_id"], how="left", validate="many_to_one")
     if f.disease_content.isna().any():
@@ -547,126 +559,130 @@ def fidelity_predictions() -> pd.DataFrame:
     return f
 
 
-def fidelity_column(ax) -> pd.DataFrame:
-    """The predictions of Fig. 3 under how much of the patients' disease their model contains (CONTENT_ROWS): each
-    heading's share that held (black square), then its model families split by whether the model was read out on the
-    patients' endpoint (filled) or on a proxy (open), each in its kind's colour of Fig. 2, highest share first; families
-    with fewer than MIN_FIDELITY_ROW predictions under a heading pool as other models. 95% intervals as held_rate."""
-    f = fidelity_predictions()
-    rng = np.random.default_rng(figures.ATLAS_SEED)
-    names = {**family_names(), **FAMILY_LABELS}
-    group_of = {o: title for title, origins in ORIGIN_ROWS for o in origins}
-    lines, y = [], 0.0
-    for content, title in CONTENT_ROWS:
-        g = f[f.disease_content.eq(content)]
-        lines.append((y, title, *held_rate(g, rng), journal.INK, "pooled", content, "", ""))
-        y -= 1
-        rows, rest = [], []
-        for (fam, endpoint), h in g.groupby(["family", "endpoint_match"]):
-            (rows if len(h) >= MIN_FIDELITY_ROW else rest).append((h.held.mean(), len(h), fam, endpoint, h))
-        split = {fam for _, _, fam, _, _ in rows if sum(r[2] == fam for r in rows) > 1}
-        for _, _, fam, endpoint, h in sorted(rows, key=lambda x: (-x[0], -x[1])):
-            label = names.get(fam, fam) + (f", {ENDPOINT_NAMES[endpoint]}" if fam in split else "")
-            lines.append((y, label, *held_rate(h, rng), GROUP_COLORS[group_of[h.kind.iloc[0]]],
-                          endpoint, content, fam, group_of[h.kind.iloc[0]]))
-            y -= 1
-        if rest:
-            h = pd.concat([r[4] for r in rest])
-            lines.append((y, "Other models", *held_rate(h, rng), journal.MID, "mixed", content, "other", ""))
-            y -= 1
-        y -= 0.5
-    values = []
-    for yy, label, k, n, lo, hi, color, style, content, fam, kind in lines:
-        pooled = style == "pooled"
-        if pooled and yy != 0:
-            ax.axhline(yy + 0.75, color=journal.LIGHT, linewidth=0.5, zorder=0)
-        ax.text(-0.02 if pooled else -0.05, yy, label, transform=ax.get_yaxis_transform(), ha="right", va="center",
-                fontsize=journal.BASE if pooled else journal.FLOOR, fontweight="bold" if pooled else "normal")
-        ax.plot([lo * 100, hi * 100], [yy, yy], color=color, linewidth=1.0 if pooled else 0.7)
-        ax.plot(k / n * 100, yy, "s" if pooled else "o", markersize=4.2 if pooled else 3.2, color=color,
-                markerfacecolor=color if style in ("pooled", "same") else "white", markeredgewidth=0.8,
-                clip_on=False, zorder=3)
-        ax.text(103, yy, f"{k} of {n}", va="center", fontsize=journal.FLOOR)
-        values.append({"level": "content" if pooled else "family", "disease_content": content, "family": fam,
-                       "endpoint_match": "" if pooled else style, "kind": kind, "held": k, "predictions": n,
-                       "lo": lo, "hi": hi})
-    handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=journal.INK, markersize=3.2,
-                                       markerfacecolor=fill, markeredgewidth=0.8, label=label)
-               for fill, label in ((journal.INK, "Model read out on the patients' endpoint"),
-                                   ("white", "Model read out on a proxy"))]
-    handles += [matplotlib.patches.Patch(color=GROUP_COLORS[t], label=t) for t, origins in ORIGIN_ROWS
-                if t in set(group_of[k] for k in f.kind.unique())]
-    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(-0.3, 1.0), ncol=2, fontsize=journal.FLOOR,
-              handlelength=1.0, columnspacing=1.0, borderaxespad=0.2)
-    ax.set_ylim(lines[-1][0] - 0.7, 0.7)
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
+def axis_share(ax, label: str = "Positive efficacy predictions that held in patients") -> None:
     ax.set_xlim(0, 100)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax.set_xlabel("Positive efficacy predictions that held in patients")
+    ax.set_xlabel(label)
+    bare_y(ax)
+
+
+def content_bars(ax) -> pd.DataFrame:
+    """The share of Fig. 3's positive predictions that held under each disease-content group (CONTENT_ROWS), darker
+    for the two that carry the disease or its cause, with the 95% interval from resampling disease-mechanism pairs
+    (held_rate)."""
+    f = fidelity_predictions()
+    rng = np.random.default_rng(figures.ATLAS_SEED)
+    values = []
+    for i, (content, label) in enumerate(CONTENT_ROWS):
+        k, n, lo, hi = held_rate(f[f.disease_content.eq(content)], rng)
+        ax.barh(-i, k / n * 100, height=0.6, color=CONTENT_SHADES[content], linewidth=0)
+        ax.plot([lo * 100, hi * 100], [-i, -i], color=journal.INK, linewidth=0.75)
+        ax.text(103, -i, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
+        values.append({"panel_row": label, "disease_content": content, "held": k, "predictions": n,
+                       "share": k / n, "lo": lo, "hi": hi})
+    ax.set_yticks([-i for i in range(len(CONTENT_ROWS))], [label for _, label in CONTENT_ROWS])
+    ax.set_ylim(-len(CONTENT_ROWS) + 0.4, 0.6)
+    axis_share(ax)
     return pd.DataFrame(values)
 
 
-# Disease areas of Fig. 3b (atlas glance.csv area), the rest pooled; model families with fewer predictions in an area
-# than MIN_AREA_FAMILY are left out of its rows but counted in its total
-FIG3_AREAS = [("Oncology", ("oncology",)),
-              ("Immunology and inflammation", ("autoimmune", "respiratory", "allergy", "gastroenterology")),
-              ("Neuroscience", ("neurology", "psychiatry")),
-              ("Every other area", None)]
-MIN_AREA_FAMILY = 5
-
-
-def area_family_column(ax) -> pd.DataFrame:
-    """The predictions of fig3_predictions by disease area (FIG3_AREAS): each area's share that held (filled), then
-    the model families it relied on (open, at least MIN_AREA_FAMILY predictions), highest share first, each in its
-    kind's colour of Fig. 2, with 95% intervals (held_rate)."""
-    f = fig3_predictions()
-    group_of = {o: title for title, origins in ORIGIN_ROWS for o in origins}
-    names = {**family_names(), **FAMILY_LABELS}
+def carries_dumbbells(ax) -> pd.DataFrame:
+    """Within each broad kind (FIG3_KINDS) and disease area (FIG3_AREAS), the share held for models that carry the
+    disease or its cause (CARRIES, filled) against provoked or healthy-system models (open), joined by a line; a dot
+    with fewer than MIN_FIG3_DOT predictions is left out and recorded as omitted."""
+    f = fidelity_predictions()
+    f = f.assign(carries=f.disease_content.isin(CARRIES))
     named = {a for _, areas in FIG3_AREAS if areas for a in areas}
-    rng = np.random.default_rng(figures.ATLAS_SEED)
-    lines, y = [], 0.0
-    for title, areas in FIG3_AREAS:
-        g = f[f.area.isin(areas)] if areas else f[~f.area.isin(named)]
-        lines.append((y, title, *held_rate(g, rng), journal.INK, True))
+    strata = [("By kind of evidence", [(t, f.kind.isin(kinds)) for t, kinds in FIG3_KINDS]),
+              ("By disease area", [(t, f.area.isin(areas) if areas else ~f.area.isin(named))
+                                   for t, areas in FIG3_AREAS])]
+    values, ticks, labels, y = [], [], [], 0.0
+    for heading, rows in strata:
+        ax.text(-0.02, y, heading, transform=ax.get_yaxis_transform(), ha="right", va="center", fontweight="bold")
         y -= 1
-        fams = [(h.held.mean(), len(h), fam, h) for fam, h in g.groupby("family") if len(h) >= MIN_AREA_FAMILY]
-        for _, _, fam, h in sorted(fams, key=lambda x: (-x[0], -x[1])):
-            lines.append((y, names.get(fam, fam), *held_rate(h, rng), GROUP_COLORS[group_of[h.kind.iloc[0]]], False))
+        for title, mask in rows:
+            g = f[mask]
+            dots, text = {}, []
+            for carries, name in ((True, "carries the disease or its cause"), (False, "provoked or healthy")):
+                h = g[g.carries.eq(carries)]
+                k, n = int(h.held.sum()), len(h)
+                shown = n >= MIN_FIG3_DOT
+                if shown:
+                    dots[carries] = k / n * 100
+                text.append(f"{k} of {n}" if shown else "–")
+                values.append({"stratum": heading, "row": title, "group": name, "held": k, "predictions": n,
+                               "share": k / n if n else float("nan"), "drawn": shown})
+            if len(dots) == 2:
+                ax.plot([dots[True], dots[False]], [y, y], color=journal.MID, linewidth=0.75, zorder=1)
+            for carries, x in dots.items():
+                ax.plot(x, y, "o", markersize=4, color=journal.INK, markeredgewidth=0.8,
+                        markerfacecolor=journal.INK if carries else "white", zorder=3, clip_on=False)
+            ax.text(103, y, " vs ".join(text), va="center", fontsize=journal.FLOOR, clip_on=False)
+            ticks.append(y)
+            labels.append(title)
             y -= 1
-        y -= 0.5
-    values = []
-    for yy, label, k, n, lo, hi, color, pooled in lines:
-        if pooled and yy != 0:
-            ax.axhline(yy + 0.75, color=journal.LIGHT, linewidth=0.5, zorder=0)
-        ax.text(-0.04 if pooled else -0.07, yy, label, transform=ax.get_yaxis_transform(), ha="right", va="center",
-                fontsize=journal.BASE if pooled else journal.FLOOR, fontweight="bold" if pooled else "normal")
-        ax.plot([lo * 100, hi * 100], [yy, yy], color=color, linewidth=1.0 if pooled else 0.7)
-        ax.plot(k / n * 100, yy, "o", markersize=4.2 if pooled else 3.2, color=color,
-                markerfacecolor=color if pooled else "white", markeredgewidth=0.8, clip_on=False, zorder=3)
-        ax.text(103, yy, f"{k} of {n}", va="center", fontsize=journal.FLOOR)
-        values.append({"level": "area" if pooled else "family", "row": label, "held": k, "predictions": n,
-                       "lo": lo, "hi": hi})
-    ax.set_ylim(lines[-1][0] - 0.7, 0.7)
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
-    ax.set_xlim(0, 100)
-    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax.set_xlabel("Positive efficacy predictions that held in patients")
+        y -= 0.4
+    ax.set_yticks(ticks, labels)
+    ax.set_ylim(y + 0.6, 0.6)
+    axis_share(ax)
+    handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=journal.INK, markersize=4,
+                                       markerfacecolor=fill, markeredgewidth=0.8, label=label)
+               for fill, label in ((journal.INK, "Carries the disease or its cause"),
+                                   ("white", "Provoked or healthy system"))]
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=journal.FLOOR,
+              handletextpad=0.2, borderaxespad=0.2)
     return pd.DataFrame(values)
 
 
 @styled
 def fig3():
-    """What model systems predicted: the share of positive predictions that held (a) by how much of the patients'
-    disease the model contains and whether it was read out on the patients' endpoint, families in the colours of Fig. 2
-    (fidelity_column), and (b) by disease area (area_family_column)."""
-    fig = plt.figure(figsize=(journal.DOUBLE, 240 * journal.MM))
-    a = fig.add_axes((0.40, 0.45, 0.45, 0.49))
-    b = fig.add_axes((0.40, 0.04, 0.45, 0.33))
-    parts = {"a": fidelity_column(a), "b": area_family_column(b)}
+    """What model systems predicted: the share of positive efficacy predictions that held (a) by how much of the
+    patients' disease the model contains (content_bars) and (b) for models that carry the disease or its cause
+    against the rest, within each kind of evidence and disease area (carries_dumbbells)."""
+    fig = plt.figure(figsize=(journal.DOUBLE, 120 * journal.MM))
+    a = fig.add_axes((0.34, 0.70, 0.52, 0.26))
+    b = fig.add_axes((0.34, 0.09, 0.52, 0.47))
+    parts = {"a": content_bars(a), "b": carries_dumbbells(b)}
     journal.letters(fig, {"a": a, "b": b})
     save(fig, 3, parts)
+
+
+@styled
+def supplementary_model_families():
+    """Supplementary: Fig. 3a by model family, each family with at least MIN_FAMILY_ROW positive predictions under a
+    disease-content heading on one row, in its kind's colour of Fig. 2, highest share first, with 95% intervals
+    (held_rate)."""
+    f = fidelity_predictions()
+    rng = np.random.default_rng(figures.ATLAS_SEED)
+    names = {**family_names(), **FAMILY_LABELS}
+    group_of = {o: title for title, origins in ORIGIN_ROWS for o in origins}
+    lines, ticks, y = [], [], 0.0
+    fig, ax = journal.figure("double", 120 * journal.MM)
+    for content, title in CONTENT_ROWS:
+        ax.text(-0.02, y, title, transform=ax.get_yaxis_transform(), ha="right", va="center", fontweight="bold")
+        y -= 1
+        g = f[f.disease_content.eq(content)]
+        fams = [(h.held.mean(), len(h), fam, h) for fam, h in g.groupby("family") if len(h) >= MIN_FAMILY_ROW]
+        for _, _, fam, h in sorted(fams, key=lambda x: (-x[0], -x[1])):
+            k, n, lo, hi = held_rate(h, rng)
+            group = group_of[h.kind.iloc[0]]
+            ax.plot([lo * 100, hi * 100], [y, y], color=GROUP_COLORS[group], linewidth=0.75)
+            ax.plot(k / n * 100, y, "o", markersize=3.5, color=GROUP_COLORS[group], zorder=3, clip_on=False)
+            ax.text(103, y, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
+            ticks.append((y, names.get(fam, fam)))
+            lines.append({"disease_content": content, "family": fam, "kind_group": group, "held": k,
+                          "predictions": n, "lo": lo, "hi": hi})
+            y -= 1
+        y -= 0.4
+    ax.set_yticks([t for t, _ in ticks], [label for _, label in ticks], fontsize=journal.FLOOR)
+    ax.set_ylim(y + 0.6, 0.6)
+    axis_share(ax)
+    shown = {line["kind_group"] for line in lines}
+    ax.legend(handles=[matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=GROUP_COLORS[t], markersize=3.5,
+                                               label=t) for t, _ in ORIGIN_ROWS if t in shown],
+              loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, fontsize=journal.FLOOR, handletextpad=0.2,
+              borderaxespad=0.2)
+    journal.save(fig, os.path.join(PAPER, "supplementary_model_families"), pd.DataFrame(lines))
 
 
 @styled
@@ -890,7 +906,8 @@ def supplementary_map():
 
 def main():
     for draw in (fig1, fig2, fig3, fig4, extended_entry, extended_six_year, extended_atlas,
-                 extended_burden_route, extended_target_role, supplementary_map, supplementary_phases, table1,
+                 extended_burden_route, extended_target_role, supplementary_map, supplementary_phases,
+                 supplementary_model_families, table1,
                  extended_therapy_types):
         draw()
 
