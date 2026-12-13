@@ -1,5 +1,5 @@
 level,group,disease_content,family,kind_group,held,predictions,lo,hi
-group,Carries the disease's cause,patients_disease+engineered_cause,,,80,178,0.3468208092485549,0.55681988296135
+group,Driven by the disease's cause,patients_disease+engineered_cause,,,80,178,0.3468208092485549,0.55681988296135
 subgroup,The patients' own disease,patients_disease,,,34,67,0.3333333333333333,0.6785824514991181
 family,The patients' own disease,,target_lof_genetics,Tests causation in people,8,10,0.5,1.0
 family,The patients' own disease,,patient_material_ex_vivo,Perturbs the target outside the patient,8,14,0.25,0.8333333333333334
@@ -10,8 +10,8 @@ family,The cause put into a model,,syngeneic_tumour,Tests it in another species,
 family,The cause put into a model,,xenograft_cell_line,Tests it in another species,15,39,0.21052631578947367,0.5675675675675675
 family,The cause put into a model,,cell_line_cancer,Perturbs the target outside the patient,3,12,0.05131578947368428,0.6
 family,The cause put into a model,,genetic_disease_model,Tests it in another species,0,11,0.0,0.0
-group,Mimics the disease by another route,provoked_disease+healthy_system_symptom,,,27,137,0.11805360486891385,0.2980811403508772
-family,Mimics the disease by another route,,metabolic_disease_model,Tests it in another species,11,22,0.260829307568438,0.7391304347826086
-family,Mimics the disease by another route,,inflammatory_disease_model,Tests it in another species,9,57,0.058823529411764705,0.28308625336927185
-family,Mimics the disease by another route,,allergen_challenge_human,Tests causation in people,1,10,0.0,0.23076923076923078
-family,Mimics the disease by another route,,behaviour_cns_model,Tests it in another species,0,15,0.0,0.0
+group,Driven by another trigger,provoked_disease+healthy_system_symptom,,,27,137,0.11805360486891385,0.2980811403508772
+family,Driven by another trigger,,metabolic_disease_model,Tests it in another species,11,22,0.260829307568438,0.7391304347826086
+family,Driven by another trigger,,inflammatory_disease_model,Tests it in another species,9,57,0.058823529411764705,0.28308625336927185
+family,Driven by another trigger,,allergen_challenge_human,Tests causation in people,1,10,0.0,0.23076923076923078
+family,Driven by another trigger,,behaviour_cns_model,Tests it in another species,0,15,0.0,0.0

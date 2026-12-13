@@ -534,12 +534,12 @@ FIDELITY_LABELS = os.path.join(frame.REPO, "report", "audits", "model_fidelity_l
 # Fig. 3's rows: (title, examples, disease_content levels of the rubric pooled into it, bar shade, subgroups), each
 # subgroup (title, examples, levels); a group with subgroups lists its model families under each subgroup. The
 # rubric's induced-disease and healthy-system levels pool as one group; report.model_fidelity keeps all four
-FIG3_GROUPS = [("Carries the disease's cause", "", ("patients_disease", "engineered_cause"), journal.MID,
+FIG3_GROUPS = [("Driven by the disease's cause", "", ("patients_disease", "engineered_cause"), journal.MID,
                 [("The patients' own disease", "patient cells and tumours, people with the disease",
                   ("patients_disease",)),
-                 ("The cause put into a model", "tumour driver mutations, human disease mutations, viral replicons",
+                 ("The cause put into a model", "tumour driver mutations, human disease mutations, viral replicons or infections",
                   ("engineered_cause",))]),
-               ("Mimics the disease by another route", "collagen, bleomycin, high-fat diet, allergen, scopolamine",
+               ("Driven by another trigger", "collagen, bleomycin, high-fat diet, allergen, scopolamine",
                 ("provoked_disease", "healthy_system_symptom"), journal.NEUTRAL, [])]
 FIG3_UNDRAWN_FAMILIES = {"target_knockout"}  # counted in their group's total, not drawn as a row
 # The atlas cell-line family split for Fig. 3 by what the cells carry, by model_id (the rest stay "cell_line_assay")
@@ -601,7 +601,7 @@ def carries_dumbbells(ax) -> pd.DataFrame:
         for title, mask in rows:
             g = f[mask]
             dots, text = {}, []
-            for carries, name in ((True, "carries the disease's cause"), (False, "mimics the disease by another route")):
+            for carries, name in ((True, "driven by the disease's cause"), (False, "driven by another trigger")):
                 h = g[g.carries.eq(carries)]
                 k, n = int(h.held.sum()), len(h)
                 shown = n >= MIN_FIG3_DOT
@@ -628,8 +628,8 @@ def carries_dumbbells(ax) -> pd.DataFrame:
     axis_share(ax)
     handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=journal.INK, markersize=4,
                                        markerfacecolor=fill, markeredgewidth=0.8, label=label)
-               for fill, label in ((journal.INK, "Carries the disease's cause"),
-                                   ("white", "Mimics the disease by another route"))]
+               for fill, label in ((journal.INK, "Driven by the disease's cause"),
+                                   ("white", "Driven by another trigger"))]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=journal.FLOOR,
               handletextpad=0.2, borderaxespad=0.2)
     return pd.DataFrame(values)
@@ -667,7 +667,7 @@ def content_family_panel(ax) -> pd.DataFrame:
         y -= 1.2 if examples else 1
         return g
 
-    def families(g, group):
+    def families(g, group, indent):
         nonlocal y
         fams = [(h.held.mean(), len(h), fam, h) for fam, h in g.groupby("row")
                 if len(h) >= MIN_FAMILY_ROW and fam not in FIG3_UNDRAWN_FAMILIES]
@@ -677,7 +677,7 @@ def content_family_panel(ax) -> pd.DataFrame:
             ax.plot([lo * 100, hi * 100], [y, y], color=GROUP_COLORS[kind], linewidth=0.75)
             ax.plot(k / n * 100, y, "o", markersize=3.5, color=GROUP_COLORS[kind], zorder=3, clip_on=False)
             ax.text(103, y, f"{k} of {n}", va="center", fontsize=journal.FLOOR, clip_on=False)
-            labels.append((y, names.get(fam, fam), -0.07, journal.FLOOR, "normal", "normal"))
+            labels.append((y, names.get(fam, fam), -0.07 - indent, journal.FLOOR, "normal", "normal"))
             values.append({"level": "family", "group": group, "disease_content": "", "family": fam,
                            "kind_group": kind, "held": k, "predictions": n, "lo": lo, "hi": hi})
             y -= 1
@@ -688,10 +688,11 @@ def content_family_panel(ax) -> pd.DataFrame:
             y -= 0.2
         g = bar(title, examples, levels, shade, 0.75, 0)
         for sub, sub_examples, sub_levels in subgroups:
-            families(bar(sub, sub_examples, sub_levels, shade, 0.4, 0.03), sub)
+            y -= 0.35
+            families(bar(sub, sub_examples, sub_levels, shade, 0.4, 0.06), sub, 0.06)
             y -= 0.3
         if not subgroups:
-            families(g, title)
+            families(g, title, 0)
         y -= 0.3
     for yy, text, x, size, weight, slant in labels:
         ax.text(x, yy, text, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=size,
@@ -716,7 +717,7 @@ def fig3():
     """What model systems predicted: the share of positive efficacy predictions that held by how much of the
     patients' disease the model contains, each group's model families beneath it (content_family_panel)."""
     fig = plt.figure(figsize=(journal.DOUBLE, 125 * journal.MM))
-    ax = fig.add_axes((0.40, 0.09, 0.48, 0.80))
+    ax = fig.add_axes((0.46, 0.09, 0.44, 0.80))
     journal.save(fig, os.path.join(PAPER, "fig3"), content_family_panel(ax))
 
 
