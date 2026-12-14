@@ -108,6 +108,22 @@ type, system, model readout, patient endpoint) and one further redacted field, d
 pass under the same no-results rule and checked for leaks in the same way. They never see whether a prediction
 held. Cohen's kappa is reported per label.
 
+## Amendment after the first analysis (made having seen the first results)
+
+- **Design read from the source.** The atlas entries state when dosing began for 88 of the 237 models, the
+  background therapy for 111 and the duration for 28, too few to test H8 to H10. For every animal or ex vivo
+  model with any of the three not stated, a pass with web search reads the model's own publication (the sources
+  the atlas cites for it) and writes the same four design items under the same no-results rule; the text is
+  checked for leaks as before. The two coders then label timing, background_therapy and duration again from
+  that text under the unchanged rubric, and a label from this second pass replaces the first only where the
+  first was not_stated. The other seven labels are not relabelled. The pass that reads the publication sees its
+  results; the coders do not.
+- **model_filed is not a marker.** A model is reported in a regulatory filing only when a member drug was
+  filed, which follows from the outcome (59 of the 73 predictions with a filed model are in pairs with an
+  approved drug). H15 is reported and left out of every joint model and of the multiplicity family.
+- **Exploratory, not pre-specified:** the tally of markers a prediction has, and the cross of target_relation
+  with population_match among carrying models.
+
 RUBRIC START
 
 You label one preclinical or early-clinical model system that was used to predict whether a drug would work in
