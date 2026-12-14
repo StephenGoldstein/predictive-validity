@@ -1,0 +1,41 @@
+model,mode,predictions,failed,held
+Allergen challenge in people,provoked,10,9,1
+Cell line or replicon,downstream,15,9,6
+Cell line or replicon,matched,9,2,7
+Cell line or replicon,unselected,4,1,3
+Cell-line xenograft,downstream,22,18,4
+Cell-line xenograft,matched,13,4,9
+Cell-line xenograft,provoked,1,0,1
+Cell-line xenograft,unselected,6,3,3
+Induced inflammatory model,downstream,2,2,0
+Induced inflammatory model,healthy,3,1,2
+Induced inflammatory model,provoked,54,47,7
+Other kinds of model,downstream,19,10,9
+Other kinds of model,healthy,9,7,2
+Other kinds of model,matched,7,0,7
+Other kinds of model,provoked,10,8,2
+Patient cells or organoids,downstream,5,4,1
+Patient cells or organoids,matched,12,4,8
+Patient cells or organoids,unselected,3,2,1
+Patient-derived xenograft,downstream,9,4,5
+Patient-derived xenograft,matched,8,7,1
+Patient-derived xenograft,unselected,3,3,0
+Rodent behaviour / pain model,healthy,11,11,0
+Rodent behaviour / pain model,provoked,4,4,0
+Rodent metabolic / renal model,healthy,3,3,0
+Rodent metabolic / renal model,provoked,19,8,11
+Rodent metabolic / renal model,unselected,1,0,1
+Syngeneic mouse tumour,downstream,5,4,1
+Syngeneic mouse tumour,matched,3,0,3
+Syngeneic mouse tumour,unselected,2,0,2
+Target LoF carriers (human),downstream,8,2,6
+Target LoF carriers (human),matched,2,0,2
+Target knockout animal,downstream,2,2,0
+Target knockout animal,healthy,3,2,1
+Target knockout animal,matched,1,1,0
+Target knockout animal,provoked,5,5,0
+Transgenic disease model,downstream,9,9,0
+Transgenic disease model,healthy,2,2,0
+Transgenic disease model,matched,2,2,0
+Transgenic disease model,provoked,3,3,0
+Transgenic disease model,unselected,6,5,1

@@ -714,6 +714,85 @@ def figure() -> pd.DataFrame:
     journal.save(fig, os.path.join(pf.PAPER, "extended_model_markers"), out)
     return out
 
+FAILURE_MODES = [  # first that applies: (key, label, what to change)
+    ("healthy", "Healthy system given\na symptom or challenge", lambda f: f.disease_content.eq("healthy_system_symptom")),
+    ("provoked", "Disease provoked by a trigger\nother than the patients' cause", lambda f: f.disease_content.eq("provoked_disease")),
+    ("downstream", "Carries the cause; the drug\nacts downstream of it", lambda f: f.target_relation.ne("the_cause")),
+    ("unselected", "Drug hits the cause; patients\nnot selected for it",
+     lambda f: f.population_match.ne("same_driver")),
+    ("matched", "Cause, target and\npatients all matched", lambda f: pd.Series(True, index=f.index))]
+
+
+def failure_modes(f: pd.DataFrame) -> pd.DataFrame:
+    """Each prediction under the first mismatch in FAILURE_MODES between its model and the trial, with the counts
+    that held and failed."""
+    mode = pd.Series(None, index=f.index, dtype=object)
+    for key, _, test in FAILURE_MODES:
+        mode = mode.where(mode.notna() | ~test(f), key)
+    g = f.assign(mode=mode).groupby("mode").held.agg(held="sum", predictions="count")
+    g = g.reindex([k for k, _, _ in FAILURE_MODES]).reset_index()
+    return g.assign(failed=g.predictions - g.held, label=[label for _, label, _ in FAILURE_MODES])
+
+
+MIN_FAMILY = 8  # a family with fewer predictions is drawn with the other small ones
+PER_ROW = 9     # squares across one cell
+
+
+@pf.styled
+def figure_failures() -> pd.DataFrame:
+    """One square per positive efficacy prediction, placed by the kind of model that made it (rows) and the first
+    mismatch between that model and the trial (columns); dark where it failed in patients, light where it held."""
+    import matplotlib.patches
+    import matplotlib.pyplot as plt
+    journal = pf.journal
+    f = predictions()
+    mode = pd.Series(None, index=f.index, dtype=object)
+    for key, _, test in FAILURE_MODES:
+        mode = mode.where(mode.notna() | ~test(f), key)
+    name = f.family.map(pf.family_names()).fillna(f.family)
+    big = name.map(name.value_counts()).ge(MIN_FAMILY)
+    f = f.assign(mode=mode, model=name.where(big, "Other kinds of model"))
+    t = f.groupby(["model", "mode"]).held.agg(held="sum", predictions="count").reset_index()
+    t["failed"] = t.predictions - t.held
+    order = (f.groupby("model").held.mean().drop("Other kinds of model").sort_values().index.tolist()
+             + ["Other kinds of model"])
+    lines = {m: max(1, int(np.ceil(t[t.model.eq(m)].predictions.max() / PER_ROW))) for m in order}
+    fig = plt.figure(figsize=(journal.DOUBLE, 121 * journal.MM))
+    ax = fig.add_axes((0.20, 0.0, 0.79, 0.89))
+    width, y, ticks = PER_ROW + 2.5, 0.0, []
+    for m in order:
+        ticks.append(y - lines[m] / 2)
+        for j, (key, _, _) in enumerate(FAILURE_MODES):
+            r = t[t.model.eq(m) & t["mode"].eq(key)]
+            if r.empty:
+                continue
+            failed, n = int(r.failed.iloc[0]), int(r.predictions.iloc[0])
+            for i in range(n):
+                ax.add_patch(matplotlib.patches.Rectangle(
+                    (j * width + i % PER_ROW + 0.08, y - i // PER_ROW - 0.92), 0.84, 0.84, linewidth=0,
+                    facecolor=journal.EFFICACY[0] if i < failed else journal.EFFICACY[3]))
+        y -= lines[m] + 0.9
+        ax.axhline(y + 0.45, color=journal.LIGHT, linewidth=0.5, zorder=0)
+    for j, (key, label, _) in enumerate(FAILURE_MODES):
+        g = f[f["mode"].eq(key)]
+        ax.text(j * width, 1.0, f"{label}\n{int(g.held.sum())} of {len(g)} held", va="bottom", ha="left",
+                fontsize=journal.FLOOR, linespacing=1.15)
+    ax.set_xlim(0, len(FAILURE_MODES) * width - 2.5)
+    ax.set_ylim(y + 0.9, 0.5)
+    ax.set_yticks(ticks, order)
+    ax.set_xticks([])
+    ax.set_aspect("equal", adjustable="box", anchor="NW")
+    ax.spines[["left", "bottom"]].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    handles = [matplotlib.patches.Patch(color=c, label=label)
+               for c, label in ((journal.EFFICACY[0], "Failed in patients"), (journal.EFFICACY[3], "Held in patients"))]
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.20, 1.0), ncol=2, fontsize=journal.FLOOR,
+               handletextpad=0.4)
+    out = t[["model", "mode", "predictions", "failed", "held"]]
+    journal.save(fig, os.path.join(pf.PAPER, "extended_model_failures"), out)
+    return out
+
 
 if __name__ == "__main__":
-    {"design": design, "label": label, "sources": sources, "relabel": relabel, "analyse": analyse, "figure": figure}[sys.argv[1]]()
+    {"design": design, "label": label, "sources": sources, "relabel": relabel, "analyse": analyse, "figure": figure,
+     "failures": figure_failures}[sys.argv[1]]()
