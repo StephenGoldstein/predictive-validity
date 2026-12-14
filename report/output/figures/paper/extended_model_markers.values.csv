@@ -1,0 +1,16 @@
+group,marker,column,scope,held_with,n_with,held_without,n_without,difference,lo,hi
+The model,Carries the disease or its cause,carries,all,80,178,27,137,0.2523579102763881,0.10999970622796709,0.38173317702699683
+The model,The drug's target is that cause,target_relation,carries,48,82,32,96,0.25203252032520324,0.06070746658627269,0.4516956607581607
+The model,The patients tested share the model's driver,population_match,carries,42,72,38,106,0.22484276729559755,0.04280421633161361,0.39294306481806474
+The model,Species other than a rodent (animal models),species_nonrodent,all,7,20,62,211,0.05616113744075829,-0.1698803842334661,0.26495271692208067
+The model,The clinical molecule itself was tested,product_in_model,all,63,222,43,92,-0.18360752056404234,-0.3754762872628726,-0.0010963752793021666
+The readout,"Patient endpoint measured, not rated",patient_endpoint_type,all,87,204,20,110,0.24465240641711228,0.08342999324486995,0.382108583685824
+The readout,Same physiological variable in model and patients,conserved_physiology,other,10,22,17,115,0.3067193675889328,0.03359649122807015,0.5806510910815939
+The readout,"Model read on organ function or outcome, not a cell marker",readout_level,all,81,252,26,63,-0.09126984126984122,-0.32015738857136705,0.11304780152617609
+The experiment,"Established disease treated, not prevention",timing,other,18,59,1,17,0.24626121635094717,0.07586519383394384,0.4182111436950145
+The experiment,Tested on top of standard treatment,background_therapy,all,10,29,53,170,0.03306288032454363,-0.18028147044771084,0.23884395804663955
+The experiment,Dosed for four weeks or longer,duration,all,17,40,23,83,0.14789156626506023,-0.04533006780923263,0.348948091482338
+The setting,Two or more other kinds of model agreed,other_families,all,31,118,76,197,-0.12307493762367716,-0.2828366946060488,0.05348847119953907
+The setting,Target already approved in a close disease,precedent,all,38,89,58,208,0.1481201382886776,-0.02937312716614623,0.31859870455969325
+The setting,Human genetics links the target to the disease,human_genetics,all,36,78,60,219,0.18756585879873555,-0.0029303070372011302,0.3723711248101491
+The setting,Drug shown to act on its target in people,engaged_in_people,all,57,129,48,181,0.17666709495053323,0.0064648713089305405,0.341245883152875

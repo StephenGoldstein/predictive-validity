@@ -4,6 +4,8 @@ their setting mark the positive efficacy predictions that held in patients, beyo
 
     python -m report.model_markers design     # a redacted description of each model's experimental design
     python -m report.model_markers label      # two blind labelling passes and the adjudication of disagreements
+    python -m report.model_markers sources    # design read from each model's publication where the atlas is silent
+    python -m report.model_markers relabel    # timing, background therapy and duration labelled again from it
     python -m report.model_markers analyse    # every marker against holding; writes report/output/model_markers/
 
 `design` and `label` call models and keep the responses under .cache/model_fidelity; `analyse` reads the database
@@ -166,6 +168,159 @@ def label() -> pd.DataFrame:
     return out
 
 
+# Design read from the model's own publication -----------------------------------------------------------------------
+
+SOURCE_READER = "claude-sonnet-5-5"
+SOURCE_TOOLS = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 3},
+                {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 3, "max_content_tokens": 25000}]
+SOURCE_LABELS = ("timing", "background_therapy", "duration")  # the labels taken from the source-read design
+SOURCE_SYSTEM = DESIGN_SYSTEM.replace(
+    "You receive the disease, patient population and mechanism, and the atlas entries in which this model's efficacy "
+    "prediction was compared with patients. The entries mix the model's side with the patients' results.",
+    "You receive the disease and mechanism, the drugs, the model system, and the sources cited for the model. Find "
+    "and read the publication that reports the model experiment itself (fetch the cited source first; search only "
+    "if it cannot be read or does not describe the experiment). Read its methods.").replace(
+    'write "not stated" when the entries do not say', 'write "not stated" when the publication does not say') + """
+
+Answer with one JSON object and nothing else: {"found": true or false, "source": the URL of the publication you \
+read or "", "design": the description, or "not found" when no publication describing the experiment could be read}."""
+SOURCE_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["found", "source", "design"],
+                 "properties": {"found": {"type": "boolean"}, "source": {"type": "string"},
+                                "design": {"type": "string"}}}
+SCRUB_SYSTEM = """Rewrite the description of an experiment's design below so that it states nothing about results: \
+remove every phrase that says or implies what was found, in the model or in patients, and keep every statement of \
+what was done. Answer with the rewritten description only, as the design field."""
+
+
+def searched_call(key: str, user: str) -> dict:
+    """One web-search call of SOURCE_READER, kept in .cache/model_fidelity/source_design.jsonl; a paused turn is
+    resumed, and the answer is the JSON object in the last text block."""
+    import anthropic
+    path = os.path.join(mf.CACHE, "source_design.jsonl")
+    sig = f"{SOURCE_READER}\n{SOURCE_SYSTEM}\n{user}"
+    with mf._lock:
+        if os.path.exists(path):
+            for line in open(path):
+                r = json.loads(line)
+                if r["key"] == key and r["sig"] == sig:
+                    return r
+    api = anthropic.Anthropic(max_retries=8)
+    messages, content, usage = [{"role": "user", "content": user}], [], {"input": 0, "output": 0, "searches": 0}
+    for _ in range(5):
+        msg = api.messages.create(model=SOURCE_READER, max_tokens=8000, system=SOURCE_SYSTEM, tools=SOURCE_TOOLS,
+                                  messages=messages)
+        content += msg.content
+        usage["input"] += msg.usage.input_tokens + (msg.usage.cache_read_input_tokens or 0)
+        usage["output"] += msg.usage.output_tokens
+        server = getattr(msg.usage, "server_tool_use", None)
+        usage["searches"] += (server.web_search_requests or 0) if server else 0
+        if msg.stop_reason != "pause_turn":
+            break
+        messages = [messages[0], {"role": "assistant", "content": content}]
+    text = next((b.text for b in reversed(content) if b.type == "text"), "")
+    try:
+        out = json.loads(text[text.index("{"):text.rindex("}") + 1])
+        out = {"found": bool(out.get("found")), "source": str(out.get("source", "")), "design": str(out["design"])}
+    except (ValueError, KeyError):
+        out = {"found": False, "source": "", "design": "not found"}
+    r = {"key": key, "sig": sig, "model": SOURCE_READER, "out": out, "usage": usage}
+    with mf._lock, open(path, "a") as f:
+        f.write(json.dumps(r) + "\n")
+    return r
+
+
+def sources() -> pd.DataFrame:
+    """For each animal or ex vivo model with timing, background therapy or duration not stated, the design read from
+    its publication, leak-checked and scrubbed when it leaks; writes .cache/model_fidelity/source_inputs.csv."""
+    lab = pd.read_csv(LABELS, keep_default_na=False)
+    kind = pf.fig3_predictions().drop_duplicates(["slug", "model_id"]).set_index(["slug", "model_id"]).model_kind
+    inputs = pd.read_csv(os.path.join(mf.CACHE, "inputs.csv"), keep_default_na=False).set_index(["slug", "model_id"])
+    need = [(r.slug, r.model_id) for r in lab.itertuples()
+            if kind[(r.slug, r.model_id)] in ("animal", "ex_vivo")
+            and any(getattr(r, c) == "not_stated" for c in SOURCE_LABELS)]
+    calls = []
+
+    def one(km):
+        slug, model_id = km
+        tile = json.load(open(os.path.join(mf.DRAFTS, f"{slug}.json")))
+        es = [e for e in tile["cells"].get("efficacy", []) if e.get("model_id") == model_id]
+        cited = list(dict.fromkeys(u for e in es for u in (e.get("model_src"), e.get("src"))
+                                   if u and "clinicaltrials.gov" not in u))
+        drugs = sorted({e["drug"] for e in es if e.get("drug") and e["drug"] != "class"})
+        user = "\n".join([f"Disease: {tile['disease']}", f"Mechanism: {tile['mechanism']}",
+                          f"Drugs: {', '.join(drugs) or 'the class'}", f"Model: {es[0].get('model', '')}",
+                          f"System: {inputs.loc[(slug, model_id), 'system']}", "Sources cited for the model:",
+                          *[f"- {u}" for u in cited]])
+        r = searched_call(mf.model_key(slug, model_id), user)
+        calls.append(r)
+        text, left = r["out"]["design"], ""
+        if r["out"]["found"]:
+            for attempt in range(3):
+                check = mf.cached_call("source_leak", f"{slug}::{model_id}#{attempt}", mf.LEAK_CHECKER,
+                                       mf.LEAK_SYSTEM, text, mf.LEAK_SCHEMA, "low")
+                if not check["out"]["leaks"]:
+                    left = ""
+                    break
+                left = "; ".join(check["out"]["phrases"])
+                text = mf.cached_call("source_scrub", f"{slug}::{model_id}#{attempt}", mf.REDACTOR, SCRUB_SYSTEM,
+                                      text + "\n\nPhrases to remove:\n- " + "\n- ".join(check["out"]["phrases"]),
+                                      DESIGN_SCHEMA)["out"]["design"]
+        return {"slug": slug, "model_id": model_id, "found": r["out"]["found"], "source": r["out"]["source"],
+                "source_design": text, "source_leak_left": left}
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(16) as ex:
+        d = pd.DataFrame(list(ex.map(one, need)))
+    d["description"] = [inputs.loc[(s, m), "description"] + "\nDesign: " + t
+                        for s, m, t in zip(d.slug, d.model_id, d.source_design)]
+    d.to_csv(os.path.join(mf.CACHE, "source_inputs.csv"), index=False)
+    tok = sum(c["usage"]["input"] for c in calls), sum(c["usage"]["output"] for c in calls)
+    usd = (tok[0] * 3 + tok[1] * 15) / 1e6 + sum(c["usage"]["searches"] for c in calls) * 0.01
+    print(f"read sources for {len(d)} models; found {int(d.found.sum())}; {int(d.source_leak_left.ne('').sum())} "
+          f"still flagged; about ${usd:.2f} before the leak checks")
+    return d
+
+
+def relabel() -> pd.DataFrame:
+    """Label timing, background_therapy and duration again from the source-read designs (two coders, adjudication on
+    a disagreement over those three), and replace a not_stated first label with it; rewrites LABELS with the first
+    labels kept in <label>_first."""
+    src = pd.read_csv(os.path.join(mf.CACHE, "source_inputs.csv"), keep_default_na=False)
+    src = src[src.found]
+    desc = dict(zip(src.slug + "::" + src.model_id, src.description))
+    system, calls, coded = rubric(), [], {}
+    for coder, model in mf.CODERS.items():
+        res = mf.run_all(lambda k, m=model, c=coder: mf.cached_call(f"markers2_{c}", k, m, system, desc[k],
+                                                                    LABEL_SCHEMA), list(desc))
+        calls += res.values()
+        coded[coder] = {k: r["out"] for k, r in res.items()}
+    split = [k for k in desc if any(coded["a"][k][f] != coded["b"][k][f] for f in SOURCE_LABELS)]
+
+    def adj_user(k):
+        a, b = coded["a"][k], coded["b"][k]
+        said = lambda c: ", ".join(f"{f}={c[f]}" for f in LEVELS)  # noqa: E731
+        return f"{desc[k]}\n\nCoder 1: {said(a)}. Reason: {a['reason']}\nCoder 2: {said(b)}. Reason: {b['reason']}"
+
+    adj = mf.run_all(lambda k: mf.cached_call("markers2_adjudicate", k, mf.ADJUDICATOR, ADJ_PREAMBLE + system,
+                                              adj_user(k), LABEL_SCHEMA), split)
+    calls += adj.values()
+    lab = pd.read_csv(LABELS, keep_default_na=False)
+    key = lab.slug + "::" + lab.model_id
+    for f in SOURCE_LABELS:
+        first = lab[f + "_first"] if f + "_first" in lab else lab[f]
+        second = key.map(lambda k: (adj[k]["out"] if k in adj else coded["a"][k])[f] if k in desc else "")
+        lab[f + "_first"] = first
+        lab[f + "_source"] = second
+        lab[f] = np.where(first.eq("not_stated") & second.ne(""), second, first)
+        both = key.isin(desc)
+        a2, b2 = key[both].map(lambda k: coded["a"][k][f]), key[both].map(lambda k: coded["b"][k][f])
+        print(f"  {f}: second-pass kappa {mf.kappa(a2, b2):.2f}; now {lab[f].value_counts().to_dict()}")
+    lab.to_csv(LABELS, index=False)
+    usd, n = mf.cost(calls)
+    print(f"relabelled {len(desc)} models; {len(split)} adjudicated; {n} calls, ${usd:.2f}")
+    return lab
+
+
 # Stored markers -----------------------------------------------------------------------------------------------------
 
 def entry_markers(question: str = "efficacy") -> pd.DataFrame:
@@ -217,11 +372,11 @@ def pair_markers() -> pd.DataFrame:
             "engaged_in_people": any_member("in_people", lambda g: g.value.eq("yes")),
             "potent": pchembl.assign(hit=pchembl.value_num.ge(7)).groupby(["mondo_id", "mechanism_key"]).hit.any()}
     out = tiles.join(pd.DataFrame(cols), on=["mondo_id", "mechanism_key"])
-    out["genetic_or_mutation"] = out.human_genetics.fillna(False) | out.tumour_mutation.fillna(False)
-    out.loc[out.human_genetics.isna(), "genetic_or_mutation"] = None
+    either = out.human_genetics.eq(True) | out.tumour_mutation.eq(True)
+    out["genetic_or_mutation"] = either.astype(object).where(out.human_genetics.notna())
     cls = frame.query("SELECT mondo_id, class AS disease_class FROM preclin.disease_class")
     out = out.merge(cls, on="mondo_id", how="left")
-    out["modality"] = out.modality_groups.map(lambda m: m[0] if len(m) == 1 else "several")
+    out["pair_modality"] = out.modality_groups.map(lambda m: m[0] if len(m) == 1 else "several")
     return out.drop(columns=["modality_groups", "mondo_id", "mechanism_key"])
 
 
@@ -276,7 +431,7 @@ def markers(f: pd.DataFrame) -> dict[str, tuple[str, pd.Series, pd.Series, objec
         "biomarker_selected": ("H16", f.biomarker_selected, everyone, True),
         "first_use_2010_on": ("H17", f.first_use_year.ge(2010).where(f.first_use_year.notna()), everyone, True),
         "combination": ("H18", f.combination, everyone, True),
-        "modality": ("H18", f.modality, everyone, "small molecule"),
+        "modality": ("H18", f.pair_modality, everyone, "small molecule"),
         "precedent": ("H19", f.precedent, everyone, True),
         "human_genetics": ("H20", f.human_genetics, everyone, True),
         "genetic_or_mutation": ("H20", f.genetic_or_mutation, everyone, True),
@@ -288,6 +443,12 @@ def markers(f: pd.DataFrame) -> dict[str, tuple[str, pd.Series, pd.Series, objec
 # Analysis -----------------------------------------------------------------------------------------------------------
 
 MIN_LEVEL = 8  # a level with fewer predictions is counted and left out of the marker's test
+# Markers that follow from the outcome, reported and left out of the multiplicity family and the joint model: a
+# model is in a regulatory filing only when a member drug was filed
+CIRCULAR = {"model_filed"}
+# The exploratory tally: the markers a prediction can have, each a column of predictions() and its favourable level
+TALLY = {"carries": True, "target_relation": "the_cause", "population_match": "same_driver",
+         "patient_endpoint_type": "measured"}
 
 
 def wald(d: pd.DataFrame, adjust: str | None) -> float | None:
@@ -352,8 +513,37 @@ def analyse_markers(f: pd.DataFrame, rng) -> tuple[pd.DataFrame, pd.DataFrame]:
                             f"diff{scope}": diff, f"lo{scope}": lo, f"hi{scope}": hi})
         summary.append(row)
     s = pd.DataFrame(summary)
-    s["q_given_carries"] = benjamini_hochberg(s.p_given_carries)
+    s["circular"] = s.marker.isin(CIRCULAR)
+    s["q_given_carries"] = benjamini_hochberg(s.p_given_carries.where(~s.circular))
     return pd.concat(levels), s
+
+
+def tally(f: pd.DataFrame, rng) -> pd.DataFrame:
+    """Exploratory: share held by how many of TALLY's markers a prediction has."""
+    n = sum((f[c] == v).astype(int) for c, v in TALLY.items())
+    return mf.rate_rows(f.assign(markers=n), ["markers"], rng)
+
+
+def cause_cross(f: pd.DataFrame, rng) -> pd.DataFrame:
+    """Exploratory: among carrying models, share held by whether the drug's target is the cause and whether the
+    patients tested share the model's driver."""
+    g = f[f.carries].assign(target_is_cause=f.target_relation.eq("the_cause"),
+                            same_driver=f.population_match.eq("same_driver"))
+    return mf.rate_rows(g, ["target_is_cause", "same_driver"], rng)
+
+
+def stratified(f: pd.DataFrame) -> pd.DataFrame:
+    """Mantel-Haenszel odds ratio of holding for each binary contrast within disease class, disease area and the four
+    levels of disease content."""
+    rows = []
+    for name, (col, top) in {"carries": ("carries", True), **{k: (k, v) for k, v in TALLY.items() if k != "carries"},
+                             "conserved_physiology": ("conserved_physiology", "yes")}.items():
+        g = f.assign(c=(f[col] == top).map({True: "yes", False: "no"}))
+        for strata in ("disease_class", "area3", "disease_content"):
+            if name == "carries" and strata == "disease_content":
+                continue
+            rows.append({"marker": name, "within": strata, **mf.mantel_haenszel(g, strata, "c", "yes")})
+    return pd.DataFrame(rows)
 
 
 def within_class(f: pd.DataFrame, rng) -> pd.DataFrame:
@@ -417,8 +607,13 @@ def analyse() -> None:
     summary.to_csv(os.path.join(OUT, "summary.csv"), index=False)
     cls.to_csv(os.path.join(OUT, "within_disease_class.csv"), index=False)
     dose.to_csv(os.path.join(OUT, "dose_control.csv"), index=False)
-    chosen = summary[summary.p_given_carries.lt(0.05)].marker.tolist()
-    num = {"kappa": kappas, "together": together(f, chosen) if chosen else None}
+    extra = {"tally": tally(f, rng), "cause_cross": cause_cross(f, rng), "stratified": stratified(f)}
+    for name, t in extra.items():
+        t.to_csv(os.path.join(OUT, f"{name}.csv"), index=False)
+    chosen = summary[summary.p_given_carries.lt(0.05) & ~summary.circular].marker.tolist()
+    num = {"kappa": kappas, "together": together(f, chosen) if chosen else None,
+           "together_blind": together(f, ["target_relation", "population_match", "patient_endpoint_type",
+                                          "conserved_physiology"])}
     json.dump(num, open(os.path.join(OUT, "numbers.json"), "w"), indent=1)
     pd.set_option("display.width", 250, "display.max_rows", 400, "display.max_columns", 40)
     print(json.dumps(kappas, indent=1))
@@ -427,8 +622,98 @@ def analyse() -> None:
           .to_string(index=False))
     print(cls.round(2).to_string(index=False))
     print(dose[["marker", "level", "held", "n", "share", "boot_lo", "boot_hi"]].round(2).to_string(index=False))
-    print(json.dumps(num["together"], indent=1))
+    for t in extra.values():
+        print(t.round(2).to_string(index=False))
+    print(json.dumps({k: num[k] for k in ("together", "together_blind")}, indent=1))
+
+
+# Figure -------------------------------------------------------------------------------------------------------------
+
+# The figure's rows: (label, column of predictions(), level drawn filled, name of the filled dot's side, name of the
+# open dot's side, the predictions the row is drawn on: every one, the carrying models or the others)
+FIGURE_ROWS = [
+    ("The model", [
+        ("Carries the disease or its cause", "carries", "True", "all"),
+        ("The drug's target is that cause", "target_relation", "the_cause", "carries"),
+        ("The patients tested share the model's driver", "population_match", "same_driver", "carries"),
+        ("Species other than a rodent (animal models)", "species_nonrodent", "nonrodent", "all"),
+        ("The clinical molecule itself was tested", "product_in_model", "True", "all")]),
+    ("The readout", [
+        ("Patient endpoint measured, not rated", "patient_endpoint_type", "measured", "all"),
+        ("Same physiological variable in model and patients", "conserved_physiology", "yes", "other"),
+        ("Model read on organ function or outcome, not a cell marker", "readout_level", "higher", "all")]),
+    ("The experiment", [
+        ("Established disease treated, not prevention", "timing", "established", "other"),
+        ("Tested on top of standard treatment", "background_therapy", "on_standard", "all"),
+        ("Dosed for four weeks or longer", "duration", "long", "all")]),
+    ("The setting", [
+        ("Two or more other kinds of model agreed", "other_families", "2+", "all"),
+        ("Target already approved in a close disease", "precedent", "True", "all"),
+        ("Human genetics links the target to the disease", "human_genetics", "True", "all"),
+        ("Drug shown to act on its target in people", "engaged_in_people", "True", "all")])]
+SCOPE_NOTE = {"all": "", "carries": "\namong models driven by the cause", "other": "\namong models driven by another trigger"}
+
+
+def figure_frame(f: pd.DataFrame) -> pd.DataFrame:
+    m = markers(f)
+    cols = {name: col.astype(object).where(subset) for name, (_, col, subset, _) in m.items()}
+    g = f.assign(**{k: v for k, v in cols.items() if k not in f.columns or k in ("species_nonrodent",)})
+    g["other_families"] = cols["other_families"]
+    g["readout_level"] = f.readout_level.map({"molecular_cellular": "cell", "tissue_organ": "higher",
+                                              "organism": "higher"})
+    return g
+
+
+@pf.styled
+def figure() -> pd.DataFrame:
+    """One row per marker: the share of positive efficacy predictions that held with the marker (filled) and without
+    it (open), with the 95% interval of the difference from resampling disease-mechanism pairs at right."""
+    import matplotlib.lines
+    import matplotlib.pyplot as plt
+    journal = pf.journal
+    f = figure_frame(predictions())
+    rng = np.random.default_rng(figures.ATLAS_SEED)
+    fig = plt.figure(figsize=(journal.DOUBLE, 125 * journal.MM))
+    ax = fig.add_axes((0.36, 0.09, 0.30, 0.83))
+    values, ticks, labels, y = [], [], [], 0.0
+    for heading, rows in FIGURE_ROWS:
+        ax.text(-0.02, y, heading, transform=ax.get_yaxis_transform(), ha="right", va="center", fontweight="bold")
+        y -= 1
+        for title, col, top, scope in rows:
+            g = f if scope == "all" else f[f.carries] if scope == "carries" else f[~f.carries]
+            x = g[col].astype(object)
+            g = g[x.notna() & ~x.isin(UNDEFINED)]
+            c = g[col].astype(str).eq(top)
+            d = g.assign(c=c)
+            diff, lo, hi = difference(d, rng)
+            with_, without = (int((c & g.held).sum()), int(c.sum())), (int((~c & g.held).sum()), int((~c).sum()))
+            xs = [k / n * 100 for k, n in (with_, without)]
+            ax.plot(xs, [y, y], color=journal.MID, linewidth=0.75, zorder=1)
+            for x_, fill in zip(xs, (journal.INK, "white")):
+                ax.plot(x_, y, "o", markersize=4, color=journal.INK, markeredgewidth=0.8, markerfacecolor=fill,
+                        zorder=3, clip_on=False)
+            ax.text(103, y, f"{with_[0]} of {with_[1]} vs {without[0]} of {without[1]};  "
+                            f"{diff * 100:+.0f} ({lo * 100:.0f} to {hi * 100:.0f})",
+                    va="center", fontsize=journal.FLOOR, clip_on=False)
+            values.append({"group": heading, "marker": title, "column": col, "scope": scope, "held_with": with_[0],
+                           "n_with": with_[1], "held_without": without[0], "n_without": without[1],
+                           "difference": diff, "lo": lo, "hi": hi})
+            ticks.append(y)
+            labels.append(title + SCOPE_NOTE[scope])
+            y -= 1
+        y -= 0.4
+    ax.set_yticks(ticks, labels)
+    ax.set_ylim(y + 0.6, 0.6)
+    pf.axis_share(ax)
+    handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", color=journal.INK, markersize=4,
+                                       markerfacecolor=fill, markeredgewidth=0.8, label=label)
+               for fill, label in ((journal.INK, "With the feature"), ("white", "Without it"))]
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=journal.FLOOR,
+              handletextpad=0.2, borderaxespad=0.2)
+    out = pd.DataFrame(values)
+    journal.save(fig, os.path.join(pf.PAPER, "extended_model_markers"), out)
+    return out
 
 
 if __name__ == "__main__":
-    {"design": design, "label": label, "analyse": analyse}[sys.argv[1]]()
+    {"design": design, "label": label, "sources": sources, "relabel": relabel, "analyse": analyse, "figure": figure}[sys.argv[1]]()
