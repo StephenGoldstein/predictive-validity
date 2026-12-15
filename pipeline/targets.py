@@ -1,7 +1,7 @@
 """Molecular targets of every entity with an industry-sponsored development program.
 
     python -m pipeline.targets resolve     # LLM: human protein targets (HGNC) -> preclin.moiety_target
-    python -m pipeline.targets mechanism   # LLM: germline mechanism per (target, disease) -> preclin.gene_disease_mechanism
+    python -m pipeline.targets mechanism   # LLM: germline mechanism per (gene, disease) -> preclin.gene_disease_mechanism
     python -m pipeline.targets mouse       # LLM: mouse model vs disease, per model -> preclin.mouse_model_relation
 
 resolve: the LLM sees the entity's names, modality, every ChEMBL mechanism record
@@ -25,7 +25,8 @@ or whose decision failed, keep no target kind.
 mechanism: for each primary target gene of an entity and each disease the entity
 is developed for, where Open Targets has germline evidence (GWAS, gene burden,
 ClinVar pathogenic, Orphanet, Gene2Phenotype, ClinGen, PanelApp, UniProt) for the
-disease or a subtype, the LLM states, without being told any drug, whether
+disease or a subtype, and for each curated gene of every Mendelian disease whose
+gene is known (pipeline.gene_discovery PAIRS_SQL), the LLM states, without being told any drug, whether
 risk variants lower or raise the gene product's function, whether protective
 variants are known, and when each was first shown for that disease. Open Targets' own direction
 field follows variant consequence alone, so a few truncating ClinVar variants
@@ -50,7 +51,7 @@ from datetime import date
 
 from psycopg2.extras import execute_values
 
-from pipeline import llm
+from pipeline import gene_discovery, llm
 from pipeline.opentargets import CLINVAR_PATHOGENIC, GERMLINE_DATASOURCES
 
 SYSTEM = """You give the molecular target(s) through which a drug acts, as human gene symbols (HGNC).
@@ -358,8 +359,13 @@ def mechanism(_args) -> None:
             FROM pairs p JOIN covered c ON c.target_ensembl = p.ensembl_id AND c.mondo_id = p.mondo_id
             JOIN preclin.ontology_term o ON o.ontology = 'MONDO' AND o.term_id = p.mondo_id
             ORDER BY p.ensembl_id, p.mondo_id""", (list(GERMLINE_DATASOURCES), list(CLINVAR_PATHOGENIC)))
+        program = cur.fetchall()
+        cur.execute(f"""WITH m AS ({gene_discovery.PAIRS_SQL})
+                        SELECT h.ensembl_id, h.symbol, h.name, m.mondo_id, m.label, m.definition
+                        FROM m JOIN preclin.hgnc_gene h USING (symbol) WHERE h.ensembl_id IS NOT NULL
+                        ORDER BY h.ensembl_id, m.mondo_id""", (list(gene_discovery.CLASSES),))
         items = {f"{ens}|{mondo}": gene_disease(symbol, name, mondo, label, definition)
-                 for ens, symbol, name, mondo, label, definition in cur.fetchall()}
+                 for ens, symbol, name, mondo, label, definition in program + cur.fetchall()}
     run_id = llm.run(MECHANISM_TASK, items)
     rows = [(*key.split("|"), o["risk_mechanism"], o["protective"], o["risk_year"], o["protective_year"],
              o["confidence"], did) for key, did, o in llm.decisions(run_id)]

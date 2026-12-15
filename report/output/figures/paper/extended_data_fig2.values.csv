@@ -1,0 +1,172 @@
+phase,as,cause,stops,share,panel,area,segment
+1.0,registered,efficacy,111,0.04247990815154994,a,,
+1.0,registered,safety,66,0.02525832376578645,a,,
+1.0,registered,sponsor_decision,327,0.1251435132032147,a,,
+1.0,registered,positive_not_advanced,9,0.003444316877152698,a,,
+1.0,registered,operational,71,0.027171833141982394,a,,
+1.0,registered,unknown,2029,0.7765021048603138,a,,
+1.0,shown,efficacy,550,0.21048603138155378,a,,
+1.0,shown,safety,256,0.0979716800612323,a,,
+1.0,shown,sponsor_decision,1163,0.4450822809031764,a,,
+1.0,shown,positive_not_advanced,285,0.10907003444316878,a,,
+1.0,shown,operational,141,0.0539609644087256,a,,
+1.0,shown,unknown,218,0.08342900880214313,a,,
+2.0,registered,efficacy,1205,0.2887610831536065,a,,
+2.0,registered,safety,51,0.012221423436376708,a,,
+2.0,registered,sponsor_decision,337,0.08075724898154804,a,,
+2.0,registered,positive_not_advanced,288,0.06901509705248023,a,,
+2.0,registered,operational,226,0.05415768032590462,a,,
+2.0,registered,unknown,2066,0.4950874670500839,a,,
+2.0,shown,efficacy,1980,0.4744787922358016,a,,
+2.0,shown,safety,171,0.040977713874910136,a,,
+2.0,shown,sponsor_decision,1007,0.24131320393002637,a,,
+2.0,shown,positive_not_advanced,636,0.15240833932422718,a,,
+2.0,shown,operational,272,0.06518092499400911,a,,
+2.0,shown,unknown,107,0.02564102564102564,a,,
+3.0,registered,efficacy,403,0.3566371681415929,a,,
+3.0,registered,safety,18,0.01592920353982301,a,,
+3.0,registered,sponsor_decision,65,0.05752212389380531,a,,
+3.0,registered,positive_not_advanced,190,0.168141592920354,a,,
+3.0,registered,operational,60,0.05309734513274336,a,,
+3.0,registered,unknown,394,0.3486725663716814,a,,
+3.0,shown,efficacy,532,0.47079646017699117,a,,
+3.0,shown,safety,44,0.03893805309734513,a,,
+3.0,shown,sponsor_decision,107,0.09469026548672567,a,,
+3.0,shown,positive_not_advanced,329,0.2911504424778761,a,,
+3.0,shown,operational,71,0.06283185840707965,a,,
+3.0,shown,unknown,47,0.0415929203539823,a,,
+,,,846,0.15953234018480106,b,All areas,Target never validated in the disease
+,,,354,0.06675466716952669,b,All areas,Drug never reached its target or fell short
+,,,91,0.017160098057703188,b,All areas,Wrong patients or wrong time
+,,,1221,0.23024702998302848,b,All areas,"Efficacy, reason not resolved"
+,,,215,0.04054308881765039,b,All areas,Safety
+,,,1114,0.21006977182726758,b,All areas,Sponsor decision
+,,,965,0.18197246841410522,b,All areas,"Positive result, not taken forward"
+,,,343,0.06468036960211201,b,All areas,Operational
+,,,154,0.029040165943805395,b,All areas,Unknown
+,,,243,0.19301032565528198,b,Cancer,Target never validated in the disease
+,,,125,0.09928514694201747,b,Cancer,Drug never reached its target or fell short
+,,,48,0.03812549642573471,b,Cancer,Wrong patients or wrong time
+,,,205,0.16282764098490865,b,Cancer,"Efficacy, reason not resolved"
+,,,50,0.03971405877680699,b,Cancer,Safety
+,,,342,0.2716441620333598,b,Cancer,Sponsor decision
+,,,135,0.10722795869737888,b,Cancer,"Positive result, not taken forward"
+,,,90,0.07148530579825259,b,Cancer,Operational
+,,,21,0.016679904686258934,b,Cancer,Unknown
+,,,101,0.19092627599243855,b,Neurology,Target never validated in the disease
+,,,32,0.06049149338374291,b,Neurology,Drug never reached its target or fell short
+,,,10,0.01890359168241966,b,Neurology,Wrong patients or wrong time
+,,,165,0.31190926275992437,b,Neurology,"Efficacy, reason not resolved"
+,,,22,0.04158790170132325,b,Neurology,Safety
+,,,83,0.15689981096408318,b,Neurology,Sponsor decision
+,,,77,0.14555765595463138,b,Neurology,"Positive result, not taken forward"
+,,,32,0.06049149338374291,b,Neurology,Operational
+,,,7,0.013232514177693762,b,Neurology,Unknown
+,,,104,0.22559652928416485,b,Autoimmune,Target never validated in the disease
+,,,32,0.06941431670281996,b,Autoimmune,Drug never reached its target or fell short
+,,,7,0.015184381778741865,b,Autoimmune,Wrong patients or wrong time
+,,,95,0.20607375271149675,b,Autoimmune,"Efficacy, reason not resolved"
+,,,16,0.03470715835140998,b,Autoimmune,Safety
+,,,76,0.1648590021691974,b,Autoimmune,Sponsor decision
+,,,100,0.21691973969631237,b,Autoimmune,"Positive result, not taken forward"
+,,,26,0.05639913232104121,b,Autoimmune,Operational
+,,,5,0.010845986984815618,b,Autoimmune,Unknown
+,,,17,0.04047619047619048,b,Infectious disease,Target never validated in the disease
+,,,22,0.05238095238095238,b,Infectious disease,Drug never reached its target or fell short
+,,,7,0.016666666666666666,b,Infectious disease,Wrong patients or wrong time
+,,,81,0.19285714285714287,b,Infectious disease,"Efficacy, reason not resolved"
+,,,20,0.047619047619047616,b,Infectious disease,Safety
+,,,89,0.2119047619047619,b,Infectious disease,Sponsor decision
+,,,121,0.28809523809523807,b,Infectious disease,"Positive result, not taken forward"
+,,,35,0.08333333333333333,b,Infectious disease,Operational
+,,,28,0.06666666666666667,b,Infectious disease,Unknown
+,,,64,0.2379182156133829,b,Respiratory,Target never validated in the disease
+,,,21,0.07806691449814127,b,Respiratory,Drug never reached its target or fell short
+,,,3,0.011152416356877323,b,Respiratory,Wrong patients or wrong time
+,,,57,0.21189591078066913,b,Respiratory,"Efficacy, reason not resolved"
+,,,11,0.040892193308550186,b,Respiratory,Safety
+,,,43,0.15985130111524162,b,Respiratory,Sponsor decision
+,,,53,0.1970260223048327,b,Respiratory,"Positive result, not taken forward"
+,,,11,0.040892193308550186,b,Respiratory,Operational
+,,,6,0.022304832713754646,b,Respiratory,Unknown
+,,,29,0.11693548387096774,b,Gastroenterology,Target never validated in the disease
+,,,9,0.036290322580645164,b,Gastroenterology,Drug never reached its target or fell short
+,,,2,0.008064516129032258,b,Gastroenterology,Wrong patients or wrong time
+,,,63,0.2540322580645161,b,Gastroenterology,"Efficacy, reason not resolved"
+,,,8,0.03225806451612903,b,Gastroenterology,Safety
+,,,33,0.13306451612903225,b,Gastroenterology,Sponsor decision
+,,,50,0.20161290322580644,b,Gastroenterology,"Positive result, not taken forward"
+,,,45,0.1814516129032258,b,Gastroenterology,Operational
+,,,9,0.036290322580645164,b,Gastroenterology,Unknown
+,,,29,0.11740890688259109,b,Ophthalmology,Target never validated in the disease
+,,,20,0.08097165991902834,b,Ophthalmology,Drug never reached its target or fell short
+,,,2,0.008097165991902834,b,Ophthalmology,Wrong patients or wrong time
+,,,98,0.3967611336032389,b,Ophthalmology,"Efficacy, reason not resolved"
+,,,5,0.020242914979757085,b,Ophthalmology,Safety
+,,,44,0.17813765182186234,b,Ophthalmology,Sponsor decision
+,,,30,0.1214574898785425,b,Ophthalmology,"Positive result, not taken forward"
+,,,9,0.03643724696356275,b,Ophthalmology,Operational
+,,,10,0.04048582995951417,b,Ophthalmology,Unknown
+,,,42,0.18181818181818182,b,Cardiovascular,Target never validated in the disease
+,,,9,0.03896103896103896,b,Cardiovascular,Drug never reached its target or fell short
+,,,5,0.021645021645021644,b,Cardiovascular,Wrong patients or wrong time
+,,,42,0.18181818181818182,b,Cardiovascular,"Efficacy, reason not resolved"
+,,,9,0.03896103896103896,b,Cardiovascular,Safety
+,,,48,0.2077922077922078,b,Cardiovascular,Sponsor decision
+,,,46,0.19913419913419914,b,Cardiovascular,"Positive result, not taken forward"
+,,,20,0.08658008658008658,b,Cardiovascular,Operational
+,,,10,0.04329004329004329,b,Cardiovascular,Unknown
+,,,47,0.21658986175115208,b,Psychiatry,Target never validated in the disease
+,,,19,0.08755760368663594,b,Psychiatry,Drug never reached its target or fell short
+,,,1,0.004608294930875576,b,Psychiatry,Wrong patients or wrong time
+,,,72,0.3317972350230415,b,Psychiatry,"Efficacy, reason not resolved"
+,,,7,0.03225806451612903,b,Psychiatry,Safety
+,,,20,0.09216589861751152,b,Psychiatry,Sponsor decision
+,,,41,0.1889400921658986,b,Psychiatry,"Positive result, not taken forward"
+,,,5,0.02304147465437788,b,Psychiatry,Operational
+,,,5,0.02304147465437788,b,Psychiatry,Unknown
+,,,15,0.07389162561576355,b,Endocrine,Target never validated in the disease
+,,,17,0.08374384236453201,b,Endocrine,Drug never reached its target or fell short
+,,,2,0.009852216748768473,b,Endocrine,Wrong patients or wrong time
+,,,32,0.15763546798029557,b,Endocrine,"Efficacy, reason not resolved"
+,,,20,0.09852216748768473,b,Endocrine,Safety
+,,,38,0.18719211822660098,b,Endocrine,Sponsor decision
+,,,67,0.33004926108374383,b,Endocrine,"Positive result, not taken forward"
+,,,7,0.034482758620689655,b,Endocrine,Operational
+,,,5,0.024630541871921183,b,Endocrine,Unknown
+,,,16,0.10062893081761007,b,Metabolic,Target never validated in the disease
+,,,6,0.03773584905660377,b,Metabolic,Drug never reached its target or fell short
+,,,2,0.012578616352201259,b,Metabolic,Wrong patients or wrong time
+,,,29,0.18238993710691823,b,Metabolic,"Efficacy, reason not resolved"
+,,,8,0.050314465408805034,b,Metabolic,Safety
+,,,39,0.24528301886792453,b,Metabolic,Sponsor decision
+,,,46,0.2893081761006289,b,Metabolic,"Positive result, not taken forward"
+,,,11,0.06918238993710692,b,Metabolic,Operational
+,,,2,0.012578616352201259,b,Metabolic,Unknown
+,,,6,0.057692307692307696,b,Haematology,Target never validated in the disease
+,,,11,0.10576923076923077,b,Haematology,Drug never reached its target or fell short
+,,,0,0.0,b,Haematology,Wrong patients or wrong time
+,,,9,0.08653846153846154,b,Haematology,"Efficacy, reason not resolved"
+,,,5,0.04807692307692308,b,Haematology,Safety
+,,,36,0.34615384615384615,b,Haematology,Sponsor decision
+,,,24,0.23076923076923078,b,Haematology,"Positive result, not taken forward"
+,,,10,0.09615384615384616,b,Haematology,Operational
+,,,3,0.028846153846153848,b,Haematology,Unknown
+,,,12,0.1518987341772152,b,Allergy,Target never validated in the disease
+,,,4,0.05063291139240506,b,Allergy,Drug never reached its target or fell short
+,,,0,0.0,b,Allergy,Wrong patients or wrong time
+,,,21,0.26582278481012656,b,Allergy,"Efficacy, reason not resolved"
+,,,2,0.02531645569620253,b,Allergy,Safety
+,,,12,0.1518987341772152,b,Allergy,Sponsor decision
+,,,21,0.26582278481012656,b,Allergy,"Positive result, not taken forward"
+,,,2,0.02531645569620253,b,Allergy,Operational
+,,,5,0.06329113924050633,b,Allergy,Unknown
+,,,9,0.15517241379310345,b,Urology,Target never validated in the disease
+,,,4,0.06896551724137931,b,Urology,Drug never reached its target or fell short
+,,,1,0.017241379310344827,b,Urology,Wrong patients or wrong time
+,,,24,0.41379310344827586,b,Urology,"Efficacy, reason not resolved"
+,,,2,0.034482758620689655,b,Urology,Safety
+,,,4,0.06896551724137931,b,Urology,Sponsor decision
+,,,10,0.1724137931034483,b,Urology,"Positive result, not taken forward"
+,,,3,0.05172413793103448,b,Urology,Operational
+,,,1,0.017241379310344827,b,Urology,Unknown

@@ -122,8 +122,9 @@ def draw(es: pd.DataFrame, n_tiles: int, u: pd.DataFrame, n_tracks: int, out: st
     print(f"wrote {out}.png/.pdf/.svg")
 
 
-def forest(ax, r: pd.DataFrame, xlabel: str) -> pd.DataFrame:
-    """Dot and interval per family, ranked families first, the rest below a rule; held of compared and pairs at right."""
+def forest(ax, r: pd.DataFrame, xlabel: str, gap: float = 0.03) -> pd.DataFrame:
+    """Dot and interval per family, ranked families first, the rest below a rule; held of compared and pairs at right,
+    gap of the axis clear of it."""
     ranked = r[r.rankable].sort_values(["ppv", "n_tiles"], ascending=[False, False])
     rest = r[~r.rankable].sort_values(["n_tiles", "ppv"], ascending=[False, False])
     rows = pd.concat([ranked, rest]).reset_index(drop=True)
@@ -145,7 +146,7 @@ def forest(ax, r: pd.DataFrame, xlabel: str) -> pd.DataFrame:
         else:
             ax.plot(row.ppv, yy, "o", ms=4, markerfacecolor="white", markeredgecolor=journal.INK,
                     markeredgewidth=0.75, zorder=3, clip_on=False)
-        ax.text(1.03, yy, f"{row.matched} of {row.n_tracks}  ({row.n_tiles} pair{'s' if row.n_tiles != 1 else ''})", fontsize=journal.FLOOR,
+        ax.text(1 + gap, yy, f"{row.matched} of {row.n_tracks}  ({row.n_tiles} pair{'s' if row.n_tiles != 1 else ''})", fontsize=journal.FLOOR,
                 ha="left", va="center")
         values.append({"family": row.family, "matched": row.matched, "tracks": row.n_tracks, "pairs": row.n_tiles,
                        "share": row.ppv, "lo": row.lo if row.rankable else None, "hi": row.hi if row.rankable else None})
@@ -153,7 +154,7 @@ def forest(ax, r: pd.DataFrame, xlabel: str) -> pd.DataFrame:
     if n_rank < len(rows):
         yr = ys[n_rank] + 0.85
         ax.axhline(yr, color=journal.NEUTRAL, lw=0.5)
-        ax.text(1.03, yr, "Fewer than 4 pairs", fontsize=journal.FLOOR, ha="left", va="center", style="italic")
+        ax.text(1 + gap, yr, "Fewer than 4 pairs", fontsize=journal.FLOOR, ha="left", va="center", style="italic")
     ax.set_xlim(0, 1)
     ax.set_ylim(min(ys) - 0.7, 1.9)
     ax.spines["bottom"].set_bounds(0, 1)

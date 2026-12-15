@@ -86,6 +86,20 @@ def by_status(t: pd.DataFrame, c: pd.DataFrame) -> pd.DataFrame:
             .reset_index())
 
 
+def distinct_terms() -> pd.DataFrame:
+    """The landscape's distinct diseases (report.disease_landscape terms.csv) with each one's GHE cause code (NONE when
+    it has none) and share of that cause's DALYs (pipeline.disease_burden shares)."""
+    t = pd.read_csv(os.path.join(LANDSCAPE, "terms.csv"))
+    t = t[t.distinct].merge(shares(), on="mondo_id", how="left")
+    return t.assign(code=t.code.fillna(NONE).astype(int))
+
+
+def dalys_of(t: pd.DataFrame, c: pd.DataFrame) -> pd.Series:
+    """Each distinct disease of t (distinct_terms) placed under a GHE cause: its share of the cause's DALYs."""
+    x = t[t.code.ne(NONE)].merge(c[["code", "dalys"]], on="code")
+    return pd.Series((x.dalys * x.share).to_numpy(), index=x.mondo_id)
+
+
 def distinct_of(ids: set[str], distinct: set[str], descendants: pd.DataFrame) -> dict[str, str]:
     """Each MONDO id in ids mapped to itself when distinct, else to the distinct ancestor with the fewest descendants
     (descendants: mondo_id, descendant); ids under no distinct disease are left out."""
@@ -128,13 +142,10 @@ def main() -> None:
     c = causes()
     p = pd.read_csv(os.path.join(LANDSCAPE, "programs.csv")).merge(cause_of(), on="mondo_id", how="left")
     p["code"] = p.code.fillna(NONE).astype(int)
-    t = pd.read_csv(os.path.join(LANDSCAPE, "terms.csv"))
-    t = t[t.distinct].merge(shares(), on="mondo_id", how="left")
-    t["code"] = t.code.fillna(NONE).astype(int)
+    t = distinct_terms()
     status = by_status(t, c)
     status.to_csv(os.path.join(OUT, "status.csv"), index=False)
-    dalys = t[t.code.ne(NONE)].merge(c[["code", "dalys"]], on="code").pipe(
-        lambda x: pd.Series((x.dalys * x.share).to_numpy(), index=x.mondo_id))
+    dalys = dalys_of(t, c)
     tt = pd.read_csv(TREND_TARGETS)
     descendants = frame.query(DESCENDANTS_SQL)
     to_distinct = distinct_of(set(tt.mondo_id), set(t.mondo_id), descendants)

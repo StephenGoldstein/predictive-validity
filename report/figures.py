@@ -83,8 +83,7 @@ REGISTERED = {  # each registry reason (report.section1.REASON_ORDER) as the cau
 }
 
 
-@styled
-def registered_vs_traced():
+def registered_vs_traced_panel(ax) -> pd.DataFrame:
     """Per phase, the same stopped programs by the cause their registry reason gives and by the cause after tracing,
     each a 100% bar in the causes' colours (report.style CAUSES), shares in the segments and stops at right."""
     n = json.load(open(os.path.join(OUT, "stop_causes", "numbers.json")))
@@ -92,7 +91,6 @@ def registered_vs_traced():
     entry = pd.to_datetime(traced.phase_entry).dt.year
     stopped = traced[entry.between(n["window"]["from"], n["window"]["to"]) & traced.shown.notna()]
     stopped = stopped.assign(registered=stopped.registry_reason.map(REGISTERED))
-    fig, ax = journal.figure("double", 95 * journal.MM)
     ticks, labels, values, y = [], [], [], 0.0
     for phase in (1, 2, 3):
         p = stopped[stopped.phase.eq(phase)]
@@ -129,7 +127,14 @@ def registered_vs_traced():
                        for c, color in journal.CAUSES.items()],
               loc="upper left", bbox_to_anchor=(0, -0.16), ncols=len(journal.CAUSES), fontsize=journal.FLOOR,
               handlelength=1.0)
-    journal.save(fig, trend_values("stop_causes_registered_vs_traced"), pd.DataFrame(values))
+    return pd.DataFrame(values)
+
+
+@styled
+def registered_vs_traced():
+    """Stop causes as registered and after tracing, per phase (registered_vs_traced_panel)."""
+    fig, ax = journal.figure("double", 95 * journal.MM)
+    journal.save(fig, trend_values("stop_causes_registered_vs_traced"), registered_vs_traced_panel(ax))
 
 
 BROKEN_DOWN = ("efficacy", "sponsor_decision", "safety", "operational", "positive_not_advanced")
@@ -219,49 +224,59 @@ def stop_causes_by_phase():
     journal.save(fig, trend_values("stop_causes_by_phase"), pd.DataFrame(values))
 
 
+# The strata of the likelihood of approval: report.section1's table and BIO's estimates for 2011 to 2020 (report.bio)
+LOA_STRATA = {"area": ("loa_by_area.csv", bio.AREA_LOA), "modality": ("loa_by_modality.csv", bio.MODALITY_LOA),
+              "class": ("loa_by_class.csv", {})}
+
+
+def loa_panel(ax, by: str) -> pd.DataFrame:
+    """Likelihood of FDA approval from Phase 1 for each stratum of LOA_STRATA[by], with 95% intervals; a black tick is
+    BIO's estimate, which has none by class. A stratum with too few entities resolved in a phase for an LOA
+    (report.section1) is a row below the others with no bar and no tick, naming the phase and its count of resolved
+    entities."""
+    csv, ref = LOA_STRATA[by]
+    all_rows = pd.read_csv(os.path.join(OUT, "section1", csv))
+    df = all_rows.dropna(subset=["loa"]).sort_values("loa")
+    unest = all_rows[all_rows.loa.isna()].sort_values("n_entities")
+    y = np.arange(len(df)) + len(unest)
+    values = []
+    ax.barh(y, df.loa * 100, height=0.62, linewidth=0, color=journal.NEUTRAL)
+    ax.errorbar(df.loa * 100, y, xerr=[(df.loa - df.loa_lo) * 100, (df.loa_hi - df.loa) * 100], fmt="none",
+                ecolor=journal.INK, elinewidth=0.75, capsize=0)
+    for yi, r in zip(y, df.itertuples()):
+        if r.label in ref:
+            ax.plot([ref[r.label]] * 2, [yi - 0.38, yi + 0.38], color=journal.INK, linewidth=1.5)
+        ax.text(max(r.loa_hi * 100, ref.get(r.label, 0)) + 1.0, yi, f"{r.loa:.1%}", va="center",
+                fontsize=journal.FLOOR)
+        values.append({"stratum": r.label, "loa": r.loa, "lo": r.loa_lo, "hi": r.loa_hi, "bio": ref.get(r.label)})
+    for yi, r in zip(range(len(unest)), unest.itertuples()):
+        phase = next(ph for ph in (3, 2, 1) if getattr(r, f"ph{ph}_n_entities_resolved") < MIN_RESOLVED_ENTITIES)
+        n = getattr(r, f"ph{phase}_n_entities_resolved")
+        ax.text(1.0, yi, f"too few Phase {phase} outcomes ({n} drugs)", va="center",
+                fontsize=journal.FLOOR)
+        values.append({"stratum": r.label, "loa": None, "lo": None, "hi": None, "bio": ref.get(r.label)})
+    y = np.concatenate([np.arange(len(unest)), y])
+    df = pd.concat([unest, df])
+    ax.set_yticks(y, [stratum_name(l) for l in df.label])
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(0, 36)
+    ax.set_ylim(-0.6, len(df) - 0.4)
+    ax.set_xlabel("Approval from Phase 1 (%)")
+    return pd.DataFrame(values)
+
+
 @styled
 def approval_likelihood():
-    """Likelihood of FDA approval from Phase 1 by disease area (a), by modality (b) and by disease class (c), with 95%
-    intervals; a black tick is BIO's estimate for 2011 to 2020 (report.bio), which has none by class. A stratum with
-    too few entities resolved in a phase for an LOA (report.section1) is a row below the others with no bar and no
-    tick, naming the phase and its count of resolved entities."""
+    """Likelihood of FDA approval from Phase 1 by disease area (a), by modality (b) and by disease class (c)
+    (loa_panel)."""
     fig, grid = journal.figure("double", 155 * journal.MM, nrows=2, ncols=2, gridspec_kw={"height_ratios": [15, 9]})
     grid[1, 1].remove()
-    axes = [grid[0, 0], grid[0, 1], grid[1, 0]]
-    values = []
-    for ax, csv, ref, letter in zip(axes, ("loa_by_area.csv", "loa_by_modality.csv", "loa_by_class.csv"),
-                                    (bio.AREA_LOA, bio.MODALITY_LOA, {}), "abc"):
-        all_rows = pd.read_csv(os.path.join(OUT, "section1", csv))
-        df = all_rows.dropna(subset=["loa"]).sort_values("loa")
-        unest = all_rows[all_rows.loa.isna()].sort_values("n_entities")
-        y = np.arange(len(df)) + len(unest)
-        ax.barh(y, df.loa * 100, height=0.62, linewidth=0, color=journal.NEUTRAL)
-        ax.errorbar(df.loa * 100, y, xerr=[(df.loa - df.loa_lo) * 100, (df.loa_hi - df.loa) * 100], fmt="none",
-                    ecolor=journal.INK, elinewidth=0.75, capsize=0)
-        for yi, r in zip(y, df.itertuples()):
-            if r.label in ref:
-                ax.plot([ref[r.label]] * 2, [yi - 0.38, yi + 0.38], color=journal.INK, linewidth=1.5)
-            ax.text(max(r.loa_hi * 100, ref.get(r.label, 0)) + 1.0, yi, f"{r.loa:.1%}", va="center",
-                    fontsize=journal.FLOOR)
-            values.append({"panel": letter, "stratum": r.label, "loa": r.loa, "lo": r.loa_lo, "hi": r.loa_hi,
-                           "bio": ref.get(r.label)})
-        for yi, r in zip(range(len(unest)), unest.itertuples()):
-            phase = next(ph for ph in (3, 2, 1) if getattr(r, f"ph{ph}_n_entities_resolved") < MIN_RESOLVED_ENTITIES)
-            n = getattr(r, f"ph{phase}_n_entities_resolved")
-            ax.text(1.0, yi, f"too few Phase {phase} outcomes ({n} drugs)", va="center",
-                    fontsize=journal.FLOOR)
-            values.append({"panel": letter, "stratum": r.label, "loa": None, "lo": None, "hi": None,
-                           "bio": ref.get(r.label)})
-        y = np.concatenate([np.arange(len(unest)), y])
-        df = pd.concat([unest, df])
-        ax.set_yticks(y, [stratum_name(l) for l in df.label])
-        ax.tick_params(axis="y", length=0)
-        ax.spines["left"].set_visible(False)
-        ax.set_xlim(0, 36)
-        ax.set_ylim(-0.6, len(df) - 0.4)
-        ax.set_xlabel("Approval from Phase 1 (%)")
-    journal.letters(fig, dict(zip("abc", axes)))
-    journal.save(fig, trend_values("approval_likelihood"), pd.DataFrame(values))
+    axes = dict(zip("abc", (grid[0, 0], grid[0, 1], grid[1, 0])))
+    values = [loa_panel(ax, by).assign(panel=letter) for (letter, ax), by in zip(axes.items(), LOA_STRATA)]
+    journal.letters(fig, axes)
+    values = pd.concat(values, ignore_index=True)
+    journal.save(fig, trend_values("approval_likelihood"), values[["panel", *values.columns.drop("panel")]])
 
 
 BY_AREA_LINES = {"g3": "Human genetics", "mouse_genetics": "Mouse genetics"}

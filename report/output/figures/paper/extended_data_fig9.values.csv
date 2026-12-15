@@ -1,0 +1,119 @@
+genetics,status,diseases,panel,family_status,dalys,origin,targets,diseases_approved,dalys_approved,diseases_could,dalys_could,diseases_strong,dalys_strong,could,kind,programs,approved,by
+chromosomal,Never tried,367.0,a,,,,,,,,,,,,,,,
+chromosomal,"Tried, none approved",7.0,a,,,,,,,,,,,,,,,
+chromosomal,"Approved, not solved",2.0,a,,,,,,,,,,,,,,,
+chromosomal,Solved,0.0,a,,,,,,,,,,,,,,,
+mendelian_gene_unknown,Never tried,2000.0,a,,,,,,,,,,,,,,,
+mendelian_gene_unknown,"Tried, none approved",6.0,a,,,,,,,,,,,,,,,
+mendelian_gene_unknown,"Approved, not solved",3.0,a,,,,,,,,,,,,,,,
+mendelian_gene_unknown,Solved,0.0,a,,,,,,,,,,,,,,,
+monogenic,Never tried,5299.0,a,,,,,,,,,,,,,,,
+monogenic,"Tried, none approved",128.0,a,,,,,,,,,,,,,,,
+monogenic,"Approved, not solved",49.0,a,,,,,,,,,,,,,,,
+monogenic,Solved,11.0,a,,,,,,,,,,,,,,,
+mendelian_heterogeneous,Never tried,873.0,a,,,,,,,,,,,,,,,
+mendelian_heterogeneous,"Tried, none approved",92.0,a,,,,,,,,,,,,,,,
+mendelian_heterogeneous,"Approved, not solved",38.0,a,,,,,,,,,,,,,,,
+mendelian_heterogeneous,Solved,5.0,a,,,,,,,,,,,,,,,
+complex_with_monogenic_forms,Never tried,154.0,a,,,,,,,,,,,,,,,
+complex_with_monogenic_forms,"Tried, none approved",68.0,a,,,,,,,,,,,,,,,
+complex_with_monogenic_forms,"Approved, not solved",54.0,a,,,,,,,,,,,,,,,
+complex_with_monogenic_forms,Solved,17.0,a,,,,,,,,,,,,,,,
+complex,Never tried,323.0,a,,,,,,,,,,,,,,,
+complex,"Tried, none approved",90.0,a,,,,,,,,,,,,,,,
+complex,"Approved, not solved",73.0,a,,,,,,,,,,,,,,,
+complex,Solved,17.0,a,,,,,,,,,,,,,,,
+acquired,Never tried,2204.0,a,,,,,,,,,,,,,,,
+acquired,"Tried, none approved",254.0,a,,,,,,,,,,,,,,,
+acquired,"Approved, not solved",143.0,a,,,,,,,,,,,,,,,
+acquired,Solved,19.0,a,,,,,,,,,,,,,,,
+cancer,Never tried,1189.0,a,,,,,,,,,,,,,,,
+cancer,"Tried, none approved",339.0,a,,,,,,,,,,,,,,,
+cancer,"Approved, not solved",204.0,a,,,,,,,,,,,,,,,
+cancer,Solved,0.0,a,,,,,,,,,,,,,,,
+infectious,Never tried,577.0,a,,,,,,,,,,,,,,,
+infectious,"Tried, none approved",101.0,a,,,,,,,,,,,,,,,
+infectious,"Approved, not solved",144.0,a,,,,,,,,,,,,,,,
+infectious,Solved,0.0,a,,,,,,,,,,,,,,,
+acquired,,113.0,b,approved,191387517.41965616,,,,,,,,,,,,,
+acquired,,2008.0,b,never_tried,131665148.5663665,,,,,,,,,,,,,
+acquired,,15.0,b,solved,33600351.747667596,,,,,,,,,,,,,
+acquired,,219.0,b,tried_not_approved,140599408.3119622,,,,,,,,,,,,,
+cancer,,170.0,b,approved,132401572.350777,,,,,,,,,,,,,
+cancer,,1145.0,b,never_tried,30113956.852031097,,,,,,,,,,,,,
+cancer,,291.0,b,tried_not_approved,80279628.24522893,,,,,,,,,,,,,
+chromosomal,,2.0,b,approved,335888.78787878784,,,,,,,,,,,,,
+chromosomal,,366.0,b,never_tried,1314295.6835140511,,,,,,,,,,,,,
+chromosomal,,7.0,b,tried_not_approved,2331213.7923002765,,,,,,,,,,,,,
+complex,,67.0,b,approved,282096802.7244788,,,,,,,,,,,,,
+complex,,306.0,b,never_tried,52666047.932615936,,,,,,,,,,,,,
+complex,,16.0,b,solved,90707777.22603048,,,,,,,,,,,,,
+complex,,81.0,b,tried_not_approved,84833701.11739868,,,,,,,,,,,,,
+complex_with_monogenic_forms,,49.0,b,approved,95643299.3735152,,,,,,,,,,,,,
+complex_with_monogenic_forms,,145.0,b,never_tried,9556992.660426358,,,,,,,,,,,,,
+complex_with_monogenic_forms,,13.0,b,solved,194369184.68845505,,,,,,,,,,,,,
+complex_with_monogenic_forms,,64.0,b,tried_not_approved,31557043.239535693,,,,,,,,,,,,,
+infectious,,132.0,b,approved,566338167.4909858,,,,,,,,,,,,,
+infectious,,529.0,b,never_tried,56176819.3620448,,,,,,,,,,,,,
+infectious,,88.0,b,tried_not_approved,39817241.10037382,,,,,,,,,,,,,
+mendelian_gene_unknown,,3.0,b,approved,15424.023077361995,,,,,,,,,,,,,
+mendelian_gene_unknown,,1928.0,b,never_tried,8209067.308753383,,,,,,,,,,,,,
+mendelian_gene_unknown,,6.0,b,tried_not_approved,37493.45550937886,,,,,,,,,,,,,
+mendelian_heterogeneous,,36.0,b,approved,9670121.303586036,,,,,,,,,,,,,
+mendelian_heterogeneous,,860.0,b,never_tried,9320093.41255752,,,,,,,,,,,,,
+mendelian_heterogeneous,,4.0,b,solved,7737.086820276498,,,,,,,,,,,,,
+mendelian_heterogeneous,,91.0,b,tried_not_approved,4412660.8337409785,,,,,,,,,,,,,
+monogenic,,49.0,b,approved,1721184.3538685243,,,,,,,,,,,,,
+monogenic,,5205.0,b,never_tried,21789712.242902357,,,,,,,,,,,,,
+monogenic,,11.0,b,solved,4880898.662202319,,,,,,,,,,,,,
+monogenic,,125.0,b,tried_not_approved,2144615.060833124,,,,,,,,,,,,,
+,,63.0,c,,180674144.11432207,cell_line_perturbation,126.0,9.0,23055451.62925576,,,,,,,,,
+,,105.0,c,,255192514.7409233,human_genetics,132.0,18.0,12682883.175886184,2735.0,1793055348.8547168,2387.0,1178312489.726781,,,,,
+,,113.0,c,,347749363.1192305,clinical_observation,142.0,18.0,54327077.35187485,,,,,,,,,
+,,93.0,c,,408862092.2110222,human_cell_perturbation,164.0,9.0,25139086.155140627,,,,,,,,,
+,,85.0,c,,518185252.1705944,mouse_genetics,151.0,4.0,49859061.96617697,6020.0,668169459.5925608,,,,,,,
+,,102.0,c,,632173647.0177454,observational_biomarker,155.0,12.0,3456178.969305983,,,,,,,,,
+,,199.0,c,,652199409.7899771,diseased_tissue,584.0,35.0,52234374.10716613,,,,,,,,,
+,,180.0,c,,839887770.468805,earlier_drug_other_disease,271.0,23.0,18304296.380035453,,,,,,,,,
+,,222.0,c,,902062807.6554376,animal_model_pharmacology,535.0,12.0,60916960.36693863,2082.0,2031823443.9505897,,,,,,,
+acquired,,,d,,,,,,,,,,,,disease target,746.0,174.0,target_role
+acquired,,,d,,,,,,,,,,,,general target,2319.0,127.0,target_role
+acquired,,,d,,,,,,,,,,,,no single target,818.0,49.0,target_role
+acquired,,,d,,,,,,,,,,,,pathogen,149.0,21.0,target_role
+acquired,,,d,,,,,,,,,,,,unknown,151.0,0.0,target_role
+cancer,,,d,,,,,,,,,,,,disease target,1958.0,284.0,target_role
+cancer,,,d,,,,,,,,,,,,general target,10459.0,624.0,target_role
+cancer,,,d,,,,,,,,,,,,no single target,1965.0,175.0,target_role
+cancer,,,d,,,,,,,,,,,,pathogen,306.0,5.0,target_role
+cancer,,,d,,,,,,,,,,,,unknown,136.0,0.0,target_role
+chromosomal,,,d,,,,,,,,,,,,disease target,15.0,3.0,target_role
+chromosomal,,,d,,,,,,,,,,,,general target,35.0,1.0,target_role
+chromosomal,,,d,,,,,,,,,,,,no single target,6.0,1.0,target_role
+complex,,,d,,,,,,,,,,,,disease target,1694.0,340.0,target_role
+complex,,,d,,,,,,,,,,,,general target,2801.0,143.0,target_role
+complex,,,d,,,,,,,,,,,,no single target,822.0,28.0,target_role
+complex,,,d,,,,,,,,,,,,pathogen,107.0,11.0,target_role
+complex,,,d,,,,,,,,,,,,unknown,302.0,0.0,target_role
+complex_with_monogenic_forms,,,d,,,,,,,,,,,,disease target,1997.0,411.0,target_role
+complex_with_monogenic_forms,,,d,,,,,,,,,,,,general target,2588.0,135.0,target_role
+complex_with_monogenic_forms,,,d,,,,,,,,,,,,no single target,757.0,24.0,target_role
+complex_with_monogenic_forms,,,d,,,,,,,,,,,,pathogen,154.0,7.0,target_role
+complex_with_monogenic_forms,,,d,,,,,,,,,,,,unknown,328.0,5.0,target_role
+infectious,,,d,,,,,,,,,,,,disease target,39.0,3.0,target_role
+infectious,,,d,,,,,,,,,,,,general target,919.0,49.0,target_role
+infectious,,,d,,,,,,,,,,,,no single target,402.0,10.0,target_role
+infectious,,,d,,,,,,,,,,,,pathogen,3081.0,633.0,target_role
+infectious,,,d,,,,,,,,,,,,unknown,36.0,0.0,target_role
+mendelian_gene_unknown,,,d,,,,,,,,,,,,disease target,4.0,1.0,target_role
+mendelian_gene_unknown,,,d,,,,,,,,,,,,general target,7.0,1.0,target_role
+mendelian_gene_unknown,,,d,,,,,,,,,,,,no single target,4.0,0.0,target_role
+mendelian_heterogeneous,,,d,,,,,,,,,,,,disease target,274.0,57.0,target_role
+mendelian_heterogeneous,,,d,,,,,,,,,,,,general target,244.0,5.0,target_role
+mendelian_heterogeneous,,,d,,,,,,,,,,,,no single target,110.0,3.0,target_role
+mendelian_heterogeneous,,,d,,,,,,,,,,,,pathogen,6.0,0.0,target_role
+mendelian_heterogeneous,,,d,,,,,,,,,,,,unknown,12.0,0.0,target_role
+monogenic,,,d,,,,,,,,,,,,disease target,585.0,113.0,target_role
+monogenic,,,d,,,,,,,,,,,,general target,432.0,7.0,target_role
+monogenic,,,d,,,,,,,,,,,,no single target,171.0,16.0,target_role
+monogenic,,,d,,,,,,,,,,,,pathogen,39.0,2.0,target_role
+monogenic,,,d,,,,,,,,,,,,unknown,14.0,0.0,target_role
