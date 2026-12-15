@@ -1,4 +1,4 @@
-"""How each type of therapy has fared in inherited disease, where the target is known and the drug is the limit.
+"""How each type of therapy has fared in inherited disease, where the target is known.
 
     python -m report.therapy_types
 

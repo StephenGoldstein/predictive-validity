@@ -1,6 +1,7 @@
 """FDA approval sources -> preclin.fda_* tables.
 
     python -m pipeline.fda fetch     # Drugs@FDA, openFDA labels, approval letters -> .cache/fda
+    python -m pipeline.fda fetch --labels / load --labels   # the same for the openFDA labels alone
     python -m pipeline.fda load      # cached files -> preclin.fda_application/_product/_submission/_letter/_label
     python -m pipeline.fda extract   # LLM: approved uses stated in each letter -> preclin.fda_approved_use
     python -m pipeline.fda link      # LLM: each application's principal active ingredients -> preclin.moiety;
@@ -61,14 +62,10 @@ def read_tsv(name: str) -> list[dict[str, str]]:
         return list(csv.DictReader(f, delimiter="\t"))
 
 
-def fetch(_args) -> None:
+def fetch_labels() -> None:
+    """The openFDA label export -> .cache/fda/openfda. The cached label files are one export: a new export replaces
+    every file, and the index naming the export is written only once all of its files are in place."""
     os.makedirs(os.path.join(CACHE, "openfda"), exist_ok=True)
-    zpath = os.path.join(CACHE, "drugsfda.zip")
-    with open(zpath, "wb") as f:
-        f.write(requests.get(DRUGSFDA_URL, headers=HEADERS, timeout=300).content)
-    zipfile.ZipFile(zpath).extractall(os.path.join(CACHE, "drugsfda"))
-    # The cached label files are one export: a new export replaces every file, and the index naming the
-    # export is written only once all of its files are in place.
     index_path = os.path.join(CACHE, "openfda", "label_index.json")
     index = requests.get(OPENFDA_INDEX, timeout=60).json()["results"]["drug"]["label"]
     cached = json.load(open(index_path))["export_date"] if os.path.exists(index_path) else None
@@ -80,6 +77,15 @@ def fetch(_args) -> None:
             os.replace(dest + ".part", dest)
     json.dump(index, open(index_path, "w"))
 
+
+def fetch(args) -> None:
+    fetch_labels()
+    if args.labels:
+        return
+    zpath = os.path.join(CACHE, "drugsfda.zip")
+    with open(zpath, "wb") as f:
+        f.write(requests.get(DRUGSFDA_URL, headers=HEADERS, timeout=300).content)
+    zipfile.ZipFile(zpath).extractall(os.path.join(CACHE, "drugsfda"))
     # Submissions in scope: approved ORIG submissions and efficacy-class supplements of NDA/BLA
     # applications inside WINDOW.
     apps = {r["ApplNo"] for r in read_tsv("Applications.txt") if r["ApplType"] in ("NDA", "BLA")}
@@ -182,13 +188,51 @@ def write_letters(cur, letters: list[tuple], links: list[tuple]) -> None:
           doc_type = EXCLUDED.doc_type""", links)
 
 
-def load(_args) -> None:
+def load_labels(cur) -> int:
+    """The cached label export -> preclin.fda_label: each label of the export that openFDA files under an NDA or BLA
+    number, replacing the stored version of its label set. A label set the export leaves out, or carries without its
+    application number (openFDA drops the number from a newly revised label for a time), keeps its stored version."""
+    index = json.load(open(os.path.join(CACHE, "openfda", "label_index.json")))
+    files = sorted(glob.glob(os.path.join(CACHE, "openfda", "drug-label-*.json.zip")))
+    sha = hashlib.sha256("".join(llm.sha256_file(p) for p in files).encode()).hexdigest()
+    release = llm.register_release(cur, "openfda_drug_label", index["export_date"], OPENFDA_INDEX, sha,
+                                   {"partitions": [os.path.basename(p) for p in files],
+                                    "sha256_of": "concatenated per-partition sha256 hex digests"})
+    labels = []
+    for path in files:
+        with zipfile.ZipFile(path) as zf:
+            for name in zf.namelist():
+                for r in json.loads(zf.read(name))["results"]:
+                    of = r.get("openfda", {})
+                    nums = [a for a in of.get("application_number", []) if a.startswith(("NDA", "BLA"))]
+                    if not nums:
+                        continue
+                    eff = r.get("effective_time")
+                    labels.append((r["set_id"], r["id"], f"{eff[:4]}-{eff[4:6]}-{eff[6:8]}" if eff else None,
+                                   nums, of.get("brand_name", []), of.get("generic_name", []),
+                                   of.get("substance_name", []), of.get("unii", []),
+                                   " ".join(r.get("indications_and_usage", [])) or None, release))
+    execute_values(cur, """INSERT INTO preclin.fda_label
+        (set_id, spl_id, effective_date, application_numbers, brand_names, generic_names,
+         substance_names, unii, indications_text, source_release_id) VALUES %s
+        ON CONFLICT (set_id) DO UPDATE SET spl_id = EXCLUDED.spl_id,
+          effective_date = EXCLUDED.effective_date, application_numbers = EXCLUDED.application_numbers,
+          brand_names = EXCLUDED.brand_names, generic_names = EXCLUDED.generic_names,
+          substance_names = EXCLUDED.substance_names, unii = EXCLUDED.unii,
+          indications_text = EXCLUDED.indications_text, source_release_id = EXCLUDED.source_release_id""",
+        labels)
+    return len(labels)
+
+
+def load(args) -> None:
+    if args.labels:
+        with llm.connect() as conn, conn.cursor() as cur:
+            print(f"labels={load_labels(cur)}")
+            conn.commit()
+        return
     apps = {r["ApplNo"]: r for r in read_tsv("Applications.txt") if r["ApplType"] in ("NDA", "BLA")}
     zip_sha = llm.sha256_file(os.path.join(CACHE, "drugsfda.zip"))
     data_date = max(r["SubmissionStatusDate"][:10] for r in read_tsv("Submissions.txt"))
-    label_index = json.load(open(os.path.join(CACHE, "openfda", "label_index.json")))
-    label_files = sorted(glob.glob(os.path.join(CACHE, "openfda", "drug-label-*.json.zip")))
-    label_sha = hashlib.sha256("".join(llm.sha256_file(p) for p in label_files).encode()).hexdigest()
 
     # Document texts are read (and OCRed) before the connection opens, which would otherwise sit idle.
     sizes, links = {}, {}
@@ -208,10 +252,6 @@ def load(_args) -> None:
     with llm.connect() as conn, conn.cursor() as cur:
         rel_drugsfda = llm.register_release(cur, "fda_drugsfda", data_date, DRUGSFDA_URL, zip_sha,
                                             {"latest_submission_date": data_date})
-        rel_label = llm.register_release(cur, "openfda_drug_label", label_index["export_date"],
-                                         OPENFDA_INDEX, label_sha,
-                                         {"partitions": [os.path.basename(p) for p in label_files],
-                                          "sha256_of": "concatenated per-partition sha256 hex digests"})
 
         execute_values(cur, """INSERT INTO preclin.fda_application
             (appl_no, appl_type, center, sponsor_name, source_release_id) VALUES %s
@@ -237,31 +277,9 @@ def load(_args) -> None:
 
         write_letters(cur, letters, [l for l in links if l[0] in apps])
 
-        labels = []
-        for path in label_files:
-            with zipfile.ZipFile(path) as zf:
-                for name in zf.namelist():
-                    for r in json.loads(zf.read(name))["results"]:
-                        of = r.get("openfda", {})
-                        nums = [a for a in of.get("application_number", []) if a.startswith(("NDA", "BLA"))]
-                        if not nums:
-                            continue
-                        eff = r.get("effective_time")
-                        labels.append((r["set_id"], r["id"], f"{eff[:4]}-{eff[4:6]}-{eff[6:8]}" if eff else None,
-                                       nums, of.get("brand_name", []), of.get("generic_name", []),
-                                       of.get("substance_name", []), of.get("unii", []),
-                                       " ".join(r.get("indications_and_usage", [])) or None, rel_label))
-        execute_values(cur, """INSERT INTO preclin.fda_label
-            (set_id, spl_id, effective_date, application_numbers, brand_names, generic_names,
-             substance_names, unii, indications_text, source_release_id) VALUES %s
-            ON CONFLICT (set_id) DO UPDATE SET spl_id = EXCLUDED.spl_id,
-              effective_date = EXCLUDED.effective_date, application_numbers = EXCLUDED.application_numbers,
-              brand_names = EXCLUDED.brand_names, generic_names = EXCLUDED.generic_names,
-              substance_names = EXCLUDED.substance_names, unii = EXCLUDED.unii,
-              indications_text = EXCLUDED.indications_text, source_release_id = EXCLUDED.source_release_id""",
-            labels)
+        labels = load_labels(cur)
         conn.commit()
-    print(f"applications={len(apps)} letters={len(letters)} letter_links={len(links)} labels={len(labels)}")
+    print(f"applications={len(apps)} letters={len(letters)} letter_links={len(links)} labels={labels}")
 
 
 USE_RULES = """- One entry per distinct disease/population combination approved.
@@ -763,7 +781,10 @@ def main() -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name, fn in [("fetch", fetch), ("load", load), ("extract", extract), ("link", link),
                      ("load-cber", load_cber), ("unlisted", unlisted)]:
-        sub.add_parser(name).set_defaults(fn=fn)
+        p = sub.add_parser(name)
+        p.set_defaults(fn=fn)
+        if name in ("fetch", "load"):
+            p.add_argument("--labels", action="store_true", help="the openFDA labels only")
     args = parser.parse_args()
     args.fn(args)
 

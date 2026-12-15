@@ -476,11 +476,15 @@ def still_running(rows: pd.DataFrame, why: pd.Series) -> pd.DataFrame:
     return out.reset_index()
 
 
-def write_strata(rows: pd.DataFrame) -> None:
-    """loa_by_area.csv and loa_by_modality.csv: one row per disease area and per modality stratum with at least 20
-    entities, with the US-developed columns where those programs number at least 20 entities too."""
+def write_strata(rows: pd.DataFrame, progs: pd.DataFrame) -> None:
+    """loa_by_area.csv, loa_by_modality.csv and loa_by_class.csv: one row per disease area, modality stratum and
+    disease class (preclin.disease_class of the program's disease) with at least 20 entities, with the US-developed
+    columns where those programs number at least 20 entities too."""
+    classes = frame.query("SELECT mondo_id, class FROM preclin.disease_class").set_index("mondo_id")["class"]
+    disease_class = rows.program_id.map(progs.set_index("program_id").mondo_id).map(classes).fillna("unclassified")
     for strata_of, name, skip in ((rows.bio_area, "area", "unmapped"),
-                                  (rows.modality.replace(MODALITY_STRATA), "modality", "unknown")):
+                                  (rows.modality.replace(MODALITY_STRATA), "modality", "unknown"),
+                                  (disease_class, "class", "unclassified")):
         strata = []
         for value, g in rows.groupby(strata_of):
             if value == skip or g.moiety_id.nunique() < 20:
@@ -519,7 +523,7 @@ def main() -> None:
     results.append(summarize(registry[registry.us_site], "registry only, developed in the US"))
     pd.DataFrame(results).to_csv(os.path.join(OUT, "loa_overall.csv"), index=False)
 
-    write_strata(rows)
+    write_strata(rows, progs)
     periods = by_period(rows)
     periods.to_csv(os.path.join(OUT, "loa_by_period.csv"), index=False)
     by_year(rows).to_csv(os.path.join(OUT, "rates_by_entry_year.csv"), index=False)
