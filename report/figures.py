@@ -740,15 +740,16 @@ def fit_label(ax, renderer, text: str, width_px: float, max_lines: int = 3, **kw
     return None
 
 
-def drill_panel(ax, of_all: frozenset = frozenset()) -> pd.DataFrame:
+def drill_panel(ax, of_all: frozenset = frozenset(), gap: float = 1.95) -> pd.DataFrame:
     """Phase 2–3 stops among 2008–2019 entries broken down three times (report.stop_causes.drilldown): by cause, the
     efficacy stops by what the evidence shows about engagement, and the engaged-without-benefit stops by top-level group
     (report.engaged_modes.GROUPS), in the colours of DRILL. A segment too narrow for its label is named in a lane under its bar, which the funnel to
     the next bar leaves clear. Each (bar, segment) in of_all also carries its share of all stops with a Wilson 95%
-    interval, beside its own share where that fits and otherwise under its label."""
+    interval, beside its own share where that fits and otherwise under its label. Bars are 0.8 deep and gap apart,
+    centre to centre."""
     n = json.load(open(os.path.join(OUT, "stop_causes", "numbers.json")))["drilldown"]
     fig = ax.figure
-    height, lane, gap, pad = 0.8, 0.42, 1.95, 0.008
+    height, lane, pad = 0.8, 0.42, 0.008
     ax.set_xlim(-0.01, 1.01)
     ax.set_ylim(-(len(DRILL) - 1) * gap - height / 2 - lane, height / 2 + 0.45)
     ax.axis("off")

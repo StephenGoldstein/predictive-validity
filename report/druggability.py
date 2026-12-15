@@ -30,12 +30,14 @@ from __future__ import annotations
 import json
 import os
 import urllib.request
+import xml.etree.ElementTree as ET
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import statsmodels.formula.api as smf
 
 from pipeline.disease_burden import causes
 from pipeline.disease_genetics import DESCENDANTS_SQL
@@ -49,6 +51,22 @@ from report.figures import styled
 from report.gene_discovery import GENE_FOUND, table, wilson
 
 OUT = os.path.join(frame.REPO, "report", "output", "druggability")
+# WHO Global Health Estimates 2021, DALYs by cause and World Bank income group (both sexes, all ages, 2021), the
+# causes of pipeline.disease_burden GHE_FILE: from ghe2021_daly_wbincome_new.xlsx (sheets LI, LMI, UMI, HI 2021,
+# column "Both sexes, Total (all ages)"), downloaded 2026-12-12; each income group sums to its all-cause DALYs
+INCOME_FILE = os.path.join(frame.REPO, "pipeline", "data", "ghe2021_daly_income.csv")
+# Orphanet's prevalence estimates (Orphadata product 9), each disorder's validated estimates
+ORPHA_PREV_URL = "https://www.orphadata.com/data/xml/en_product9_prev.xml"
+# Orphanet prevalence classes, rarest first; a disorder known only from cases or families counts in the rarest
+PREVALENCE = ["<1 / 1 000 000", "1-9 / 1 000 000", "1-9 / 100 000", "1-5 / 10 000", "6-9 / 10 000", ">1 / 1000"]
+# Which of a disorder's estimates to take: point prevalence before birth prevalence, incidence and the rest, and
+# worldwide before European before any other region
+PREVALENCE_TYPES = ["Point prevalence", "Birth prevalence", "Annual incidence", "Lifetime Prevalence",
+                    "Cases/families"]
+ORPHA_XREFS_SQL = """SELECT term_id AS mondo_id, xref_id FROM preclin.ontology_xref
+                     WHERE ontology = 'MONDO' AND equivalent AND xref_id LIKE 'Orphanet:%%'"""
+FIRST_INDUSTRY_SQL = """SELECT mondo_id, min(first_industry_start) AS first_industry FROM preclin.dev_program
+                        WHERE mondo_id IS NOT NULL AND first_industry_start IS NOT NULL GROUP BY 1"""
 STOPS = os.path.join(frame.REPO, "report", "output", "stop_causes", "programs.csv")
 COHORT = os.path.join(frame.REPO, "report", "output", "section1", "phase_cohort_rows.csv")
 CLASS_SQL = """SELECT symbol, ensembl_id, family, location, pocket_score, disordered_fraction, max_ntpm,
@@ -238,13 +256,82 @@ def disease_need(mechanism: str, secreted: bool) -> str:
     return "unknown"
 
 
-def burden() -> pd.DataFrame:
+def orphanet_prevalence(xml: str) -> pd.DataFrame:
+    """Each Orphanet disorder's prevalence class (PREVALENCE) from its validated estimates, the first by
+    PREVALENCE_TYPES and then worldwide, European, other: xref_id (Orphanet:<code>), prevalence."""
+    rows = []
+    for d in ET.fromstring(xml).iter("Disorder"):
+        best = None
+        for p in d.iter("Prevalence"):
+            kind = p.findtext("PrevalenceType/Name")
+            cls = PREVALENCE[0] if kind == "Cases/families" else p.findtext("PrevalenceClass/Name")
+            if p.findtext("PrevalenceValidationStatus/Name") != "Validated" or cls not in PREVALENCE:
+                continue
+            geo = p.findtext("PrevalenceGeographic/Name")
+            key = (PREVALENCE_TYPES.index(kind) if kind in PREVALENCE_TYPES else len(PREVALENCE_TYPES),
+                   0 if geo == "Worldwide" else 1 if geo == "Europe" else 2)
+            if best is None or key < best[0]:
+                best = (key, cls)
+        if best:
+            rows.append({"xref_id": f"Orphanet:{d.findtext('OrphaCode')}", "prevalence": best[1]})
+    return pd.DataFrame(rows)
+
+
+def burden(tb: pd.DataFrame) -> pd.DataFrame:
     """Every distinct disease placed under a GHE cause (report.disease_burden distinct_terms, dalys_of) with its class,
-    whether a drug program has reached it, and its DALYs, for the burden bars of Fig. 4b."""
+    whether a drug program (tried), an industry-sponsored one (industry, from report.gene_discovery table tb) and an
+    approved drug have reached it, its DALYs and the share of its cause's DALYs that fall in high-income countries
+    (INCOME_FILE; a disease takes its cause's share), the Orphanet prevalence class of the disease itself
+    (orphanet_prevalence over equivalent MONDO cross-references; the most common class when several map) and the year
+    of its first industry trial (the disease or a narrower term under it)."""
     t = distinct_terms()
-    dalys = dalys_of(t, causes())
+    c = causes()
+    dalys = dalys_of(t, c)
     t = t[t.mondo_id.isin(dalys.index)]
-    return t[["mondo_id", "genetics", "tried", "approved"]].assign(dalys=t.mondo_id.map(dalys))
+    inc = c.merge(pd.read_csv(INCOME_FILE), on="code")
+    high = inc.set_index("code").pipe(lambda x: x.high / x.dalys)
+    with urllib.request.urlopen(ORPHA_PREV_URL, timeout=300) as r:
+        prev = orphanet_prevalence(r.read())
+    m = prev.merge(frame.query(ORPHA_XREFS_SQL), on="xref_id")
+    m = m[m.mondo_id.isin(t.mondo_id)].assign(rank=lambda x: x.prevalence.map(PREVALENCE.index))
+    prevalence = m.sort_values("rank").drop_duplicates("mondo_id", keep="last").set_index("mondo_id").prevalence
+    f = frame.query(FIRST_INDUSTRY_SQL)
+    to = distinct_of(set(f.mondo_id), set(t.mondo_id), frame.query(DESCENDANTS_SQL))
+    first = pd.to_datetime(f.assign(d=f.mondo_id.map(to)).dropna(subset=["d"]).groupby("d").first_industry.min()).dt.year
+    out = t[["mondo_id", "genetics", "tried", "approved"]].assign(
+        industry=t.mondo_id.map(tb.set_index("mondo_id").industry).fillna(False).astype(bool),
+        dalys=t.mondo_id.map(dalys), high_share=t.code.map(high), prevalence=t.mondo_id.map(prevalence),
+        first_industry=t.mondo_id.map(first))
+    return out
+
+
+def market(b: pd.DataFrame) -> dict:
+    """How whether a disease was tried follows its market (burden(): every distinct disease with a burden placed): the
+    odds ratio of a drug program per tenfold rise in the high-income share of its burden at the same global burden
+    (logistic, log10 DALYs and log10 high-income share), pooled and within each class with at least 20 tried; the share
+    tried by Orphanet prevalence class, and the odds ratio for a known causal gene at the same class; and, by the
+    period of a disease's first industry trial from 2008, the share carrying under 10,000 DALYs and with a known gene."""
+    x = b.assign(y=b.tried.astype(int), lg=np.log10(b.dalys + 1), lshare=np.log10(b.high_share.clip(1e-4)))
+
+    def ratio(m) -> list[float]:
+        lo, hi = np.exp(m.conf_int().loc["lshare"])
+        return [float(np.exp(m.params.lshare)), float(lo), float(hi)]
+    out = {"high_income_or": ratio(smf.logit("y ~ lg + lshare", x).fit(disp=0)),
+           "high_income_or_by_class": {g: ratio(smf.logit("y ~ lg + lshare", s).fit(disp=0))
+                                       for g, s in x.groupby("genetics") if s.y.sum() >= 20},
+           "median_high_share": float(x.high_share.median())}
+    p = x.dropna(subset=["prevalence"]).assign(known=lambda d: d.genetics.isin(GENE_FOUND).astype(int))
+    out["by_prevalence"] = {k: {"diseases": int(len(s)), "tried": float(s.y.mean())}
+                            for k, s in p.groupby("prevalence")}
+    m = smf.logit("y ~ C(prevalence) + known", p).fit(disp=0)
+    lo, hi = np.exp(m.conf_int().loc["known"])
+    out["known_gene_or_at_prevalence"] = [float(np.exp(m.params.known)), float(lo), float(hi)]
+    f = x[x.first_industry.between(2008, 2023)]
+    out["first_industry_trend"] = {
+        f"{a}-{a + 3}": {"diseases": int(len(s)), "under_10k": float(s.dalys.lt(1e4).mean()),
+                         "known_gene": float(s.genetics.isin(GENE_FOUND).mean())}
+        for a in (2008, 2012, 2016, 2020) for s in [f[f.first_industry.between(a, a + 3)]]}
+    return out
 
 
 def diseases(c: pd.DataFrame) -> pd.DataFrame:
@@ -597,11 +684,13 @@ def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     g = genes()
     s = programs(g)
-    d = diseases(table())
+    tb = table()
+    d = diseases(tb)
     g.to_csv(os.path.join(OUT, "genes.csv"), index=False)
     s.to_csv(os.path.join(OUT, "programs.csv"), index=False)
     d.to_csv(os.path.join(OUT, "diseases.csv"), index=False)
-    burden().to_csv(os.path.join(OUT, "burden.csv"), index=False)
+    b = burden(tb)
+    b.to_csv(os.path.join(OUT, "burden.csv"), index=False)
     n = {"genes": len(g), "mendelian_genes": int(g.mendelian.sum()), "target_genes": int(g.target.sum()),
          "programs": len(s), "fate": s.fate.value_counts().to_dict(),
          "fate_by": {col: pd.crosstab(s[col], s.fate, normalize="index").round(4).to_dict(orient="index")
@@ -609,6 +698,7 @@ def main() -> None:
          "programs_by": {col: s[col].value_counts().to_dict() for _, col, _ in AXES},
          "diseases": len(d), "no_curated_gene": int(d.genes.eq(0).sum()), "one_gene": int(d.genes.eq(1).sum()),
          "mechanism": d.mechanism.value_counts().to_dict(),
+         "market": market(b),
          "by_need": d.groupby("need").agg(diseases=("tried", "size"), tried=("tried", "mean"),
                                           approved=("approved", "mean")).to_dict(orient="index"),
          "one_gene_by_mechanism": d[d.genes.eq(1)].groupby("mechanism").agg(
