@@ -106,18 +106,31 @@ def failure_counts(cause: dict, engagement: dict, mode: dict) -> list[int]:
             cause["positive_not_advanced"], cause["operational"], cause["unknown"]]
 
 
-def class_stops_panel(ax) -> pd.DataFrame:
-    """Every Phase 2 and 3 stop of all classes, then of each of figures.CLASS_ROWS, as one 100% bar split by
-    FAILURE_SEGMENTS (report.stop_causes numbers.json drilldown and by_class.csv), families labelled over the top bar
+AREA_MIN_STOPS = 50  # disease areas drawn in the stops-by-area figure, as figures.CLASS_ROWS for classes
+
+
+def stratum_rows(by: str, t: pd.DataFrame) -> dict[str, str]:
+    """The strata stops_panel draws for `by`, keyed to their names: figures.CLASS_ROWS for classes; for areas, every
+    area but other with at least AREA_MIN_STOPS stops, most stops first."""
+    if by == "class":
+        return figures.CLASS_ROWS
+    stops = t.groupby("area").stops.first().drop("other", errors="ignore").sort_values(ascending=False)
+    return {a: figures.stratum_name(a) for a in stops[stops >= AREA_MIN_STOPS].index}
+
+
+def stops_panel(ax, by: str = "class") -> pd.DataFrame:
+    """Every Phase 2 and 3 stop, then the stops of each disease class or area (stratum_rows), as one 100% bar split by
+    FAILURE_SEGMENTS (report.stop_causes numbers.json drilldown and by_<by>.csv), families labelled over the top bar
     and stops at right."""
     d = json.load(open(os.path.join(OUT, "stop_causes", "numbers.json")))["drilldown"]
-    t = pd.read_csv(os.path.join(OUT, "stop_causes", "by_class.csv"))
+    t = pd.read_csv(os.path.join(OUT, "stop_causes", f"by_{by}.csv"))
     n_of = lambda part: {k: v["n"] for k, v in part.items() if isinstance(v, dict) and "n" in v}
-    rows = [("All classes", d["stops"], failure_counts(n_of(d["shown"]), n_of(d["efficacy"]), n_of(d["engaged"])))]
-    for c, name in figures.CLASS_ROWS.items():
-        x = t[t["class"].eq(c)]
-        by = {bar: x[x.bar.eq(bar)].set_index("level").n for bar in ("cause", "engagement", "mode")}
-        rows.append((name, int(x.stops.iloc[0]), failure_counts(by["cause"], by["engagement"], by["mode"])))
+    rows = [(f"All {'classes' if by == 'class' else 'areas'}", d["stops"],
+             failure_counts(n_of(d["shown"]), n_of(d["efficacy"]), n_of(d["engaged"])))]
+    for c, name in stratum_rows(by, t).items():
+        x = t[t[by].eq(c)]
+        part = {bar: x[x.bar.eq(bar)].set_index("level").n for bar in ("cause", "engagement", "mode")}
+        rows.append((name, int(x.stops.iloc[0]), failure_counts(part["cause"], part["engagement"], part["mode"])))
     ys = [0.0] + [-i - 0.35 for i in range(1, len(rows))]
     values = []
     for (name, n, ks), y in zip(rows, ys):
@@ -129,7 +142,7 @@ def class_stops_panel(ax) -> pd.DataFrame:
             if w >= 6:
                 ax.text(left + w / 2, y, f"{w:.0f}", ha="center", va="center", fontsize=journal.FLOOR,
                         color="white" if color in DARK_SEGMENTS else journal.INK)
-            values.append({"class": name, "segment": label, "stops": int(k), "share": k / n})
+            values.append({by: name, "segment": label, "stops": int(k), "share": k / n})
             left += w
         ax.text(101, y, f"{n:,}", va="center", fontsize=journal.FLOOR)
     edges = np.cumsum([0] + [k / rows[0][1] * 100 for k in rows[0][2]])
@@ -142,7 +155,7 @@ def class_stops_panel(ax) -> pd.DataFrame:
     ax.set_xlim(0, 100)
     ax.set_ylim(ys[-1] - 0.5, 0.5)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax.set_xlabel("Share of the class's Phase 2 and 3 stops (stops at right)")
+    ax.set_xlabel(f"Share of the {by}'s Phase 2 and 3 stops (stops at right)")
     patch = lambda label, color, hatched: matplotlib.patches.Patch(
         facecolor=color, hatch="////" if hatched else None, edgecolor="white", label=label)
     blank = matplotlib.patches.Patch(color="none", label="")
@@ -190,13 +203,13 @@ def phase_stops_panel(ax) -> pd.DataFrame:
 def fig1():
     """Why programs fail: (a) every stop of each phase by cause (phase_stops_panel), then the Phase 2 and 3 stop
     drill-down (figures.drill_panel), its scientific causes also given as shares of all stops (OF_ALL); (b) every
-    stop of each disease class by failure mode (class_stops_panel)."""
+    stop of each disease class by failure mode (stops_panel)."""
     fig = new(215)
     p = panels(fig, [["a"], ["b"]], height_ratios=[1.3, 0.85])
     top, drill = p["a"].subplots(2, 1, height_ratios=[0.3, 1])
     parts = {"a": pd.concat([phase_stops_panel(top).assign(bar="by_phase"), figures.drill_panel(drill, OF_ALL)],
                             ignore_index=True),
-             "b": class_stops_panel(p["b"].subplots())}
+             "b": stops_panel(p["b"].subplots())}
     journal.letters(fig, p)
     save(fig, 1, parts)
 
@@ -874,10 +887,18 @@ def supplementary_map():
     journal.save(fig, save_as, pd.concat([v.assign(panel=k) for k, v in parts.items()], ignore_index=True))
 
 
+@styled
+def supplementary_area_stops():
+    """Supplementary: Fig. 1b by disease area, every stop of each area with at least AREA_MIN_STOPS stops by failure
+    mode (stops_panel)."""
+    fig, ax = journal.figure("double", 112 * journal.MM)
+    journal.save(fig, os.path.join(PAPER, "supplementary_area_stops"), stops_panel(ax, "area"))
+
+
 def main():
     for draw in (fig1, fig2, fig3, fig4, extended_entry, extended_six_year, extended_atlas,
                  extended_burden_route, extended_target_role, supplementary_map, supplementary_phases, table1,
-                 extended_therapy_types):
+                 extended_therapy_types, supplementary_area_stops):
         draw()
 
 

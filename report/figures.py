@@ -221,21 +221,21 @@ def stop_causes_by_phase():
 
 @styled
 def approval_likelihood():
-    """Likelihood of FDA approval from Phase 1 by disease area (a) and by modality (b), with 95% intervals; a black
-    tick is BIO's estimate for 2011 to 2020 (report.bio). The highest stratum of each panel is blue. A stratum with
-    too few entities resolved in a phase for an LOA (report.section1) is a row below the others with no bar, naming
-    the phase and its count of resolved entities."""
-    fig, axes = journal.figure("double", 105 * journal.MM, ncols=2)
+    """Likelihood of FDA approval from Phase 1 by disease area (a), by modality (b) and by disease class (c), with 95%
+    intervals; a black tick is BIO's estimate for 2011 to 2020 (report.bio), which has none by class. A stratum with
+    too few entities resolved in a phase for an LOA (report.section1) is a row below the others with no bar and no
+    tick, naming the phase and its count of resolved entities."""
+    fig, grid = journal.figure("double", 155 * journal.MM, nrows=2, ncols=2, gridspec_kw={"height_ratios": [15, 9]})
+    grid[1, 1].remove()
+    axes = [grid[0, 0], grid[0, 1], grid[1, 0]]
     values = []
-    for ax, csv, ref, letter in zip(axes, ("loa_by_area.csv", "loa_by_modality.csv"), (bio.AREA_LOA, bio.MODALITY_LOA),
-                                    "ab"):
+    for ax, csv, ref, letter in zip(axes, ("loa_by_area.csv", "loa_by_modality.csv", "loa_by_class.csv"),
+                                    (bio.AREA_LOA, bio.MODALITY_LOA, {}), "abc"):
         all_rows = pd.read_csv(os.path.join(OUT, "section1", csv))
         df = all_rows.dropna(subset=["loa"]).sort_values("loa")
         unest = all_rows[all_rows.loa.isna()].sort_values("n_entities")
         y = np.arange(len(df)) + len(unest)
-        top = df.loa.idxmax()
-        ax.barh(y, df.loa * 100, height=0.62, linewidth=0,
-                color=[journal.BLUE if i == top else journal.NEUTRAL for i in df.index])
+        ax.barh(y, df.loa * 100, height=0.62, linewidth=0, color=journal.NEUTRAL)
         ax.errorbar(df.loa * 100, y, xerr=[(df.loa - df.loa_lo) * 100, (df.loa_hi - df.loa) * 100], fmt="none",
                     ecolor=journal.INK, elinewidth=0.75, capsize=0)
         for yi, r in zip(y, df.itertuples()):
@@ -247,10 +247,8 @@ def approval_likelihood():
                            "bio": ref.get(r.label)})
         for yi, r in zip(range(len(unest)), unest.itertuples()):
             phase = next(ph for ph in (3, 2, 1) if getattr(r, f"ph{ph}_n_entities_resolved") < MIN_RESOLVED_ENTITIES)
-            if r.label in ref:
-                ax.plot([ref[r.label]] * 2, [yi - 0.38, yi + 0.38], color=journal.INK, linewidth=1.5)
             n = getattr(r, f"ph{phase}_n_entities_resolved")
-            ax.text(ref.get(r.label, 0) + 1.0, yi, f"too few Phase {phase} outcomes ({n} drugs)", va="center",
+            ax.text(1.0, yi, f"too few Phase {phase} outcomes ({n} drugs)", va="center",
                     fontsize=journal.FLOOR)
             values.append({"panel": letter, "stratum": r.label, "loa": None, "lo": None, "hi": None,
                            "bio": ref.get(r.label)})
@@ -262,7 +260,7 @@ def approval_likelihood():
         ax.set_xlim(0, 36)
         ax.set_ylim(-0.6, len(df) - 0.4)
         ax.set_xlabel("Approval from Phase 1 (%)")
-    journal.letters(fig, dict(zip("ab", axes)))
+    journal.letters(fig, dict(zip("abc", axes)))
     journal.save(fig, trend_values("approval_likelihood"), pd.DataFrame(values))
 
 
@@ -1736,74 +1734,65 @@ def routes_forest(t: pd.DataFrame, stem: str) -> None:
                 textcoords="offset points", va="top", fontsize=journal.FLOOR)
     journal.save(fig, trend_values(stem), pd.DataFrame(values))
 
-ROUTE_STRATA = (("route_contrasts_by_class.csv", "class"), ("route_contrasts_by_area.csv", "area"))
-
-
-GRID_COLS = 3
+ROUTE_STRATA_TITLES = (("route_contrasts_by_class.csv", "Disease class"), ("route_contrasts_by_area.csv", "Disease area"))
 
 
 @styled
-def target_origin_routes_grid(name: str, kind: str):
-    """routes_forest within each stratum of `name` (report.target_origin route_contrasts_by_class or _by_area) as one
-    figure of small panels, GRID_COLS across, every panel with the same rows on a shared axis and the
-    origin names in the first column: the unadjusted risk ratio of approval (blue) and of a not-causal stop
-    (vermilion), filled where the 95% range excludes 1, an arrowhead where it runs past the axis. Strata with no
-    estimable route are left out."""
-    # rows, top to bottom: the pooled genetic routes, then the origins in the order and groups of FRAMEWORK_GROUPS
-    GRID_ROUTES = ["genetics", *(o for _, origins in FRAMEWORK_GROUPS for o in origins)]
-    t = pd.read_csv(os.path.join(OUT, "target_origin", name))
-    strata = [(st, g) for st, g in sorted(t.groupby("stratum"), key=stratum_order)
-              if st not in ("unmapped", "other") and g.rr.notna().any()]
-    rows = int(np.ceil(len(strata) / GRID_COLS))
-    fig, axes = journal.figure("double", (rows * 58 + 14) * journal.MM, nrows=rows, ncols=GRID_COLS, sharex=True,
-                               sharey=True, squeeze=False)
-    fig.get_layout_engine().set(h_pad=0.2)  # room above each row for its panel letters
-    lim = np.log2(ROUTE_LIM)
-    names = {"genetics": "Genetics, pooled", **SHORT_NAMES}
-    colors = {"approved": journal.BLUE, "mode_not_causal": journal.VERMILION}
-    for i, ax in enumerate(axes.flat):
-        if i >= len(strata):
-            ax.set_visible(False)
-            continue
-        stratum, g = strata[i]
-        g = g.set_index(["route", "outcome"])
-        for y, route in enumerate(GRID_ROUTES):
-            for j, (outcome, color) in enumerate(colors.items()):
-                if (route, outcome) not in g.index or pd.isna(g.loc[(route, outcome), "rr"]):
+def target_origin_routes_matrix():
+    """The approval ratio of each route (rows: the origins of FRAMEWORK_GROUPS, as in Fig. 2) within
+    each disease class and each disease area (columns; report.target_origin route_contrasts_by_class and _by_area),
+    strata with no estimable route left out: the unadjusted risk ratio as text on a cell shaded blue above 1 and
+    vermilion below it, by how far from 1 on a log scale (unshaded where it rounds to 1.00), bold and outlined where its
+    95% range excludes 1; blank where too few targets came from the route to estimate."""
+    MATRIX_ROUTES = [o for _, origins in FRAMEWORK_GROUPS for o in origins]  # rows, top to bottom, as in Fig. 2
+    blocks = []
+    for name, title in ROUTE_STRATA_TITLES:
+        t = pd.read_csv(os.path.join(OUT, "target_origin", name))
+        t = t[t.outcome.eq("approved") & ~t.stratum.isin(["unmapped", "other"])]
+        strata = [st for st, g in sorted(t.groupby("stratum"), key=stratum_order) if g.rr.notna().any()]
+        blocks.append((title, t, strata))
+    fig, ax = journal.figure("double", (len(MATRIX_ROUTES) * 6.2 + 40) * journal.MM)
+    lim, x, values = np.log2(4), 0, []
+    for title, t, strata in blocks:
+        ax.text(x + len(strata) / 2 - 0.5, -5.6, title, ha="center", va="bottom", fontsize=journal.BASE,
+                fontweight="bold")
+        ax.plot([x - 0.4, x + len(strata) - 0.6], [-5.45, -5.45], color=journal.INK, linewidth=0.5)
+        for st in strata:
+            ax.text(x, -0.65, stratum_name(st), rotation=90, ha="center", va="bottom", fontsize=journal.FLOOR)
+            g = t[t.stratum.eq(st)].set_index("route")
+            for y, route in enumerate(MATRIX_ROUTES):
+                r = g.loc[route] if route in g.index else None
+                if r is None or pd.isna(r.rr):
+                    ax.add_patch(matplotlib.patches.Rectangle((x - 0.5, y - 0.5), 1, 1, color="white"))
                     continue
-                r = g.loc[(route, outcome)]
-                yo = -y + (0.16 if j == 0 else -0.16)
-                ax.plot([np.log2(max(r.lo, ROUTE_LIM[0])), np.log2(min(r.hi, ROUTE_LIM[1]))], [yo, yo],
-                        color=color, linewidth=0.75)
-                for end, beyond, mark in ((lim[0], r.lo < ROUTE_LIM[0], "<"), (lim[1], r.hi > ROUTE_LIM[1], ">")):
-                    if beyond:
-                        ax.plot(end, yo, mark, markersize=2.5, color=color, clip_on=False)
-                ax.plot(np.log2(r.rr), yo, "o", markersize=3, color=color, markeredgewidth=0.75,
-                        markerfacecolor=color if (r.lo > 1 or r.hi < 1) else "white")
-        ax.axvline(0, color=journal.INK, linewidth=0.5)
-        ax.axhspan(-0.5, 0.5, color=journal.LIGHT, linewidth=0, zorder=0)
-        ax.set_title(f"{stratum_name(stratum)} ({int(g.stratum_entries.iloc[0]):,})", loc="left",
-                     fontsize=journal.FLOOR, fontweight="bold", pad=3)
-        ax.tick_params(axis="y", length=0)
-        ax.spines["left"].set_visible(False)
-    ticks = [0.25, 0.5, 1, 2, 4]
-    for ax in axes.flat:
-        ax.tick_params(axis="x", labelbottom=True)
-        ax.set_xlim(*lim)
-        ax.set_xticks(np.log2(ticks), [f"{x:g}" for x in ticks])
-        ax.set_ylim(-len(GRID_ROUTES) + 0.5, 0.6)
-        ax.set_yticks([-y for y in range(len(GRID_ROUTES))], [names[r] for r in GRID_ROUTES])
-    fig.supxlabel("Unadjusted risk ratio against targets chosen any other way, within the stratum (entries in brackets)",
-                  fontsize=journal.BASE)
-    fig.legend(handles=[matplotlib.lines.Line2D([], [], color=c, marker="o", markersize=3, linewidth=0.75, label=l)
-                        for l, c in ROUTE_OUTCOMES.values()],
-               loc="outside upper center", ncols=2, fontsize=journal.FLOOR, frameon=False)
-    journal.letters(fig, dict(zip("abcdefghijklmnop", [ax for ax in axes.flat if ax.get_visible()])))
-    journal.save(fig, trend_values(f"target_origin_routes_{kind}_grid"), t)
+                clear = r.lo > 1 or r.hi < 1
+                shade = 0.0 if f"{r.rr:.2f}" == "1.00" else min(abs(np.log2(r.rr)) / lim, 1)
+                color = journal.BLUE if r.rr > 1 else journal.VERMILION
+                ax.add_patch(matplotlib.patches.Rectangle((x - 0.47, y - 0.47), 0.94, 0.94, facecolor=color,
+                                                          alpha=0.12 + 0.55 * shade, linewidth=0))
+                if clear:
+                    ax.add_patch(matplotlib.patches.Rectangle((x - 0.47, y - 0.47), 0.94, 0.94, fill=False,
+                                                              edgecolor=journal.INK, linewidth=0.8))
+                ax.text(x, y, f"{r.rr:.2f}", ha="center", va="center", fontsize=journal.FLOOR,
+                        fontweight="bold" if clear else "normal")
+                values.append({"stratum_kind": title, "stratum": st, "route": route, "rr": r.rr, "lo": r.lo,
+                               "hi": r.hi, "entries": r.exposed_entries})
+            x += 1
+        x += 0.6
+    ax.set_yticks(range(len(MATRIX_ROUTES)), [SHORT_NAMES[r] for r in MATRIX_ROUTES])
+    ax.set_xlim(-0.6, x - 0.5)
+    ax.set_ylim(len(MATRIX_ROUTES) - 0.5, -6.0)
+    ax.set_xticks([])
+    ax.tick_params(axis="y", length=0)
+    for side in ("top", "right", "bottom", "left"):
+        ax.spines[side].set_visible(False)
+    journal.save(fig, trend_values("target_origin_routes_matrix"), pd.DataFrame(values))
 
 
 STRATUM_NAMES = {**render.STRATUM_NAMES, **CLASS_NAMES, "grouping": "Disease groupings",
-                 "hematology": "Haematology"}  # the paper's British spelling
+                 "hematology": "Haematology",  # the paper's British spelling
+                 "oncology": "Cancer"}  # the area named as the class is: the class's diseases, its groupings and the
+                                        # inherited cancer syndromes
 
 
 def stratum_order(group: tuple[str, pd.DataFrame]) -> tuple[int, int]:
@@ -1818,70 +1807,6 @@ def stratum_name(stratum: str) -> str:
     """A disease class by its outlook-figure name, a modality or disease area by its report name or its own name in
     sentence case."""
     return STRATUM_NAMES.get(stratum, stratum.replace("_", " ").capitalize())
-STRATUM_ROUTE = "genetics"
-
-
-@styled
-def target_origin_routes_strata():
-    """The pooled genetics row of target_origin_routes within each disease class (route_contrasts_by_class.csv) and
-    each disease area (route_contrasts_by_area.csv): the unadjusted risk ratio of approval and of a not-causal stop for
-    entries whose target came from human or tumour genetics against every other settled origin, in the stratum. A
-    filled mark's 95% range excludes 1; a stratum without an estimate (too few genetic targets or no events in an arm)
-    is named with its genetic entries."""
-    blocks = [("By disease class", pd.read_csv(os.path.join(OUT, "target_origin", "route_contrasts_by_class.csv"))),
-              ("By disease area", pd.read_csv(os.path.join(OUT, "target_origin", "route_contrasts_by_area.csv")))]
-    colors = {"approved": journal.BLUE, "mode_not_causal": journal.VERMILION}
-    lim = np.log2(ROUTE_LIM)
-    rows, y = [], 0.0
-    for title, t in blocks:
-        t = t[t.route.eq(STRATUM_ROUTE) & ~t.stratum.isin(["unmapped", "other"])]
-        rows.append((y, title, None))
-        y -= 1
-        for stratum, g in sorted(t.groupby("stratum"), key=stratum_order):
-            rows.append((y, stratum_name(stratum), g.set_index("outcome")))
-            y -= 1
-        y -= 0.4
-    fig, ax = journal.figure("double", (0.36 * len(rows) + 1.3) * 25.4 * journal.MM)
-    for yi, label, g in rows:
-        if g is None:
-            continue
-        n = int(g.exposed_entries.iloc[0]) if g.exposed_entries.notna().any() else 0
-        if g.rr.isna().all():
-            ax.text(lim[0] + 0.05, yi, f"too few genetic targets to estimate ({n} entr{'y' if n == 1 else 'ies'})", va="center",
-                    fontsize=journal.FLOOR)
-        for j, (outcome, color) in enumerate(colors.items()):
-            r = g.loc[outcome]
-            if pd.isna(r.rr):
-                continue
-            yo = yi + (0.15 if j == 0 else -0.15)
-            ax.plot([np.log2(max(r.lo, ROUTE_LIM[0])), np.log2(min(r.hi, ROUTE_LIM[1]))], [yo, yo], color=color,
-                    linewidth=1.0)
-            for end, beyond, mark in ((lim[0], r.lo < ROUTE_LIM[0], "<"), (lim[1], r.hi > ROUTE_LIM[1], ">")):
-                if beyond:
-                    ax.plot(end, yo, mark, markersize=3.5, color=color, clip_on=False)
-            clear = r.lo > 1 or r.hi < 1
-            ax.plot(np.log2(r.rr), yo, "o", markersize=4, color=color, markeredgewidth=0.9,
-                    markerfacecolor=color if clear else "white")
-        if g.rr.notna().any():
-            ax.text(lim[1] + 0.1, yi, f"n={n}", va="center", fontsize=journal.FLOOR)
-    ax.set_yticks([yi for yi, *_ in rows], [label for _, label, _ in rows])
-    for tick, (_, _, g) in zip(ax.get_yticklabels(), rows):
-        if g is None:
-            tick.set_fontweight("bold")
-    ax.tick_params(axis="y", length=0)
-    ax.spines["left"].set_visible(False)
-    ax.axvline(0, color=journal.INK, linewidth=0.75)
-    ticks = [0.25, 0.5, 1, 2, 4]
-    ax.set_xticks(np.log2(ticks), [f"{x:g}×" for x in ticks])
-    ax.set_xlim(*lim)
-    ax.set_ylim(rows[-1][0] - 0.6, 0.6)
-    ax.set_xlabel("Genetic origin against any other origin, within the stratum (unadjusted risk ratio, 95% range)")
-    ax.legend(handles=[matplotlib.lines.Line2D([], [], color=c, marker="o", markersize=4, linewidth=1.0, label=l)
-                       for l, c in ROUTE_OUTCOMES.values()],
-              loc="upper right", fontsize=journal.FLOOR, frameon=False)
-    journal.save(fig, trend_values("target_origin_routes_strata"),
-                 pd.concat([t.assign(block=title) for title, t in blocks]))
-
 
 
 # The origins of the evidence-framework figure, grouped by what the evidence tests about the target-disease link
@@ -2174,9 +2099,7 @@ def main():
     if os.path.exists(os.path.join(OUT, "target_origin", "route_contrasts.csv")):
         target_origin_routes()
     if os.path.exists(os.path.join(OUT, "target_origin", "route_contrasts_by_class.csv")):
-        target_origin_routes_strata()
-        for name, kind in ROUTE_STRATA:
-            target_origin_routes_grid(name, kind)
+        target_origin_routes_matrix()
     if os.path.exists(os.path.join(OUT, "disease_landscape", "terms.csv")):
         disease_landscape()
     if os.path.exists(os.path.join(OUT, "disease_landscape", "drug_kinds.csv")):

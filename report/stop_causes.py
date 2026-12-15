@@ -3,7 +3,7 @@
     python -m report.stop_causes
 
 Reads preclin.stop (pipeline.stop_causes assemble), preclin.stop_signal and the held-out validation decisions;
-writes report/output/stop_causes/numbers.json and programs.csv. Stops are traced for phase entries in
+writes report/output/stop_causes/numbers.json, programs.csv, engaged_by_disease.csv, by_class.csv and by_area.csv. Stops are traced for phase entries in
 report.windows.TRACING; the numbers are for entries in the Section 1 headline window (report.windows.SECTION1),
 with the recent window (RECENT) and each of SECTION1_PERIODS alongside. programs.csv holds every traced stop with its
 phase entry, `headline`, and `shown`, the cause it takes in the figure (SHOWN): the cause, or the guess where no source
@@ -151,12 +151,13 @@ TARGET_FATES = ["worked_elsewhere_only", "worked_here", "worked_related", "never
          "no_target"]  # pipeline.target_history, worked_here_selected counted with worked_here
 
 
-def drilldown(d: pd.DataFrame, h: pd.DataFrame | None = None, by_class: bool = True) -> dict:
+def drilldown(d: pd.DataFrame, h: pd.DataFrame | None = None, strata: bool = True) -> dict:
     """The headline stops broken down three times: by the cause shown, the efficacy stops by what the evidence shows
     about engagement, and the engaged-without-benefit stops by top-level group and failure mode (report.engaged_modes),
     with the basis of each not-causal call, the target fates behind them, the groups and modes by disease area, and the
-    modes as shares of every stop; and, with by_class, the same within each disease class (preclin.disease_class; a
-    stop whose disease has no class is unclassified). h: report.engaged_modes(), read when not given."""
+    modes as shares of every stop; and, with strata, the same within each disease class (by_class,
+    preclin.disease_class; a stop whose disease has no class is unclassified) and each disease area (by_area,
+    preclin.mondo_bio_area; one with no area is other). h: report.engaged_modes(), read when not given."""
     shown = d[d.shown.notna()]
     eff = shown[shown.shown.eq("efficacy")]
     kind = eff.subcause.map(DRILL_EFFICACY).fillna("not_examined")
@@ -186,21 +187,22 @@ def drilldown(d: pd.DataFrame, h: pd.DataFrame | None = None, by_class: bool = T
             "engaged_by_area": {a: {"stops": int(len(g)), **distribution(g, "mode", ENGAGED_MODES),
                                     "groups": distribution(g, "group", list(GROUPS))}
                                 for a, g in engaged.groupby("area")}}
-    if by_class:
+    if strata:
         cls = d.mondo_id.map(frame.query(CLASS_SQL).set_index("mondo_id")["class"]).fillna("unclassified")
-        out["by_class"] = {c: drilldown(g, h, by_class=False) for c, g in d.groupby(cls)}
+        out["by_class"] = {c: drilldown(g, h, strata=False) for c, g in d.groupby(cls)}
+        out["by_area"] = {a: drilldown(g, h, strata=False) for a, g in d.groupby(d.mondo_id.map(area).fillna("other"))}
     return out
 
 
-def by_class_table(drill: dict) -> pd.DataFrame:
-    """One row per disease class (drilldown by_class), bar and level: the stops by cause shown, the efficacy stops by
-    engagement and the engaged-without-benefit stops by failure mode, with the level's count, its share of its bar and
-    its share of all the class's stops."""
+def stratum_table(drill: dict, by: str) -> pd.DataFrame:
+    """One row per stratum of drilldown by_<by> (class or area), bar and level: the stops by cause shown, the efficacy
+    stops by engagement and the engaged-without-benefit stops by failure mode, with the level's count, its share of its
+    bar and its share of all the stratum's stops."""
     rows = []
-    for c, x in drill["by_class"].items():
+    for c, x in drill[f"by_{by}"].items():
         for bar, part, levels in (("cause", x["shown"], SHOWN), ("engagement", x["efficacy"], DRILL_LEVELS),
                                   ("mode", x["engaged"], ENGAGED_MODES)):
-            rows += [{"class": c, "stops": x["stops"], "bar": bar, "level": lv, "n": part[lv]["n"],
+            rows += [{by: c, "stops": x["stops"], "bar": bar, "level": lv, "n": part[lv]["n"],
                       "share": part[lv]["share"], "of_all_stops": part[lv]["n"] / x["stops"]} for lv in levels]
     return pd.DataFrame(rows)
 
@@ -277,7 +279,8 @@ def main() -> None:
                    for c, g in d.groupby("cause") if c in SUBCAUSES},
          "positive_discontinued": float(d[d.cause.eq("positive_not_advanced")].subcause.isin(DISCONTINUED).mean()),
          "validation": validation(), "subcause_audit": subcause_audit(), "drilldown": drilldown(d)}
-    by_class_table(n["drilldown"]).to_csv(os.path.join(OUT, "by_class.csv"), index=False)
+    for by in ("class", "area"):
+        stratum_table(n["drilldown"], by).to_csv(os.path.join(OUT, f"by_{by}.csv"), index=False)
     with open(os.path.join(OUT, "numbers.json"), "w") as f:
         json.dump(n, f, indent=1, default=jsonable)
 
