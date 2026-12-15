@@ -480,7 +480,7 @@ Every rule the plan registered, each against programs without it, before the rul
 | Mendelian evidence in a non-hereditary disease | Inherited variants linked to the disease | 132 of 220 | 30% / 23% | 1.01 (0.49–2.07) | 1.000 |
 | Both common and rare variants | Inherited variants linked to the disease | 32 of 557 | 16% / 30% | 0.43 (0.21–0.88) | 0.200 |
 | Drug raises function or replaces the gene, hereditary disease | Inherited variants linked to the disease | 112 of 169 | 31% / 19% | 1.85 (0.87–3.94) | 0.978 |
-| Genetics agrees with the drug's direction (added after the plan) | Inherited variants linked to the disease | 280 of 557 | 30% / 28% | 1.17 (0.82–1.66) | 1.000 |
+| Genetics agrees with the drug's direction (added after the plan) | Inherited variants linked to the disease | 281 of 557 | 30% / 28% | 1.15 (0.81–1.64) | 1.000 |
 | Broken copies of the gene protect, and the drug blocks it (added after the plan) | Inherited variants linked to the disease | 37 of 557 | 30% / 29% | too few to test | – |
 | Mutant mouse phenotype closely matches the disease | Mouse genetics: knocked-out or mutant mice show the disease | 599 of 990 | 24% / 20% | 1.18 (0.84–1.65) | 1.000 |
 | Mouse genetics points the same way as the drug (added after the plan) | Mouse genetics: knocked-out or mutant mice show the disease | 351 of 990 | 25% / 21% | 1.17 (0.88–1.54) | 1.000 |
