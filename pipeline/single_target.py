@@ -47,11 +47,42 @@ from pipeline.target_history import History, stored
 from report import frame
 from report.section3 import CLOSE
 
-# Disease areas left out of the labels and given their own sections (#200): their combinations exist mainly to stay
-# ahead of tumour or pathogen evolution, not because the disease biology needs two targets
-# (preclin.atlas_indication.area).
-AREAS_APART = ("oncology", "infectious_disease")
-
+# Disease areas whose target lies in a tumour or a pathogen (preclin.atlas_indication.area). Their labels are mapped
+# against their own disease list (indications), their trials are read against the control arm (CONTROL), and in an
+# infection a drug acting on the pathogen takes the pathogen molecule as its pathway (pathogen_pathways).
+EVOLVING_AREAS = ("oncology", "infectious_disease")
+# How the estimate and endpoint tasks read a disease of EVOLVING_AREAS, shown with the disease (#198, amended
+# 2026-12-13): placebo-controlled trials are rare where withholding treatment is not ethical, and a tumour that
+# progresses later is not a patient brought to the goal.
+CONTROL_ARM = (
+    "Control. Withholding active treatment is often not ethical in this disease. Wherever these instructions say "
+    "placebo, read the control arm of the randomised trial: placebo, best supportive care or no treatment, cytotoxic "
+    "chemotherapy alone, or the standard regimen that both arms received with the tested drug added to it. A share "
+    "is the tested arm's share minus the control arm's; a hazard or rate ratio is against the control arm. Cytotoxic "
+    "chemotherapy, radiotherapy, surgery and supportive care are background care, not drugs of a specific pathway. A "
+    "trial of a drug against an active drug on another specific pathway, with no shared background, does not give "
+    "the drug's effect against control. Where every pivotal trial compares active regimens because an effective "
+    "treatment already existed, and the goal does not happen without treatment, the endpoint is that goal as a "
+    "responder endpoint and a regimen's effect is the share of patients reaching it on the regimen, the control "
+    "share taken as zero and derivation saying so: a single drug given alone is one_drug true, a regimen of several "
+    "drugs on specific pathways one_drug false. Read the disease as named, in previously untreated patients where "
+    "trials in them exist, not a marker-selected or later-line subgroup unless the disease as named is that subgroup."
+)
+CONTROL = {
+    "oncology": CONTROL_ARM + (
+        " This is a cancer. Its endpoint is the event death (overall survival) wherever pivotal trials report it "
+        "against a control arm, in first-line treatment of advanced disease unless most approved pathways treat "
+        "another setting. Progression-free survival, disease-free survival and tumour response are not the goal: "
+        "never give them in place of death, and leave out a drug with no survival result against control. Only a "
+        "cancer whose treatment is judged on a response that does not happen untreated and that survival follows "
+        "(major molecular response in chronic myeloid leukaemia, complete remission in acute promyelocytic "
+        "leukaemia) takes that response as a responder endpoint."),
+    "infectious_disease": CONTROL_ARM + (
+        " This is an infection. The goal is cure or sustained suppression of the pathogen (sustained virologic "
+        "response, clinical or microbiological cure, viral load below detection), or for a preventive drug the "
+        "infection or its recurrence as an event. A drug acting on the pathogen is a drug of a specific pathway: its "
+        "pathway is the pathogen molecule it acts on, written as in the canonical list where one is given."),
+}
 # What counts as a combination when a later success on a target is read (#194). For the two-pathway evidence of #195
 # and #196, a randomised add-on trial also counts: a drug on a new pathway added to a fixed background on another,
 # against background alone, in the same patients.
@@ -391,7 +422,7 @@ INDICATION_METHOD = "label_indication@v3"
 
 
 # Older indications (#198, amended 2026-12-04): every MONDO disease with an FDA-approved program
-# (preclin.dev_program_approval) outside AREAS_APART that is not an atlas disease, not a program disease the atlas
+# (preclin.dev_program_approval) that is not an atlas disease, not a program disease the atlas
 # groups under one (preclin.atlas_member), not a grouping term (preclin.disease_term_scope), and not within Lin CLOSE
 # of an atlas disease either way. Most were drugged
 # before the atlas window (a Phase 2 entry in 2008-2019) and have had no new programme since.
@@ -399,24 +430,23 @@ OLDER_SQL = """SELECT p.mondo_id, o.label, a.bio_area AS area, count(DISTINCT p.
                FROM preclin.dev_program p
                JOIN preclin.ontology_term o ON o.ontology = 'MONDO' AND o.term_id = p.mondo_id
                JOIN preclin.mondo_bio_area a ON a.mondo_id = p.mondo_id
-               WHERE a.bio_area <> ALL(%s)
-                 AND p.mondo_id NOT IN (SELECT mondo_id FROM preclin.atlas_indication)
+               WHERE p.mondo_id NOT IN (SELECT mondo_id FROM preclin.atlas_indication)
                  AND p.mondo_id NOT IN (SELECT program_mondo_id FROM preclin.atlas_member)
                  AND p.mondo_id NOT IN (SELECT mondo_id FROM preclin.disease_term_scope WHERE scope = 'grouping')
                GROUP BY 1, 2, 3
                HAVING bool_or(EXISTS (SELECT 1 FROM preclin.dev_program_approval d
                                       WHERE d.program_id = p.program_id AND d.approved = 'yes'))"""
-ATLAS_SQL = "SELECT mondo_id, label, area, n_programs FROM preclin.atlas_indication WHERE area <> ALL(%s)"
+ATLAS_SQL = "SELECT mondo_id, label, area, n_programs FROM preclin.atlas_indication"
 
 
 def universe_diseases(cur) -> pd.DataFrame:
-    """The single-drug disease set: every disease of preclin.atlas_indication (merge rules applied) outside
-    AREAS_APART (source atlas), and every older indication (OLDER_SQL) not within Lin CLOSE of an atlas disease
+    """The single-drug disease set: every disease of preclin.atlas_indication (merge rules applied; source atlas),
+    and every older indication (OLDER_SQL) not within Lin CLOSE of an atlas disease
     (source older); columns mondo_id, label, area, n_programs, source."""
     from report.section3 import neighbourhood
-    cur.execute(ATLAS_SQL, (list(AREAS_APART),))
+    cur.execute(ATLAS_SQL)
     atlas = pd.DataFrame(cur.fetchall(), columns=["mondo_id", "label", "area", "n_programs"]).assign(source="atlas")
-    cur.execute(OLDER_SQL, (list(AREAS_APART),))
+    cur.execute(OLDER_SQL)
     older = pd.DataFrame(cur.fetchall(), columns=["mondo_id", "label", "area", "n_programs"]).assign(source="older")
     nb = neighbourhood()
     near = {m: nb.terms(m, CLOSE) for m in atlas.mondo_id}
@@ -431,28 +461,42 @@ def atlas_diseases(cur) -> dict[str, tuple[str, int]]:
     return {m: (label, int(n)) for m, label, n in zip(u.mondo_id, u.label, u.n_programs)}
 
 
+def controls(cur) -> dict[str, str]:
+    """Disease -> the CONTROL text of its area for every disease of EVOLVING_AREAS, to go in its items."""
+    u = universe_diseases(cur)
+    return {m: CONTROL[a] for m, a in zip(u.mondo_id, u.area) if a in CONTROL}
+
+
 def indications(_args) -> None:
-    """Which atlas diseases each current FDA label treats, decided once per distinct indications text."""
+    """Which diseases of the set each current FDA label treats, decided once per distinct indications text and per
+    list: the diseases of EVOLVING_AREAS are one list and every other disease another, so that neither prompt holds
+    the whole set."""
     with llm.connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT set_id, indications_text FROM preclin.fda_label WHERE indications_text IS NOT NULL")
         labels = cur.fetchall()
-        task = indication_task({m: name for m, (name, _) in atlas_diseases(cur).items()})
+        u = universe_diseases(cur)
     by_text: dict[str, list[str]] = {}
     for set_id, text in labels:
         by_text.setdefault(llm.sha256_text(text), []).append(set_id)
     texts = {llm.sha256_text(text): text for _, text in labels}
-    run_id = llm.run(task, {h: {"text": t} for h, t in texts.items()})
-    decided = llm.decisions(run_id)
-    if missing := set(texts) - {h for h, _, _ in decided}:  # the table is replaced whole
-        raise SystemExit(f"run {run_id}: {len(missing)} texts without a valid decision; run again (decided ones are "
-                         "reused)")
+    evolving = u.area.isin(EVOLVING_AREAS)
+    decided, runs = [], []
+    for part, extra in ((u[~evolving], {}), (u[evolving], {"list": "cancers and infections"})):
+        task = indication_task(dict(zip(part.mondo_id, part.label)))
+        run_id = llm.run(task, {h: {"text": t, **extra} for h, t in texts.items()})
+        of_part = llm.decisions(run_id)
+        if missing := set(texts) - {h for h, _, _ in of_part}:  # the table is replaced whole
+            raise SystemExit(f"run {run_id}: {len(missing)} texts without a valid decision; run again (decided ones "
+                             "are reused)")
+        decided += of_part
+        runs.append(str(run_id))
     rows = [(set_id, mid, decision_id) for h, decision_id, out in decided
             for mid in sorted(set(out["diseases"])) for set_id in by_text[h]]
     with llm.connect() as conn, conn.cursor() as cur:
         llm.record_method(cur, INDICATION_METHOD, "Atlas diseases an FDA label treats", task.system,
                           ["preclin.fda_label", "preclin.atlas_indication"],
                           {"task": task.name, "prompt_version": task.prompt_version, "model": task.model,
-                           "run": str(run_id)})
+                           "runs": runs})
         cur.execute("DELETE FROM preclin.label_indication")
         execute_values(cur, "INSERT INTO preclin.label_indication (set_id, mondo_id, llm_decision_id) VALUES %s",
                        rows, page_size=5000)
@@ -460,25 +504,63 @@ def indications(_args) -> None:
     print(f"labels={len(labels)} texts={len(texts)} rows={len(rows)} diseases={len({r[1] for r in rows})}")
 
 
-def approved_pathways(labelled: list[tuple[str, int]], keys: dict[int, tuple[str, str, str]],
-                      pathways: dict[str, tuple[str, list[str]]]) -> pd.DataFrame:
-    """One row per disease and labelled entity (labelled: (mondo_id, moiety_id) pairs): its pathways, empty when its
-    target is unresolved or not specific."""
-    rows = []
+def pathogen_pathways(cur) -> dict[int, list[str]]:
+    """Entity -> the pathogen molecules it acts on (preclin.pathogen_target, primary), for every entity acting on at
+    most MAX_PATHWAYS_ONE_DRUG of them: the pathways of a drug whose target lies in the pathogen."""
+    cur.execute("""SELECT moiety_id, array_agg(DISTINCT molecule ORDER BY molecule) FROM preclin.pathogen_target
+                   WHERE is_primary GROUP BY 1 HAVING count(DISTINCT molecule) <= %s""", (MAX_PATHWAYS_ONE_DRUG,))
+    return dict(cur.fetchall())
+
+
+def entity_pathways(cur) -> dict[int, tuple[str, list[str]]]:
+    """Entity -> (kind, pathways) of its mechanism (preclin.mechanism_pathway), for every entity with a current FDA
+    label and a mechanism."""
+    cur.execute("SELECT mechanism_key, kind, pathways FROM preclin.mechanism_pathway")
+    of_mechanism = {k: (kind, ps) for k, kind, ps in cur.fetchall()}
+    return {mid: of_mechanism[key] for mid, (key, _, _) in mechanism_keys(cur).items() if key in of_mechanism}
+
+
+def disease_pathways(cur) -> dict[tuple[str, int], tuple[str, list[str]]]:
+    """(disease, entity) -> (kind, pathways) for every entity with a current FDA label indicated for the disease: the
+    pathways of its mechanism (entity_pathways), or, in an infection where that names none, the pathogen molecules it
+    acts on (pathogen_pathways); unresolved with no pathways when neither names any. An antibiotic labelled for a
+    disease that is not an infection keeps no pathway there."""
+    cur.execute("""SELECT DISTINCT li.mondo_id, m.moiety_id FROM preclin.label_indication li
+                   JOIN preclin.fda_label l USING (set_id) JOIN preclin.moiety m ON m.unii = ANY(l.unii)""")
+    labelled = cur.fetchall()
+    human, pathogen = entity_pathways(cur), pathogen_pathways(cur)
+    u = universe_diseases(cur)
+    infections = set(u.mondo_id[u.area.eq("infectious_disease")])
+    out = {}
     for mondo_id, moiety_id in labelled:
-        kind, ps = pathways.get(keys.get(moiety_id, ("",))[0], ("unresolved", []))
-        rows.append({"mondo_id": mondo_id, "moiety_id": moiety_id, "kind": kind, "pathways": ps})
+        kind, ps = human.get(moiety_id, ("unresolved", []))
+        if not ps and mondo_id in infections and moiety_id in pathogen:
+            kind, ps = "specific", pathogen[moiety_id]
+        out[mondo_id, moiety_id] = (kind, ps)
+    return out
+
+
+def canonical_names(cur) -> list[str]:
+    """The canonical pathway names estimates are written in: those of preclin.mechanism_pathway, then the pathogen
+    molecules of pathogen_pathways not already among them under another case."""
+    cur.execute("SELECT DISTINCT p FROM preclin.mechanism_pathway, unnest(pathways) p ORDER BY 1")
+    names = [r[0] for r in cur.fetchall()]
+    known = {n.lower() for n in names}
+    molecules = sorted({m for ms in pathogen_pathways(cur).values() for m in ms})
+    return names + [m for m in molecules if m.lower() not in known]
+
+
+def approved_pathways(pathways: dict[tuple[str, int], tuple[str, list[str]]]) -> pd.DataFrame:
+    """One row per disease and labelled entity (pathways: (mondo_id, moiety_id) -> (kind, pathways)): its pathways,
+    empty when its target is unresolved or not specific."""
+    rows = [{"mondo_id": mondo_id, "moiety_id": moiety_id, "kind": kind, "pathways": ps}
+            for (mondo_id, moiety_id), (kind, ps) in pathways.items()]
     return pd.DataFrame(rows, columns=["mondo_id", "moiety_id", "kind", "pathways"])
 
 
 def labelled_pathways(cur) -> pd.DataFrame:
     """approved_pathways() of every disease and entity with a current FDA label indicated for it."""
-    cur.execute("""SELECT DISTINCT li.mondo_id, m.moiety_id FROM preclin.label_indication li
-                   JOIN preclin.fda_label l USING (set_id) JOIN preclin.moiety m ON m.unii = ANY(l.unii)""")
-    labelled = cur.fetchall()
-    keys = mechanism_keys(cur)
-    cur.execute("SELECT mechanism_key, kind, pathways FROM preclin.mechanism_pathway")
-    return approved_pathways(labelled, keys, {k: (kind, ps) for k, kind, ps in cur.fetchall()})
+    return approved_pathways(disease_pathways(cur))
 
 
 def pathway_counts(approved: pd.DataFrame) -> dict[str, int]:
@@ -532,7 +614,8 @@ def render_endpoint(p: dict) -> str:
     labelled = "\n".join(f"- {d}" for d in p["labelled"])
     others = "\n".join(p["others"])
     return (f"Disease: {p['disease']} ({p['mondo_id']})\n\nDrugs with a current FDA label for it (their pathways):\n"
-            f"{labelled}\n\nOther diseases considered (for same_patients_as):\n{others}")
+            f"{labelled}\n\nOther diseases considered (for same_patients_as):\n{others}"
+            + (f"\n\n{p['control']}" if "control" in p else ""))
 
 
 ENDPOINT_TOOLS = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 10},
@@ -610,7 +693,8 @@ def validate_conversion(_p: dict, out: dict) -> None:
 def render_conversion(p: dict) -> str:
     labelled = "\n".join(f"- {d}" for d in p["labelled"])
     return (f"Disease: {p['disease']} ({p['mondo_id']})\n\nDrugs with a current FDA label for it (their pathways):\n"
-            f"{labelled}\n\nWhy the earlier reading found no shared endpoint:\n{p['not_comparable_reason']}")
+            f"{labelled}\n\nWhy the earlier reading found no shared endpoint:\n{p['not_comparable_reason']}"
+            + (f"\n\n{p['control']}" if "control" in p else ""))
 
 
 CONVERSION_TASK = llm.Task(name="responder_endpoint", prompt_version="v1", schema_version="v1",
@@ -679,7 +763,7 @@ def render_resolution(p: dict) -> str:
     return (f"Disease: {p['disease']} ({p['mondo_id']})\n\nDrugs with a current FDA label for it (their pathways):\n"
             f"{labelled}\n\nWhy the first reading found no shared endpoint:\n{p['not_comparable_reason']}\n\n"
             f"Why the second found no responder rate or mean-change scale:\n{p['conversion_reason']}\n\n"
-            f"Atlas diseases (for umbrella parts):\n{atlas}")
+            f"Atlas diseases (for umbrella parts):\n{atlas}" + (f"\n\n{p['control']}" if "control" in p else ""))
 
 
 RESOLUTION_TASK = llm.Task(name="endpoint_resolution", prompt_version="v1", schema_version="v1",
@@ -718,7 +802,7 @@ def endpoint_row(m: str, disease: str, disease_tier: str, decided: tuple[int, di
 
 
 def endpoints(_args) -> None:
-    """Name the shared endpoint of every atlas disease outside AREAS_APART with a current FDA label (the originals
+    """Name the shared endpoint of every disease of the set with a current FDA label (the originals
     aside), ask each one found not comparable whether its trials commonly report a responder rate or only mean
     changes, resolve each one still not comparable (a main goal, mean changes, an umbrella, no controlled evidence),
     count diseases naming the same patients once, and replace the non-original rows of preclin.disease_endpoint."""
@@ -726,12 +810,14 @@ def endpoints(_args) -> None:
         universe = atlas_diseases(cur)
         counts = pathway_counts(labelled_pathways(cur))
         drugs = labelled_drugs(cur)
+        control = {m: {"control": c} for m, c in controls(cur).items()}
         cur.execute("SELECT mondo_id, disease FROM preclin.disease_endpoint WHERE original_set")
         originals = dict(cur.fetchall())
     candidates = sorted(m for m in universe if m not in originals and m in counts)
     listed = {**originals, **{m: universe[m][0] for m in candidates}}
     items = {m: {"mondo_id": m, "disease": universe[m][0], "labelled": drugs[m],
-                 "others": [f"{o}: {name}" for o, name in sorted(listed.items()) if o != m]} for m in candidates}
+                 "others": [f"{o}: {name}" for o, name in sorted(listed.items()) if o != m], **control.get(m, {})}
+             for m in candidates}
     run_id = llm.run(ENDPOINT_TASK, items, context=("others",))
     decided = {m: (decision_id, out) for m, decision_id, out in llm.decisions(run_id)}
     if missing := set(items) - set(decided):
@@ -740,7 +826,7 @@ def endpoints(_args) -> None:
     instead = same_patient_groups({m: out["same_patients_as"] for m, (_, out) in decided.items()}, set(originals),
                                   rank)
     asked = {m: {"mondo_id": m, "disease": universe[m][0], "labelled": drugs[m],
-                 "not_comparable_reason": out["reason"]}
+                 "not_comparable_reason": out["reason"], **control.get(m, {})}
              for m, (_, out) in decided.items() if m not in instead and out["endpoint_type"] == "not_comparable"}
     conversion_run = llm.run(CONVERSION_TASK, asked)
     converted = {m: (decision_id, out) for m, decision_id, out in llm.decisions(conversion_run)}
@@ -1155,7 +1241,7 @@ def validate_combos(_payload: dict, out: dict) -> None:
 def render_combos(p: dict) -> str:
     seeds = "\n".join(f"- {s}" for s in p["seeds"]) or "(none)"
     return (f"Disease: {p['disease']} ({p['mondo_id']})\nEndpoint it is measured on: {p['endpoint']}\n\n"
-            f"Seed trials:\n{seeds}")
+            f"Seed trials:\n{seeds}" + (f"\n\n{p['control']}" if "control" in p else ""))
 
 
 COMBO_TOOLS = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 25},
@@ -1195,12 +1281,13 @@ def combos(args) -> None:
     is read (axis2); replace the table (with scope new, the rows of every disease
     outside the registered 17)."""
     with llm.connect() as conn, conn.cursor() as cur:
-        cur.execute("SELECT DISTINCT p FROM preclin.mechanism_pathway, unnest(pathways) p ORDER BY 1")
-        names = [r[0] for r in cur.fetchall()]
+        names = canonical_names(cur)
         diseases = {m: e for m, e in in_scope(labelled_diseases(cur), args.diseases).items() if axis2(e)}
+        control = controls(cur)
     task = combos_task(names)
     items = {mondo: {"mondo_id": mondo, "disease": e.disease, "endpoint": e.endpoint,
-                     "seeds": SEED_TRIALS.get(mondo, [])} for mondo, e in diseases.items()}
+                     "seeds": SEED_TRIALS.get(mondo, []), **({"control": control[mondo]} if mondo in control else {})}
+             for mondo, e in diseases.items()}
     run_id = llm.run(task, items)
     decided = {mondo for mondo, _, _ in llm.decisions(run_id)}
     if decided != set(items):  # rows are replaced, so a disease without a decision would lose its rows
@@ -1310,12 +1397,13 @@ RESPONSE_SCHEMA = {
     "additionalProperties": False,
 }
 
-# What each question may return: (measures, populations)
+# What each question may return: (measures, populations). An events or rates trial in patients who failed an earlier
+# pathway (a later line of cancer treatment) is still that drug's effect against its control.
 QUESTION_ROWS = {
     "response": ({"share"}, {"naive", "on_background"}),
     "crossover": ({"share"}, {"naive", "prior_failure"}),
-    "events": ({"hazard_ratio"}, {"naive", "on_background"}),
-    "rates": ({"rate_ratio"}, {"naive", "on_background"}),
+    "events": ({"hazard_ratio"}, {"naive", "on_background", "prior_failure"}),
+    "rates": ({"rate_ratio"}, {"naive", "on_background", "prior_failure"}),
     "smd": ({"smd"}, {"naive", "on_background"}),
     "smd_crossover": ({"smd"}, {"naive", "prior_failure"}),
     "pair": ({"hazard_ratio", "odds_ratio"}, {"naive", "on_background", "lifelong_genetic"}),
@@ -1418,7 +1506,7 @@ def render_responses(p: dict) -> str:
     if p["question"] in ("events", "rates"):
         trials = "\n".join(f"- {t}" for t in p["add_on_trials"]) or "(none)"
         text += f"\n\nRandomised add-on and combination trials found for the disease:\n{trials}"
-    return text
+    return text + (f"\n\n{p['control']}" if "control" in p else "")
 
 
 RESPONSE_TOOLS = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 30},
@@ -1442,7 +1530,7 @@ def smd_system(pathway_names: list[str]) -> str:
 
 The user message names the disease, the scale and the window. For every drug approved (US or EU) for the disease, and for drugs positive in Phase 3 for it, give its SMD against placebo on the scale's mean change in the window. One drug is one molecule acting through at most 3 pathways (one_drug true; a pooled class of such molecules too); a regimen of several drugs is one_drug false.
 
-Sources, in order of preference: the most recent network meta-analysis that reports SMDs (Hedges g or Cohen d) of the drugs against placebo (nma); else a pairwise meta-analysis of the drug's placebo-controlled trials (pooled_trials); else the largest placebo-controlled Phase 3 trial reporting an effect size (trial). Where a source pools a class, one row for the class is enough; give separate rows for molecules it separates. Never compute an SMD yourself from means and standard deviations; leave out a drug no retrieved source gives one for. Systemic drugs only for a disease that also has topical treatments, unless only topical drugs are approved. Leave out trials restricted to a narrower syndrome that is a disease of its own, and biomarker-selected trials.
+Sources, in order of preference: the most recent network meta-analysis that reports SMDs (Hedges g or Cohen d) of the drugs against placebo (nma); else a pairwise meta-analysis of the drug's placebo-controlled trials (pooled_trials); else the largest placebo-controlled Phase 3 trial reporting an effect size (trial). Where a source pools a class, one row for the class is enough; give separate rows for molecules it separates. Never compute an SMD yourself from means and standard deviations; leave out a drug no retrieved source gives one for. An SMD beyond {SMD_RANGE} in either direction is a source's error in the spread it used, not an effect: leave that value out and take the drug's SMD from the next source in the order. Systemic drugs only for a disease that also has topical treatments, unless only topical drugs are approved. Leave out trials restricted to a narrower syndrome that is a disease of its own, and biomarker-selected trials.
 
 Every estimate:
 - measure smd; estimate: the SMD, positive when the drug is better than placebo (flip the sign of a source that reports improvement as a negative difference, and say so in derivation), with its 95% CI in ci_low and ci_high when reported, null otherwise.
@@ -1470,7 +1558,7 @@ def render_smd(p: dict) -> str:
     labelled = "\n".join(f"- {d}" for d in p["labelled"]) or "(none listed)"
     return (f"Disease: {p['disease']} ({p['mondo_id']})\nScale: {p['endpoint']}\nWindow: {p['weeks']} weeks\n\n"
             f"Drugs with a current FDA label for the disease (their pathways), a starting list, not a limit:\n"
-            f"{labelled}\n\n{NO_TARGET}")
+            f"{labelled}\n\n{NO_TARGET}" + (f"\n\n{p['control']}" if "control" in p else ""))
 
 
 def smd_task(pathway_names: list[str]) -> llm.Task:
@@ -1628,7 +1716,7 @@ def render_mcid(p: dict) -> str:
     labelled = "\n".join(f"- {d}" for d in p["labelled"]) or "(none listed)"
     return (f"Disease: {p['disease']} ({p['mondo_id']})\nScale: {p['endpoint']}\nWindow: {p['weeks']} weeks\n\n"
             f"Drugs with a current FDA label for the disease (their pathways), a starting list, not a limit:\n"
-            f"{labelled}\n\n{NO_TARGET}")
+            f"{labelled}\n\n{NO_TARGET}" + (f"\n\n{p['control']}" if "control" in p else ""))
 
 
 def mcid_task(pathway_names: list[str]) -> llm.Task:
@@ -1658,15 +1746,13 @@ def drug_mechanisms(cur) -> dict[str, set[str]]:
 
 def labelled_drugs(cur) -> dict[str, list[str]]:
     """Disease -> 'drug (pathways)' for every entity with a current FDA label indicated for it."""
-    keys = mechanism_keys(cur)
-    cur.execute("SELECT mechanism_key, pathways FROM preclin.mechanism_pathway")
-    pathways = dict(cur.fetchall())
+    pathways = disease_pathways(cur)
     cur.execute("""SELECT DISTINCT li.mondo_id, m.moiety_id, m.name FROM preclin.label_indication li
                    JOIN preclin.fda_label l USING (set_id) JOIN preclin.moiety m ON m.unii = ANY(l.unii)
                    ORDER BY 1, 3""")
     out: dict[str, list[str]] = {}
     for mondo, mid, name in cur.fetchall():
-        ps = pathways.get(keys.get(mid, ("",))[0]) or []
+        ps = pathways[mondo, mid][1]
         out.setdefault(mondo, []).append(f"{name} ({', '.join(ps) or UNRESOLVED})")
     return out
 
@@ -1763,8 +1849,8 @@ def responses(args) -> None:
     disease, standardised mean differences and shares estimated from per-arm mean changes and the MCID), and with scope all for every risk factor -> outcome pair; replace the
     table (with scope new, the rows of every disease outside the registered 17)."""
     with llm.connect() as conn, conn.cursor() as cur:
-        cur.execute("SELECT DISTINCT p FROM preclin.mechanism_pathway, unnest(pathways) p ORDER BY 1")
-        pathway_names = [r[0] for r in cur.fetchall()]
+        pathway_names = canonical_names(cur)
+        control = controls(cur)
         labelled = labelled_drugs(cur)
         trials = add_on_trials(cur)
         mechanisms = drug_mechanisms(cur)
@@ -1779,7 +1865,8 @@ def responses(args) -> None:
     def item(question: str, mondo: str, e: Endpoint) -> dict:
         return {"question": question, "mondo_id": mondo, "disease": e.disease, "endpoint": e.endpoint,
                 "weeks": e.weeks, "labelled": labelled.get(mondo, []),
-                **({"add_on_trials": trials.get(mondo, [])} if question in ("events", "rates") else {})}
+                **({"add_on_trials": trials.get(mondo, [])} if question in ("events", "rates") else {}),
+                **({"control": control[mondo]} if mondo in control else {})}
 
     items = {f"{mondo}|{q}": item(q, mondo, e) for mondo, e in diseases.items() for q in questions(e)}
     run_id = llm.run(task, {k: p for k, p in items.items() if p["question"] not in ("smd", "mcid", "smd_crossover")})
