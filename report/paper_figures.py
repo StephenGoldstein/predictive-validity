@@ -417,11 +417,19 @@ def fig2():
 ENTRY_GROUPS = [
     ("Tests causation in people", [("g3", "Human genetics, any"), ("tier_rare_only", "Rare variants only"),
                                    ("tier_common_only", "Common variants only (GWAS)"), ("somatic", "Tumour driver gene (cancer)"),
+                                   ("clinical_observation", "Clinical observation, such as a side effect"),
                                    ("validated_at_entry", "Drug approved for this or a close disease")]),
     ("Shows association in patients", [("observational_biomarker", "Blood or imaging marker"),
-                                       ("expression", "RNA change in diseased tissue")]),
-    ("Perturbs the target outside the patient", [("primary_cell_perturbation", "Primary human cells")]),
+                                       ("tl_protein", "Protein changed in diseased tissue"),
+                                       ("expression", "RNA change in diseased tissue"),
+                                       ("expression_up", "RNA higher in disease"),
+                                       ("expression_down", "RNA lower in disease only")]),
+    ("Perturbs the target outside the patient", [("primary_cell_perturbation", "Primary human cells"),
+                                                 ("tl_cell_line", "Established cell lines"),
+                                                 ("cell_dependency", "Cancer cell lines depend on it (cancer)")]),
     ("Tests it in another species", [("mouse_genetics", "Mouse genetics with the disease"),
+                                     ("tl_genetic_model", "Knockout or transgene alters a disease model"),
+                                     ("tl_pharmacology_other", "Another agent improved an animal model"),
                                      ("lit_animal_disease", "Drug improved an animal model"),
                                      ("lit_animal_healthy", "Exposure measured in healthy animals")]),
     ("The drug itself", [("area_measured", "Binding measured before entry"),
@@ -430,8 +438,11 @@ ENTRY_GROUPS = [
                          ("selective", "At least 10-fold selective (small molecules)"),
                          ("drug_like", "Drug-like chemistry"),
                          ("approved_unrelated_only", "Drug approved only for unrelated diseases")]),
+    ("Target safety risk", [("liability", "Any standard safety flag"),
+                            ("constrained", "Intolerant of loss of function (today)"),
+                            ("ko_lethal", "Knockout mouse dies before weaning (today)")]),
 ]
-ENTRY_LIM = (0.5, 4)
+ENTRY_LIM = (0.4, 4)
 
 
 def entry_evidence_panel(ax) -> pd.DataFrame:
@@ -665,7 +676,7 @@ def extended_six_year():
 @styled
 def extended_entry():
     """Extended Data: every kind of evidence at clinical entry (entry_evidence_panel)."""
-    fig, ax = journal.figure("double", 120 * journal.MM)
+    fig, ax = journal.figure("double", 175 * journal.MM)
     journal.save(fig, os.path.join(PAPER, "extended_entry"), entry_evidence_panel(ax))
 
 
