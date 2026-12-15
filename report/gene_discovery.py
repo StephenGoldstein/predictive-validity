@@ -12,7 +12,7 @@ the paper's disease map. table() gives every one of them (cancer and infectious 
   sponsor) on it or a term under it, each program counted for the nearest distinct disease above its term
   (report.disease_burden distinct_of); tried: at least one; industry: one with a trial whose lead sponsor
   ClinicalTrials.gov classes as industry; approved: one with an FDA approval (preclin.dev_program_approval);
-- dalys: its share of its WHO GHE 2021 cause's DALYs (pipeline.disease_burden shares);
+- dalys: its share of its WHO GHE 2023 cause's DALYs (pipeline.disease_burden shares);
 - the discovery: the earliest traced first report (preclin.gene_discovery, a broader term taking its subtype's) among
   it and the terms that fold into it, with that report's gene, PMID, year, institution, country and kind of institution; genes:
   the traced genes among them.

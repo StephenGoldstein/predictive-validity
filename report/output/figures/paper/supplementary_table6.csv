@@ -1,484 +1,505 @@
 by,stratum,stratum_entries,outcome,route,exposed_events,exposed_entries,reference_events,reference_entries,rr,lo,hi,p
-Disease class,monogenic,277,FDA approval,"Genetics, human or tumour",23,48,21,67,1.5287698412698414,0.8283475665016756,2.821445154292595,0.1745750016209838
-Disease class,monogenic,277,FDA approval,Human genetics,23,48,21,67,1.5287698412698414,0.8283475665016756,2.821445154292595,0.1745750016209838
-Disease class,monogenic,277,FDA approval,Tumour genetics,0,0,44,115,,,,
-Disease class,monogenic,277,FDA approval,Diseased tissue,2,14,42,101,,,,
-Disease class,monogenic,277,FDA approval,Primary human cells,7,10,37,105,,,,
-Disease class,monogenic,277,FDA approval,Cell lines,1,4,43,111,,,,
-Disease class,monogenic,277,FDA approval,Mouse genetics,2,7,42,108,,,,
-Disease class,monogenic,277,FDA approval,Animal-model pharmacology,4,13,40,102,,,,
-Disease class,monogenic,277,FDA approval,Blood or imaging marker,0,3,44,112,,,,
-Disease class,monogenic,277,FDA approval,Clinical observation,4,6,40,109,,,,
-Disease class,monogenic,277,FDA approval,Approved for another disease,1,9,43,106,,,,
-Disease class,monogenic,277,"Stop, target never validated in the disease","Genetics, human or tumour",1,48,6,58,0.2013888888888776,0.0231010962056066,1.755651948588193,0.146908478694509
-Disease class,monogenic,277,"Stop, target never validated in the disease",Human genetics,1,48,6,58,0.2013888888888776,0.0231010962056066,1.755651948588193,0.146908478694509
-Disease class,monogenic,277,"Stop, target never validated in the disease",Tumour genetics,0,0,7,106,,,,
-Disease class,monogenic,277,"Stop, target never validated in the disease",Diseased tissue,1,14,6,92,,,,
-Disease class,monogenic,277,"Stop, target never validated in the disease",Primary human cells,2,10,5,96,,,,
-Disease class,monogenic,277,"Stop, target never validated in the disease",Cell lines,0,4,7,102,,,,
-Disease class,monogenic,277,"Stop, target never validated in the disease",Mouse genetics,3,7,4,99,,,,
-Disease class,monogenic,277,"Stop, target never validated in the disease",Animal-model pharmacology,0,13,7,93,,,,
-Disease class,monogenic,277,"Stop, target never validated in the disease",Blood or imaging marker,0,3,7,103,,,,
-Disease class,monogenic,277,"Stop, target never validated in the disease",Clinical observation,0,6,7,100,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,"Genetics, human or tumour",14,37,14,37,1.0,0.4763543976689631,2.0992773550396366,1.0
-Disease class,mendelian_heterogeneous,113,FDA approval,Human genetics,14,37,14,37,1.0,0.4763543976689631,2.0992773550396366,1.0
-Disease class,mendelian_heterogeneous,113,FDA approval,Tumour genetics,0,0,28,74,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,Diseased tissue,1,3,27,71,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,Primary human cells,1,1,27,73,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,Cell lines,0,0,28,74,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,Mouse genetics,3,8,25,66,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,Animal-model pharmacology,3,14,25,60,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,Blood or imaging marker,2,3,26,71,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,Clinical observation,1,2,27,72,,,,
-Disease class,mendelian_heterogeneous,113,FDA approval,Approved for another disease,0,1,28,73,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease","Genetics, human or tumour",0,37,5,36,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Human genetics,0,37,5,36,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Tumour genetics,0,0,5,73,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Diseased tissue,0,3,5,70,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Primary human cells,0,1,5,72,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Cell lines,0,0,5,73,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Mouse genetics,1,8,4,65,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Animal-model pharmacology,3,14,2,59,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Blood or imaging marker,0,3,5,70,,,,
-Disease class,mendelian_heterogeneous,113,"Stop, target never validated in the disease",Clinical observation,1,2,4,71,,,,
-Disease class,complex_with_monogenic_forms,1004,FDA approval,"Genetics, human or tumour",9,42,61,358,1.2576112412248015,0.4638703447196205,3.409543317564206,0.6523882681278448
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Human genetics,9,42,61,358,1.2576112412248015,0.4638703447196205,3.409543317564206,0.6523882681278448
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Tumour genetics,0,0,70,400,,,,
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Diseased tissue,21,97,49,303,1.338733431526105,0.5798202988698553,3.090970088799761,0.4944020658383564
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Primary human cells,3,22,67,378,,,,
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Cell lines,4,5,66,395,,,,
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Mouse genetics,4,42,66,358,0.5165945165914237,0.1543160497674565,1.729372252429226,0.2839713092487692
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Animal-model pharmacology,5,103,65,297,0.2218073189236667,0.0714796343277857,0.6882867713409759,0.0091457942865399
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Blood or imaging marker,11,28,59,372,2.4769975787013703,0.9985943691070268,6.144153416746196,0.0503515598346341
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Clinical observation,7,26,63,374,1.598290598306812,0.723147849008586,3.532518059948785,0.2464887800140074
-Disease class,complex_with_monogenic_forms,1004,FDA approval,Approved for another disease,6,33,64,367,1.0426136363646168,0.4127982991258527,2.6333519228043984,0.929655569662415
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease","Genetics, human or tumour",7,42,67,325,0.8084577114423928,0.3554143137054713,1.8389914136443783,0.6120918678762458
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Human genetics,7,42,67,325,0.8084577114423928,0.3554143137054713,1.8389914136443783,0.6120918678762458
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Tumour genetics,0,0,74,367,,,,
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Diseased tissue,27,97,47,270,1.599034876071128,0.9261578101977104,2.7607741431732613,0.0920494793595043
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Primary human cells,4,22,70,345,,,,
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Cell lines,1,5,73,362,,,,
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Mouse genetics,6,42,68,325,0.6827731092432313,0.3163368151406167,1.4736796237214616,0.330980401082981
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Animal-model pharmacology,21,103,53,264,1.0155706173292258,0.6019339841065205,1.7134498234277251,0.9538310451150231
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Blood or imaging marker,5,28,69,339,0.8773291925462992,0.3648024395517544,2.1099269868910593,0.7700484408953896
-Disease class,complex_with_monogenic_forms,1004,"Stop, target never validated in the disease",Clinical observation,3,26,71,341,0.5541711809314802,0.1945930058758206,1.5781949427872584,0.26895284649759
-Disease class,complex,1063,FDA approval,"Genetics, human or tumour",13,25,51,431,,,,
-Disease class,complex,1063,FDA approval,Human genetics,13,25,51,431,,,,
-Disease class,complex,1063,FDA approval,Tumour genetics,0,0,64,456,,,,
-Disease class,complex,1063,FDA approval,Diseased tissue,20,103,44,353,1.5578111209179186,0.7868118102270281,3.084315025412895,0.2033755996355273
-Disease class,complex,1063,FDA approval,Primary human cells,0,22,64,434,,,,
-Disease class,complex,1063,FDA approval,Cell lines,0,0,64,456,,,,
-Disease class,complex,1063,FDA approval,Mouse genetics,1,44,63,412,0.1486291486291485,0.0193240362563125,1.1431682040551538,0.0670333667140111
-Disease class,complex,1063,FDA approval,Animal-model pharmacology,14,140,50,316,0.6319999999999991,0.2931540946078879,1.3625052740070152,0.2416901124628481
-Disease class,complex,1063,FDA approval,Blood or imaging marker,3,35,61,421,0.5915690866510538,0.1547705499600261,2.261114820432876,0.4428446481003865
-Disease class,complex,1063,FDA approval,Clinical observation,4,20,60,436,1.4533333333333336,0.4161387437129876,5.075657601433417,0.5579208138853242
-Disease class,complex,1063,FDA approval,Approved for another disease,9,63,55,393,1.02077922077922,0.4715093922682847,2.2099034179614985,0.958378064752756
-Disease class,complex,1063,"Stop, target never validated in the disease","Genetics, human or tumour",2,25,71,368,,,,
-Disease class,complex,1063,"Stop, target never validated in the disease",Human genetics,2,25,71,368,,,,
-Disease class,complex,1063,"Stop, target never validated in the disease",Tumour genetics,0,0,73,393,,,,
-Disease class,complex,1063,"Stop, target never validated in the disease",Diseased tissue,18,103,55,290,0.921447484553589,0.5444609427840075,1.5594607437745422,0.7605529144908283
-Disease class,complex,1063,"Stop, target never validated in the disease",Primary human cells,7,22,66,371,1.7885674931194633,1.0173538894975895,3.14440600312977,0.0434074289409871
-Disease class,complex,1063,"Stop, target never validated in the disease",Cell lines,0,0,73,393,,,,
-Disease class,complex,1063,"Stop, target never validated in the disease",Mouse genetics,8,44,65,349,0.9762237762235562,0.500012357204336,1.905978617393889,0.9438008385039832
-Disease class,complex,1063,"Stop, target never validated in the disease",Animal-model pharmacology,24,140,49,253,0.8851311953342875,0.5514176015615794,1.4208056303157606,0.6133064332138154
-Disease class,complex,1063,"Stop, target never validated in the disease",Blood or imaging marker,8,35,65,358,1.258901098904074,0.5939408960020929,2.668332804643748,0.5480272466676679
-Disease class,complex,1063,"Stop, target never validated in the disease",Clinical observation,5,20,68,373,1.3713235294160762,0.5898575485913312,3.1881057160684794,0.4631784003186112
-Disease class,acquired,538,FDA approval,"Genetics, human or tumour",0,1,38,207,,,,
-Disease class,acquired,538,FDA approval,Human genetics,0,1,38,207,,,,
-Disease class,acquired,538,FDA approval,Tumour genetics,0,0,38,208,,,,
-Disease class,acquired,538,FDA approval,Diseased tissue,4,19,34,189,1.170278637773296,0.3974234827797246,3.4460774196063477,0.7753635451161565
-Disease class,acquired,538,FDA approval,Primary human cells,4,13,34,195,,,,
-Disease class,acquired,538,FDA approval,Cell lines,0,1,38,207,,,,
-Disease class,acquired,538,FDA approval,Mouse genetics,0,13,38,195,,,,
-Disease class,acquired,538,FDA approval,Animal-model pharmacology,11,75,27,133,0.7224691357999993,0.3023323208807736,1.7264500555646385,0.4645346067934515
-Disease class,acquired,538,FDA approval,Blood or imaging marker,4,31,34,177,0.6717267552160117,0.2512982083136509,1.7955433773322322,0.4276566272894199
-Disease class,acquired,538,FDA approval,Clinical observation,1,13,37,195,,,,
-Disease class,acquired,538,FDA approval,Approved for another disease,14,40,24,168,2.450000000012797,1.288576170507288,4.658242281245691,0.0062688325119526
-Disease class,acquired,538,"Stop, target never validated in the disease","Genetics, human or tumour",1,1,24,167,,,,
-Disease class,acquired,538,"Stop, target never validated in the disease",Human genetics,1,1,24,167,,,,
-Disease class,acquired,538,"Stop, target never validated in the disease",Tumour genetics,0,0,25,168,,,,
-Disease class,acquired,538,"Stop, target never validated in the disease",Diseased tissue,3,19,22,149,1.069377990443374,0.3970240983858248,2.880352328974745,0.8944407225804083
-Disease class,acquired,538,"Stop, target never validated in the disease",Primary human cells,2,13,23,155,,,,
-Disease class,acquired,538,"Stop, target never validated in the disease",Cell lines,0,1,25,167,,,,
-Disease class,acquired,538,"Stop, target never validated in the disease",Mouse genetics,4,13,21,155,,,,
-Disease class,acquired,538,"Stop, target never validated in the disease",Animal-model pharmacology,12,75,13,93,1.144615384641563,0.5356960478223521,2.4456861014450193,0.7273326685187933
-Disease class,acquired,538,"Stop, target never validated in the disease",Blood or imaging marker,3,31,22,137,0.6026392961557764,0.2227832694254277,1.630167840734983,0.3185297694607447
-Disease class,acquired,538,"Stop, target never validated in the disease",Clinical observation,0,13,25,155,,,,
-Disease class,cancer,1399,FDA approval,"Genetics, human or tumour",15,43,114,512,1.5667074663402831,0.6894375181825723,3.5602534244972524,0.2837001080616071
-Disease class,cancer,1399,FDA approval,Human genetics,0,0,129,555,,,,
-Disease class,cancer,1399,FDA approval,Tumour genetics,15,43,114,512,1.5667074663402831,0.6894375181825723,3.5602534244972524,0.2837001080616071
-Disease class,cancer,1399,FDA approval,Diseased tissue,73,273,56,282,1.3465463108320894,0.8178826800546762,2.2169279426412314,0.2421249438073223
-Disease class,cancer,1399,FDA approval,Primary human cells,4,33,125,522,0.5061818181819344,0.1527204249538387,1.677706391502079,0.2654250535240346
-Disease class,cancer,1399,FDA approval,Cell lines,2,56,127,499,0.1403262092238472,0.0197880385490012,0.9951185887561776,0.0494262605485531
-Disease class,cancer,1399,FDA approval,Mouse genetics,9,17,120,538,,,,
-Disease class,cancer,1399,FDA approval,Animal-model pharmacology,9,60,120,495,0.6187500000000026,0.3031338736215812,1.2629784917337812,0.1872797350068682
-Disease class,cancer,1399,FDA approval,Blood or imaging marker,0,6,129,549,,,,
-Disease class,cancer,1399,FDA approval,Clinical observation,8,16,121,539,,,,
-Disease class,cancer,1399,FDA approval,Approved for another disease,8,42,121,513,0.8075560802833308,0.3567307932608587,1.8281203504786776,0.6081235085526724
-Disease class,cancer,1399,"Stop, target never validated in the disease","Genetics, human or tumour",7,43,67,470,1.1419645956265156,0.5043544241787229,2.5856482567550896,0.750195080150146
-Disease class,cancer,1399,"Stop, target never validated in the disease",Human genetics,0,0,74,513,,,,
-Disease class,cancer,1399,"Stop, target never validated in the disease",Tumour genetics,7,43,67,470,1.1419645956265156,0.5043544241787229,2.5856482567550896,0.750195080150146
-Disease class,cancer,1399,"Stop, target never validated in the disease",Diseased tissue,34,273,40,240,0.7472527472527479,0.4393802750388361,1.2708505592961,0.2822200876585634
-Disease class,cancer,1399,"Stop, target never validated in the disease",Primary human cells,7,33,67,480,1.5196743554952494,0.7312183963050033,3.158304219942804,0.262173315626281
-Disease class,cancer,1399,"Stop, target never validated in the disease",Cell lines,10,56,64,457,1.2751116071428563,0.6415039232051349,2.5345279301597015,0.4880599182779653
-Disease class,cancer,1399,"Stop, target never validated in the disease",Mouse genetics,1,17,73,496,,,,
-Disease class,cancer,1399,"Stop, target never validated in the disease",Animal-model pharmacology,10,60,64,453,1.1796875000000009,0.6029187141816882,2.3082093239469046,0.6294250631165179
-Disease class,cancer,1399,"Stop, target never validated in the disease",Blood or imaging marker,1,6,73,507,,,,
-Disease class,cancer,1399,"Stop, target never validated in the disease",Clinical observation,4,16,70,497,,,,
-Disease class,infectious,392,FDA approval,"Genetics, human or tumour",0,0,1,21,,,,
-Disease class,infectious,392,FDA approval,Human genetics,0,0,1,21,,,,
-Disease class,infectious,392,FDA approval,Tumour genetics,0,0,1,21,,,,
-Disease class,infectious,392,FDA approval,Diseased tissue,0,1,1,20,,,,
-Disease class,infectious,392,FDA approval,Primary human cells,0,3,1,18,,,,
-Disease class,infectious,392,FDA approval,Cell lines,0,5,1,16,,,,
-Disease class,infectious,392,FDA approval,Mouse genetics,0,1,1,20,,,,
-Disease class,infectious,392,FDA approval,Animal-model pharmacology,0,5,1,16,,,,
-Disease class,infectious,392,FDA approval,Blood or imaging marker,0,2,1,19,,,,
-Disease class,infectious,392,FDA approval,Clinical observation,1,2,0,19,,,,
-Disease class,infectious,392,FDA approval,Approved for another disease,0,2,1,19,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,1,19,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Human genetics,0,0,1,19,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Tumour genetics,0,0,1,19,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Diseased tissue,0,1,1,18,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Primary human cells,0,3,1,16,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Cell lines,0,5,1,14,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Mouse genetics,0,1,1,18,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Animal-model pharmacology,0,5,1,14,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Blood or imaging marker,1,2,0,17,,,,
-Disease class,infectious,392,"Stop, target never validated in the disease",Clinical observation,0,2,1,17,,,,
-Disease class,grouping,786,FDA approval,"Genetics, human or tumour",12,31,75,330,1.7032258064515569,0.9563806992792988,3.033288051451321,0.0705234126240268
-Disease class,grouping,786,FDA approval,Human genetics,7,18,80,343,,,,
-Disease class,grouping,786,FDA approval,Tumour genetics,5,13,82,348,,,,
-Disease class,grouping,786,FDA approval,Diseased tissue,26,144,61,217,0.6423041894353286,0.341319952368026,1.2087036485969629,0.1699437165541357
-Disease class,grouping,786,FDA approval,Primary human cells,5,28,82,333,0.7251742160278714,0.22605216765749,2.326355234905058,0.588969823429761
-Disease class,grouping,786,FDA approval,Cell lines,4,20,83,341,,,,
-Disease class,grouping,786,FDA approval,Mouse genetics,4,13,83,348,,,,
-Disease class,grouping,786,FDA approval,Animal-model pharmacology,14,53,73,308,1.1144998707676468,0.504406225374104,2.4625190956353937,0.7886891344387008
-Disease class,grouping,786,FDA approval,Blood or imaging marker,6,16,81,345,,,,
-Disease class,grouping,786,FDA approval,Clinical observation,9,27,78,334,1.427350427350438,0.6927082591012154,2.9411071915049782,0.3347218185305866
-Disease class,grouping,786,FDA approval,Approved for another disease,7,25,80,336,1.1760000000000108,0.4641901167391168,2.979330989886807,0.7324831717472071
-Disease class,grouping,786,"Stop, target never validated in the disease","Genetics, human or tumour",1,31,53,305,0.1856360322189653,0.026758517064884,1.2878417878853448,0.0883773706488419
-Disease class,grouping,786,"Stop, target never validated in the disease",Human genetics,0,18,54,318,,,,
-Disease class,grouping,786,"Stop, target never validated in the disease",Tumour genetics,1,13,53,323,,,,
-Disease class,grouping,786,"Stop, target never validated in the disease",Diseased tissue,25,144,29,192,1.1494252873670274,0.6723110517608202,1.9651298127236396,0.6107798456493985
-Disease class,grouping,786,"Stop, target never validated in the disease",Primary human cells,5,28,49,308,1.1224489796012218,0.451978104395312,2.7875060750860836,0.803440474408873
-Disease class,grouping,786,"Stop, target never validated in the disease",Cell lines,5,20,49,316,,,,
-Disease class,grouping,786,"Stop, target never validated in the disease",Mouse genetics,2,13,52,323,,,,
-Disease class,grouping,786,"Stop, target never validated in the disease",Animal-model pharmacology,9,53,45,283,1.067924528306737,0.5259122302029009,2.1685420734923144,0.8557068787224067
-Disease class,grouping,786,"Stop, target never validated in the disease",Blood or imaging marker,4,16,50,320,,,,
-Disease class,grouping,786,"Stop, target never validated in the disease",Clinical observation,2,27,52,309,0.4401709401640978,0.1086347774912159,1.7835030460720769,0.2503460790199618
-Disease area,oncology,1895,FDA approval,"Genetics, human or tumour",20,56,165,739,1.5995670995670974,0.8094550575865803,3.1609103952554203,0.1764725751316216
-Disease area,oncology,1895,FDA approval,Human genetics,0,0,185,795,,,,
-Disease area,oncology,1895,FDA approval,Tumour genetics,20,56,165,739,1.5995670995670974,0.8094550575865803,3.1609103952554203,0.1764725751316216
-Disease area,oncology,1895,FDA approval,Diseased tissue,99,405,86,390,1.108527131782969,0.7716631926445137,1.592446566859992,0.5771957834361745
-Disease area,oncology,1895,FDA approval,Primary human cells,9,59,176,736,0.6379044684129449,0.2638663956612751,1.5421520796591583,0.3181856157690557
-Disease area,oncology,1895,FDA approval,Cell lines,7,78,178,717,0.3614952463275852,0.1541575629450654,0.847696412818937,0.0192842174914952
-Disease area,oncology,1895,FDA approval,Mouse genetics,9,18,176,777,,,,
-Disease area,oncology,1895,FDA approval,Animal-model pharmacology,20,82,165,713,1.053954175905406,0.6412553279312048,1.7322575837180634,0.8357858236651723
-Disease area,oncology,1895,FDA approval,Blood or imaging marker,0,7,185,788,,,,
-Disease area,oncology,1895,FDA approval,Clinical observation,12,29,173,766,1.8321706198922203,0.7711281137941526,4.353166640339002,0.1702610162729134
-Disease area,oncology,1895,FDA approval,Approved for another disease,8,48,177,747,0.7033898305084537,0.3182731171538124,1.554505319478833,0.3845050679026803
-Disease area,oncology,1895,"Stop, target never validated in the disease","Genetics, human or tumour",8,56,103,691,0.9583911234396686,0.4524415391775306,2.0301264714943437,0.9116350014514146
-Disease area,oncology,1895,"Stop, target never validated in the disease",Human genetics,0,0,111,747,,,,
-Disease area,oncology,1895,"Stop, target never validated in the disease",Tumour genetics,8,56,103,691,0.9583911234396686,0.4524415391775306,2.0301264714943437,0.9116350014514146
-Disease area,oncology,1895,"Stop, target never validated in the disease",Diseased tissue,56,405,55,342,0.8597979797979821,0.5647992788515716,1.3088766111172137,0.4810868106746115
-Disease area,oncology,1895,"Stop, target never validated in the disease",Primary human cells,10,59,101,688,1.154556133579457,0.6129517478009876,2.174722350279914,0.656415670738814
-Disease area,oncology,1895,"Stop, target never validated in the disease",Cell lines,15,78,96,669,1.340144230769229,0.8063223164628921,2.2273804440171436,0.2586852330197631
-Disease area,oncology,1895,"Stop, target never validated in the disease",Mouse genetics,1,18,110,729,,,,
-Disease area,oncology,1895,"Stop, target never validated in the disease",Animal-model pharmacology,14,82,97,665,1.170480261503643,0.6730426589958064,2.035567915730246,0.5771449683740988
-Disease area,oncology,1895,"Stop, target never validated in the disease",Blood or imaging marker,2,7,109,740,,,,
-Disease area,oncology,1895,"Stop, target never validated in the disease",Clinical observation,4,29,107,718,0.9255559136319692,0.3145223209908701,2.7236659915274375,0.8882797093172449
-Disease area,neurology,555,FDA approval,"Genetics, human or tumour",6,30,35,192,1.0971428571439603,0.3514856352902749,3.424670393678868,0.873169599705496
-Disease area,neurology,555,FDA approval,Human genetics,6,30,35,192,1.0971428571439603,0.3514856352902749,3.424670393678868,0.873169599705496
-Disease area,neurology,555,FDA approval,Tumour genetics,0,0,41,222,,,,
-Disease area,neurology,555,FDA approval,Diseased tissue,3,32,38,190,0.4687499999989088,0.1037055342313584,2.1187544534391503,0.3248919344089382
-Disease area,neurology,555,FDA approval,Primary human cells,1,10,40,212,,,,
-Disease area,neurology,555,FDA approval,Cell lines,0,1,41,221,,,,
-Disease area,neurology,555,FDA approval,Mouse genetics,0,12,41,210,,,,
-Disease area,neurology,555,FDA approval,Animal-model pharmacology,6,69,35,153,0.3801242236013716,0.0945689410906061,1.5279268616332085,0.1729593855041222
-Disease area,neurology,555,FDA approval,Blood or imaging marker,8,16,33,206,,,,
-Disease area,neurology,555,FDA approval,Clinical observation,8,21,33,201,,,,
-Disease area,neurology,555,FDA approval,Approved for another disease,7,28,34,194,1.4264705882407276,0.4841532436196719,4.2028394231193165,0.5193836208941555
-Disease area,neurology,555,"Stop, target never validated in the disease","Genetics, human or tumour",2,30,35,164,0.312380952385085,0.0754824760090407,1.2927750197453136,0.1083537895823328
-Disease area,neurology,555,"Stop, target never validated in the disease",Human genetics,2,30,35,164,0.312380952385085,0.0754824760090407,1.2927750197453136,0.1083537895823328
-Disease area,neurology,555,"Stop, target never validated in the disease",Tumour genetics,0,0,37,194,,,,
-Disease area,neurology,555,"Stop, target never validated in the disease",Diseased tissue,11,32,26,162,2.1418269230823244,0.901066792803352,5.091101575464952,0.0846760882469342
-Disease area,neurology,555,"Stop, target never validated in the disease",Primary human cells,3,10,34,184,,,,
-Disease area,neurology,555,"Stop, target never validated in the disease",Cell lines,1,1,36,193,,,,
-Disease area,neurology,555,"Stop, target never validated in the disease",Mouse genetics,4,12,33,182,,,,
-Disease area,neurology,555,"Stop, target never validated in the disease",Animal-model pharmacology,14,69,23,125,1.1027095148085229,0.5007029720192261,2.428522181814724,0.8082229136015863
-Disease area,neurology,555,"Stop, target never validated in the disease",Blood or imaging marker,0,16,37,178,,,,
-Disease area,neurology,555,"Stop, target never validated in the disease",Clinical observation,2,21,35,173,,,,
-Disease area,autoimmune,482,FDA approval,"Genetics, human or tumour",9,19,54,246,,,,
-Disease area,autoimmune,482,FDA approval,Human genetics,9,19,54,246,,,,
-Disease area,autoimmune,482,FDA approval,Tumour genetics,0,0,63,265,,,,
-Disease area,autoimmune,482,FDA approval,Diseased tissue,22,89,41,176,1.061112633598252,0.4861527967568934,2.3160620049767364,0.8815927499970639
-Disease area,autoimmune,482,FDA approval,Primary human cells,2,9,61,256,,,,
-Disease area,autoimmune,482,FDA approval,Cell lines,0,0,63,265,,,,
-Disease area,autoimmune,482,FDA approval,Mouse genetics,2,34,61,231,0.2227579556702814,0.028623708734244,1.733566648372115,0.1514445320041624
-Disease area,autoimmune,482,FDA approval,Animal-model pharmacology,9,58,54,207,0.5948275862069037,0.2621870975848343,1.3494937797167843,0.2139101287408714
-Disease area,autoimmune,482,FDA approval,Blood or imaging marker,11,36,52,229,1.3456196581196815,0.5743717249533049,3.1524745833638197,0.4943288848837579
-Disease area,autoimmune,482,FDA approval,Clinical observation,1,6,62,259,,,,
-Disease area,autoimmune,482,FDA approval,Approved for another disease,7,11,56,254,,,,
-Disease area,autoimmune,482,"Stop, target never validated in the disease","Genetics, human or tumour",2,19,45,235,,,,
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Human genetics,2,19,45,235,,,,
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Tumour genetics,0,0,47,254,,,,
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Diseased tissue,17,89,30,165,1.0505617977533368,0.5942820590700696,1.857165421796104,0.8652535578828827
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Primary human cells,3,9,44,245,,,,
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Cell lines,0,0,47,254,,,,
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Mouse genetics,3,34,44,220,0.4411764705875834,0.1209121692813952,1.6097360535079384,0.2153023742749201
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Animal-model pharmacology,17,58,30,196,1.9149425287458897,1.1106224707779286,3.3017564337872365,0.0194136843960281
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Blood or imaging marker,4,36,43,218,0.5633074935383965,0.1933100193326503,1.6414841474433377,0.2929042047823696
-Disease area,autoimmune,482,"Stop, target never validated in the disease",Clinical observation,1,6,46,248,,,,
-Disease area,other,478,FDA approval,"Genetics, human or tumour",5,20,30,172,,,,
-Disease area,other,478,FDA approval,Human genetics,5,20,30,172,,,,
-Disease area,other,478,FDA approval,Tumour genetics,0,0,35,192,,,,
-Disease area,other,478,FDA approval,Diseased tissue,5,34,30,158,0.7745098039195488,0.1679215734651295,3.5722952327627255,0.7432062553397063
-Disease area,other,478,FDA approval,Primary human cells,2,13,33,179,,,,
-Disease area,other,478,FDA approval,Cell lines,4,5,31,187,,,,
-Disease area,other,478,FDA approval,Mouse genetics,2,16,33,176,0.6666666666645504,0.1042217228690794,4.264412755869737,0.668477635602732
-Disease area,other,478,FDA approval,Animal-model pharmacology,4,42,31,150,0.4608294930857642,0.1480387324764558,1.434515266006192,0.1811567246192893
-Disease area,other,478,FDA approval,Blood or imaging marker,0,7,35,185,,,,
-Disease area,other,478,FDA approval,Clinical observation,1,12,34,180,,,,
-Disease area,other,478,FDA approval,Approved for another disease,12,40,23,152,1.982608695665474,0.9050820227349408,4.34296245134845,0.0871325797479508
-Disease area,other,478,"Stop, target never validated in the disease","Genetics, human or tumour",2,20,28,132,,,,
-Disease area,other,478,"Stop, target never validated in the disease",Human genetics,2,20,28,132,,,,
-Disease area,other,478,"Stop, target never validated in the disease",Tumour genetics,0,0,30,152,,,,
-Disease area,other,478,"Stop, target never validated in the disease",Diseased tissue,9,34,21,118,1.4873949579853556,0.7173563588464116,3.084023350121202,0.2859064150174442
-Disease area,other,478,"Stop, target never validated in the disease",Primary human cells,3,13,27,139,,,,
-Disease area,other,478,"Stop, target never validated in the disease",Cell lines,0,5,30,147,,,,
-Disease area,other,478,"Stop, target never validated in the disease",Mouse genetics,6,16,24,136,2.1250000000015823,0.9694714539978796,4.657821518504042,0.059759204036522
-Disease area,other,478,"Stop, target never validated in the disease",Animal-model pharmacology,3,42,27,110,0.2910052910077035,0.0914121013686485,0.9263990010793272,0.0366715756019286
-Disease area,other,478,"Stop, target never validated in the disease",Blood or imaging marker,3,7,27,145,,,,
-Disease area,other,478,"Stop, target never validated in the disease",Clinical observation,4,12,26,140,,,,
-Disease area,infectious_disease,388,FDA approval,"Genetics, human or tumour",0,0,1,21,,,,
-Disease area,infectious_disease,388,FDA approval,Human genetics,0,0,1,21,,,,
-Disease area,infectious_disease,388,FDA approval,Tumour genetics,0,0,1,21,,,,
-Disease area,infectious_disease,388,FDA approval,Diseased tissue,0,1,1,20,,,,
-Disease area,infectious_disease,388,FDA approval,Primary human cells,0,3,1,18,,,,
-Disease area,infectious_disease,388,FDA approval,Cell lines,0,5,1,16,,,,
-Disease area,infectious_disease,388,FDA approval,Mouse genetics,0,1,1,20,,,,
-Disease area,infectious_disease,388,FDA approval,Animal-model pharmacology,0,5,1,16,,,,
-Disease area,infectious_disease,388,FDA approval,Blood or imaging marker,0,2,1,19,,,,
-Disease area,infectious_disease,388,FDA approval,Clinical observation,1,2,0,19,,,,
-Disease area,infectious_disease,388,FDA approval,Approved for another disease,0,2,1,19,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,1,19,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Human genetics,0,0,1,19,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Tumour genetics,0,0,1,19,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Diseased tissue,0,1,1,18,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Primary human cells,0,3,1,16,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Cell lines,0,5,1,14,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Mouse genetics,0,1,1,18,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Animal-model pharmacology,0,5,1,14,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Blood or imaging marker,1,2,0,17,,,,
-Disease area,infectious_disease,388,"Stop, target never validated in the disease",Clinical observation,0,2,1,17,,,,
-Disease area,ophthalmology,291,FDA approval,"Genetics, human or tumour",4,29,8,115,1.9827586206896564,0.5199969267998584,7.560298042746468,0.3161630800507071
-Disease area,ophthalmology,291,FDA approval,Human genetics,4,29,8,115,1.9827586206896564,0.5199969267998584,7.560298042746468,0.3161630800507071
-Disease area,ophthalmology,291,FDA approval,Tumour genetics,0,0,12,144,,,,
-Disease area,ophthalmology,291,FDA approval,Diseased tissue,1,21,11,123,,,,
-Disease area,ophthalmology,291,FDA approval,Primary human cells,1,7,11,137,,,,
-Disease area,ophthalmology,291,FDA approval,Cell lines,0,0,12,144,,,,
-Disease area,ophthalmology,291,FDA approval,Mouse genetics,1,10,11,134,,,,
-Disease area,ophthalmology,291,FDA approval,Animal-model pharmacology,2,40,10,104,0.5199999999999988,0.0895737165036926,3.0187426686582985,0.4661565099071451
-Disease area,ophthalmology,291,FDA approval,Blood or imaging marker,0,15,12,129,,,,
-Disease area,ophthalmology,291,FDA approval,Clinical observation,1,6,11,138,,,,
-Disease area,ophthalmology,291,FDA approval,Approved for another disease,2,15,10,129,,,,
-Disease area,ophthalmology,291,"Stop, target never validated in the disease","Genetics, human or tumour",2,29,16,100,0.4310344826976455,0.0973590877395454,1.9083038839831088,0.2675689720251462
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Human genetics,2,29,16,100,0.4310344826976455,0.0973590877395454,1.9083038839831088,0.2675689720251462
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Tumour genetics,0,0,18,129,,,,
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Diseased tissue,2,21,16,108,,,,
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Primary human cells,1,7,17,122,,,,
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Cell lines,0,0,18,129,,,,
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Mouse genetics,1,10,17,119,,,,
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Animal-model pharmacology,7,40,11,89,1.4159090911028374,0.5750696579970324,3.486183849884163,0.4493500982267893
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Blood or imaging marker,3,15,15,114,,,,
-Disease area,ophthalmology,291,"Stop, target never validated in the disease",Clinical observation,2,6,16,123,,,,
-Disease area,unmapped,264,FDA approval,"Genetics, human or tumour",0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Human genetics,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Tumour genetics,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Diseased tissue,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Primary human cells,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Cell lines,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Mouse genetics,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Animal-model pharmacology,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Blood or imaging marker,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Clinical observation,0,0,0,0,,,,
-Disease area,unmapped,264,FDA approval,Approved for another disease,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Human genetics,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Tumour genetics,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Diseased tissue,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Primary human cells,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Cell lines,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Mouse genetics,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Animal-model pharmacology,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Blood or imaging marker,0,0,0,0,,,,
-Disease area,unmapped,264,"Stop, target never validated in the disease",Clinical observation,0,0,0,0,,,,
-Disease area,psychiatry,261,FDA approval,"Genetics, human or tumour",0,8,1,77,,,,
-Disease area,psychiatry,261,FDA approval,Human genetics,0,8,1,77,,,,
-Disease area,psychiatry,261,FDA approval,Tumour genetics,0,0,1,85,,,,
-Disease area,psychiatry,261,FDA approval,Diseased tissue,0,1,1,84,,,,
-Disease area,psychiatry,261,FDA approval,Primary human cells,0,0,1,85,,,,
-Disease area,psychiatry,261,FDA approval,Cell lines,0,0,1,85,,,,
-Disease area,psychiatry,261,FDA approval,Mouse genetics,0,4,1,81,,,,
-Disease area,psychiatry,261,FDA approval,Animal-model pharmacology,0,35,1,50,,,,
-Disease area,psychiatry,261,FDA approval,Blood or imaging marker,0,5,1,80,,,,
-Disease area,psychiatry,261,FDA approval,Clinical observation,0,14,1,71,,,,
-Disease area,psychiatry,261,FDA approval,Approved for another disease,1,18,0,67,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease","Genetics, human or tumour",1,8,12,59,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Human genetics,1,8,12,59,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Tumour genetics,0,0,13,67,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Diseased tissue,0,1,13,66,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Primary human cells,0,0,13,67,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Cell lines,0,0,13,67,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Mouse genetics,1,4,12,63,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Animal-model pharmacology,8,35,5,32,1.4628571428596575,0.4960797531580692,4.313723764762585,0.4905464524636609
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Blood or imaging marker,2,5,11,62,,,,
-Disease area,psychiatry,261,"Stop, target never validated in the disease",Clinical observation,1,14,12,53,,,,
-Disease area,respiratory,222,FDA approval,"Genetics, human or tumour",0,1,13,76,,,,
-Disease area,respiratory,222,FDA approval,Human genetics,0,1,13,76,,,,
-Disease area,respiratory,222,FDA approval,Tumour genetics,0,0,13,77,,,,
-Disease area,respiratory,222,FDA approval,Diseased tissue,11,28,2,49,9.624999995152638,2.3190725052063423,39.94727404973716,0.0018181109720865
-Disease area,respiratory,222,FDA approval,Primary human cells,0,5,13,72,,,,
-Disease area,respiratory,222,FDA approval,Cell lines,0,0,13,77,,,,
-Disease area,respiratory,222,FDA approval,Mouse genetics,1,9,12,68,,,,
-Disease area,respiratory,222,FDA approval,Animal-model pharmacology,0,16,13,61,,,,
-Disease area,respiratory,222,FDA approval,Blood or imaging marker,1,9,12,68,,,,
-Disease area,respiratory,222,FDA approval,Clinical observation,0,1,13,76,,,,
-Disease area,respiratory,222,FDA approval,Approved for another disease,0,6,13,71,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease","Genetics, human or tumour",1,1,20,70,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease",Human genetics,1,1,20,70,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease",Tumour genetics,0,0,21,71,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease",Diseased tissue,6,28,15,43,0.6142857142857187,0.2634429888411109,1.4323666021079915,0.2592662920355305
-Disease area,respiratory,222,"Stop, target never validated in the disease",Primary human cells,1,5,20,66,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease",Cell lines,0,0,21,71,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease",Mouse genetics,4,9,17,62,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease",Animal-model pharmacology,6,16,15,55,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease",Blood or imaging marker,2,9,19,62,,,,
-Disease area,respiratory,222,"Stop, target never validated in the disease",Clinical observation,0,1,21,70,,,,
-Disease area,endocrine,197,FDA approval,"Genetics, human or tumour",0,2,5,50,,,,
-Disease area,endocrine,197,FDA approval,Human genetics,0,2,5,50,,,,
-Disease area,endocrine,197,FDA approval,Tumour genetics,0,0,5,52,,,,
-Disease area,endocrine,197,FDA approval,Diseased tissue,0,3,5,49,,,,
-Disease area,endocrine,197,FDA approval,Primary human cells,0,4,5,48,,,,
-Disease area,endocrine,197,FDA approval,Cell lines,0,0,5,52,,,,
-Disease area,endocrine,197,FDA approval,Mouse genetics,2,7,3,45,,,,
-Disease area,endocrine,197,FDA approval,Animal-model pharmacology,0,22,5,30,,,,
-Disease area,endocrine,197,FDA approval,Blood or imaging marker,0,2,5,50,,,,
-Disease area,endocrine,197,FDA approval,Clinical observation,3,7,2,45,,,,
-Disease area,endocrine,197,FDA approval,Approved for another disease,0,5,5,47,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease","Genetics, human or tumour",0,2,4,45,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Human genetics,0,2,4,45,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Tumour genetics,0,0,4,47,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Diseased tissue,0,3,4,44,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Primary human cells,0,4,4,43,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Cell lines,0,0,4,47,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Mouse genetics,1,7,3,40,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Animal-model pharmacology,2,22,2,25,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Blood or imaging marker,0,2,4,45,,,,
-Disease area,endocrine,197,"Stop, target never validated in the disease",Clinical observation,1,7,3,40,,,,
-Disease area,gastroenterology,194,FDA approval,"Genetics, human or tumour",0,1,11,76,,,,
-Disease area,gastroenterology,194,FDA approval,Human genetics,0,1,11,76,,,,
-Disease area,gastroenterology,194,FDA approval,Tumour genetics,0,0,11,77,,,,
-Disease area,gastroenterology,194,FDA approval,Diseased tissue,0,12,11,65,,,,
-Disease area,gastroenterology,194,FDA approval,Primary human cells,0,2,11,75,,,,
-Disease area,gastroenterology,194,FDA approval,Cell lines,0,0,11,77,,,,
-Disease area,gastroenterology,194,FDA approval,Mouse genetics,0,6,11,71,,,,
-Disease area,gastroenterology,194,FDA approval,Animal-model pharmacology,7,37,4,40,1.8918918921862449,0.4004279525602245,8.938574115106832,0.4209502925669278
-Disease area,gastroenterology,194,FDA approval,Blood or imaging marker,0,3,11,74,,,,
-Disease area,gastroenterology,194,FDA approval,Clinical observation,3,4,8,73,,,,
-Disease area,gastroenterology,194,FDA approval,Approved for another disease,1,12,10,65,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease","Genetics, human or tumour",1,1,9,64,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Human genetics,1,1,9,64,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Tumour genetics,0,0,10,65,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Diseased tissue,4,12,6,53,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Primary human cells,0,2,10,63,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Cell lines,0,0,10,65,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Mouse genetics,0,6,10,59,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Animal-model pharmacology,5,37,5,28,0.7567567567326383,0.2137005186015373,2.679828727642506,0.665724840520321
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Blood or imaging marker,0,3,10,62,,,,
-Disease area,gastroenterology,194,"Stop, target never validated in the disease",Clinical observation,0,4,10,61,,,,
-Disease area,cardiovascular,193,FDA approval,"Genetics, human or tumour",5,11,5,65,,,,
-Disease area,cardiovascular,193,FDA approval,Human genetics,5,11,5,65,,,,
-Disease area,cardiovascular,193,FDA approval,Tumour genetics,0,0,10,76,,,,
-Disease area,cardiovascular,193,FDA approval,Diseased tissue,0,9,10,67,,,,
-Disease area,cardiovascular,193,FDA approval,Primary human cells,0,4,10,72,,,,
-Disease area,cardiovascular,193,FDA approval,Cell lines,0,0,10,76,,,,
-Disease area,cardiovascular,193,FDA approval,Mouse genetics,0,4,10,72,,,,
-Disease area,cardiovascular,193,FDA approval,Animal-model pharmacology,2,22,8,54,0.6136363634925466,0.0915056182804086,4.1150433566435565,0.6149785516640017
-Disease area,cardiovascular,193,FDA approval,Blood or imaging marker,0,9,10,67,,,,
-Disease area,cardiovascular,193,FDA approval,Clinical observation,2,3,8,73,,,,
-Disease area,cardiovascular,193,FDA approval,Approved for another disease,1,14,9,62,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease","Genetics, human or tumour",0,11,11,51,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Human genetics,0,11,11,51,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Tumour genetics,0,0,11,62,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Diseased tissue,2,9,9,53,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Primary human cells,2,4,9,58,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Cell lines,0,0,11,62,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Mouse genetics,2,4,9,58,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Animal-model pharmacology,1,22,10,40,0.1818181818639905,0.0244461527778823,1.352272136916211,0.0958703475660435
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Blood or imaging marker,4,9,7,53,,,,
-Disease area,cardiovascular,193,"Stop, target never validated in the disease",Clinical observation,0,3,11,59,,,,
-Disease area,metabolic,192,FDA approval,"Genetics, human or tumour",22,32,18,57,,,,
-Disease area,metabolic,192,FDA approval,Human genetics,22,32,18,57,,,,
-Disease area,metabolic,192,FDA approval,Tumour genetics,0,0,40,89,,,,
-Disease area,metabolic,192,FDA approval,Diseased tissue,3,10,37,79,,,,
-Disease area,metabolic,192,FDA approval,Primary human cells,1,1,39,88,,,,
-Disease area,metabolic,192,FDA approval,Cell lines,0,2,40,87,,,,
-Disease area,metabolic,192,FDA approval,Mouse genetics,5,15,35,74,,,,
-Disease area,metabolic,192,FDA approval,Animal-model pharmacology,4,17,36,72,0.4705882352941179,0.1597059586198144,1.3866313386866758,0.1715831364438629
-Disease area,metabolic,192,FDA approval,Blood or imaging marker,2,4,38,85,,,,
-Disease area,metabolic,192,FDA approval,Clinical observation,0,2,40,87,,,,
-Disease area,metabolic,192,FDA approval,Approved for another disease,2,4,38,85,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease","Genetics, human or tumour",1,32,2,53,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease",Human genetics,1,32,2,53,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease",Tumour genetics,0,0,3,85,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease",Diseased tissue,0,10,3,75,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease",Primary human cells,0,1,3,84,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease",Cell lines,0,2,3,83,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease",Mouse genetics,1,15,2,70,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease",Animal-model pharmacology,1,17,2,68,2.000000000438874,0.1636211356931319,24.44671945840429,0.5873360848501699
-Disease area,metabolic,192,"Stop, target never validated in the disease",Blood or imaging marker,0,4,3,81,,,,
-Disease area,metabolic,192,"Stop, target never validated in the disease",Clinical observation,0,2,3,83,,,,
-Disease area,hematology,154,FDA approval,"Genetics, human or tumour",15,21,22,48,,,,
-Disease area,hematology,154,FDA approval,Human genetics,15,21,22,48,,,,
-Disease area,hematology,154,FDA approval,Tumour genetics,0,0,37,69,,,,
-Disease area,hematology,154,FDA approval,Diseased tissue,0,2,37,67,,,,
-Disease area,hematology,154,FDA approval,Primary human cells,7,8,30,61,,,,
-Disease area,hematology,154,FDA approval,Cell lines,0,0,37,69,,,,
-Disease area,hematology,154,FDA approval,Mouse genetics,1,2,36,67,,,,
-Disease area,hematology,154,FDA approval,Animal-model pharmacology,6,16,31,53,,,,
-Disease area,hematology,154,FDA approval,Blood or imaging marker,4,9,33,60,,,,
-Disease area,hematology,154,FDA approval,Clinical observation,3,5,34,64,,,,
-Disease area,hematology,154,FDA approval,Approved for another disease,1,6,36,63,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease","Genetics, human or tumour",0,21,1,42,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Human genetics,0,21,1,42,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Tumour genetics,0,0,1,63,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Diseased tissue,0,2,1,61,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Primary human cells,1,8,0,55,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Cell lines,0,0,1,63,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Mouse genetics,0,2,1,61,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Animal-model pharmacology,0,16,1,47,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Blood or imaging marker,0,9,1,54,,,,
-Disease area,hematology,154,"Stop, target never validated in the disease",Clinical observation,0,5,1,58,,,,
-Disease area,allergy,59,FDA approval,"Genetics, human or tumour",0,0,9,24,,,,
-Disease area,allergy,59,FDA approval,Human genetics,0,0,9,24,,,,
-Disease area,allergy,59,FDA approval,Tumour genetics,0,0,9,24,,,,
-Disease area,allergy,59,FDA approval,Diseased tissue,3,5,6,19,,,,
-Disease area,allergy,59,FDA approval,Primary human cells,1,7,8,17,,,,
-Disease area,allergy,59,FDA approval,Cell lines,0,0,9,24,,,,
-Disease area,allergy,59,FDA approval,Mouse genetics,0,4,9,20,,,,
-Disease area,allergy,59,FDA approval,Animal-model pharmacology,0,2,9,22,,,,
-Disease area,allergy,59,FDA approval,Blood or imaging marker,0,0,9,24,,,,
-Disease area,allergy,59,FDA approval,Clinical observation,0,0,9,24,,,,
-Disease area,allergy,59,FDA approval,Approved for another disease,5,6,4,18,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,5,18,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Human genetics,0,0,5,18,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Tumour genetics,0,0,5,18,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Diseased tissue,0,5,5,13,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Primary human cells,3,7,2,11,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Cell lines,0,0,5,18,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Mouse genetics,1,4,4,14,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Animal-model pharmacology,1,2,4,16,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Blood or imaging marker,0,0,5,18,,,,
-Disease area,allergy,59,"Stop, target never validated in the disease",Clinical observation,0,0,5,18,,,,
+Disease class,monogenic,364,FDA approval,"Genetics, human or tumour",24,56,22,87,1.6948051948051923,0.9099153176819308,3.156738426666126,0.0964108877670471
+Disease class,monogenic,364,FDA approval,Human genetics,24,56,22,87,1.6948051948051923,0.9099153176819308,3.156738426666126,0.0964108877670471
+Disease class,monogenic,364,FDA approval,Tumour genetics,0,0,46,143,,,,
+Disease class,monogenic,364,FDA approval,Diseased tissue,2,19,44,124,,,,
+Disease class,monogenic,364,FDA approval,Primary human cells,7,14,39,129,,,,
+Disease class,monogenic,364,FDA approval,Cell lines,1,4,45,139,,,,
+Disease class,monogenic,364,FDA approval,Mouse genetics,2,8,44,135,,,,
+Disease class,monogenic,364,FDA approval,Animal-model pharmacology,5,21,41,122,0.7084785133565635,0.2729504180726819,1.838948653869685,0.4788317617221352
+Disease class,monogenic,364,FDA approval,Blood or imaging marker,0,4,46,139,,,,
+Disease class,monogenic,364,FDA approval,Clinical observation,4,7,42,136,,,,
+Disease class,monogenic,364,FDA approval,Approved for another disease,1,9,45,134,,,,
+Disease class,monogenic,364,"Stop, target never validated in the disease","Genetics, human or tumour",1,56,10,78,0.1392857142857139,0.0172891376274534,1.1221213354953834,0.0640600060842963
+Disease class,monogenic,364,"Stop, target never validated in the disease",Human genetics,1,56,10,78,0.1392857142857139,0.0172891376274534,1.1221213354953834,0.0640600060842963
+Disease class,monogenic,364,"Stop, target never validated in the disease",Tumour genetics,0,0,11,134,,,,
+Disease class,monogenic,364,"Stop, target never validated in the disease",Diseased tissue,1,19,10,115,,,,
+Disease class,monogenic,364,"Stop, target never validated in the disease",Primary human cells,3,14,8,120,,,,
+Disease class,monogenic,364,"Stop, target never validated in the disease",Cell lines,0,4,11,130,,,,
+Disease class,monogenic,364,"Stop, target never validated in the disease",Mouse genetics,3,8,8,126,,,,
+Disease class,monogenic,364,"Stop, target never validated in the disease",Animal-model pharmacology,3,21,8,113,2.017857142857149,0.5996607284428591,6.790085219608651,0.2568069308482226
+Disease class,monogenic,364,"Stop, target never validated in the disease",Blood or imaging marker,0,4,11,130,,,,
+Disease class,monogenic,364,"Stop, target never validated in the disease",Clinical observation,0,7,11,127,,,,
+Disease class,mendelian_heterogeneous,146,FDA approval,"Genetics, human or tumour",14,43,15,49,1.0635658914728687,0.5040521954691745,2.2441572830598955,0.8714918053321401
+Disease class,mendelian_heterogeneous,146,FDA approval,Human genetics,14,43,15,49,1.0635658914728687,0.5040521954691745,2.2441572830598955,0.8714918053321401
+Disease class,mendelian_heterogeneous,146,FDA approval,Tumour genetics,0,0,29,92,,,,
+Disease class,mendelian_heterogeneous,146,FDA approval,Diseased tissue,1,4,28,88,,,,
+Disease class,mendelian_heterogeneous,146,FDA approval,Primary human cells,1,1,28,91,,,,
+Disease class,mendelian_heterogeneous,146,FDA approval,Cell lines,0,0,29,92,,,,
+Disease class,mendelian_heterogeneous,146,FDA approval,Mouse genetics,3,10,26,82,,,,
+Disease class,mendelian_heterogeneous,146,FDA approval,Animal-model pharmacology,3,18,26,74,0.4743589743589857,0.1636295301356981,1.3751578725936726,0.1696400233017122
+Disease class,mendelian_heterogeneous,146,FDA approval,Blood or imaging marker,2,3,27,89,,,,
+Disease class,mendelian_heterogeneous,146,FDA approval,Clinical observation,1,2,28,90,,,,
+Disease class,mendelian_heterogeneous,146,FDA approval,Approved for another disease,0,3,29,89,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease","Genetics, human or tumour",0,43,6,46,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Human genetics,0,43,6,46,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Tumour genetics,0,0,6,89,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Diseased tissue,0,4,6,85,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Primary human cells,0,1,6,88,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Cell lines,0,0,6,89,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Mouse genetics,1,10,5,79,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Animal-model pharmacology,4,18,2,71,7.888888888889739,1.4853663095147884,41.89846471041719,0.01533259063384
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Blood or imaging marker,0,3,6,86,,,,
+Disease class,mendelian_heterogeneous,146,"Stop, target never validated in the disease",Clinical observation,1,2,5,87,,,,
+Disease class,complex_with_monogenic_forms,1514,FDA approval,"Genetics, human or tumour",10,49,66,482,1.4904143475572051,0.6648681743210675,3.3410155775206025,0.3325764975033271
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Human genetics,10,49,66,482,1.4904143475572051,0.6648681743210675,3.3410155775206025,0.3325764975033271
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Tumour genetics,0,0,76,531,,,,
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Diseased tissue,22,125,54,406,1.3232592592592605,0.5376542994469825,3.2567675344852933,0.5421538600775743
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Primary human cells,4,29,72,502,0.9616858237547892,0.2597491726069126,3.5605103736384915,0.953351936870374
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Cell lines,4,6,72,525,,,,
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Mouse genetics,4,58,72,473,0.4530651340996171,0.1329511615071717,1.543935482847446,0.2056341273013808
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Animal-model pharmacology,5,138,71,393,0.2005511328842628,0.0631439318472561,0.6369694715630702,0.0064309643287471
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Blood or imaging marker,11,42,65,489,1.970329670329673,0.7069390682839792,5.491560990121924,0.1946870592142751
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Clinical observation,8,35,68,496,1.6672268907562935,0.7543714236298313,3.684717392774499,0.2064635177924262
+Disease class,complex_with_monogenic_forms,1514,FDA approval,Approved for another disease,8,46,68,485,1.240409207161129,0.4498953682715789,3.4199396342336135,0.677146326431783
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease","Genetics, human or tumour",7,49,85,436,0.7327731092425263,0.2958064053591682,1.815229217152978,0.5017173380675745
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Human genetics,7,49,85,436,0.7327731092425263,0.2958064053591682,1.815229217152978,0.5017173380675745
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Tumour genetics,0,0,92,485,,,,
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Diseased tissue,31,125,61,360,1.4636065573809598,0.8978001830128061,2.3859921119864476,0.1266039443767274
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Primary human cells,5,29,87,456,0.9036860879898988,0.4323071118695064,1.889047214825825,0.7877736592693704
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Cell lines,1,6,91,479,,,,
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Mouse genetics,9,58,83,427,0.7982966348140852,0.4326409568057123,1.4729939621543446,0.4710354794264367
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Animal-model pharmacology,25,138,67,347,0.9382435647843628,0.5812894426072088,1.514393557383269,0.7941166502256466
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Blood or imaging marker,10,42,82,443,1.286295005809606,0.6761521751851178,2.447015483633914,0.4428954641455324
+Disease class,complex_with_monogenic_forms,1514,"Stop, target never validated in the disease",Clinical observation,4,35,88,450,0.584415584414562,0.2325645804224178,1.4685881000720589,0.2532237381242922
+Disease class,complex,1647,FDA approval,"Genetics, human or tumour",13,32,52,609,,,,
+Disease class,complex,1647,FDA approval,Human genetics,13,32,52,609,,,,
+Disease class,complex,1647,FDA approval,Tumour genetics,0,0,65,641,,,,
+Disease class,complex,1647,FDA approval,Diseased tissue,20,132,45,509,1.7138047138047117,0.8537926415246904,3.440093594405045,0.1296789601017533
+Disease class,complex,1647,FDA approval,Primary human cells,0,35,65,606,,,,
+Disease class,complex,1647,FDA approval,Cell lines,0,2,65,639,,,,
+Disease class,complex,1647,FDA approval,Mouse genetics,1,63,64,578,0.1433531746031757,0.0189513401972914,1.084363029467731,0.0598976221074975
+Disease class,complex,1647,FDA approval,Animal-model pharmacology,14,191,51,450,0.6467508469356317,0.2958676198231068,1.4137628790269172,0.2747437382587611
+Disease class,complex,1647,FDA approval,Blood or imaging marker,3,58,62,583,0.4863737486095659,0.1262577445288455,1.8736230733353192,0.2948649964100028
+Disease class,complex,1647,FDA approval,Clinical observation,4,31,61,610,1.2903225806451624,0.3410872197618927,4.881251086701674,0.7072983906224533
+Disease class,complex,1647,FDA approval,Approved for another disease,10,92,55,549,1.0849802371541506,0.5066447967720382,2.3234860448882557,0.833724426989638
+Disease class,complex,1647,"Stop, target never validated in the disease","Genetics, human or tumour",2,32,106,517,,,,
+Disease class,complex,1647,"Stop, target never validated in the disease",Human genetics,2,32,106,517,,,,
+Disease class,complex,1647,"Stop, target never validated in the disease",Tumour genetics,0,0,108,549,,,,
+Disease class,complex,1647,"Stop, target never validated in the disease",Diseased tissue,22,132,86,417,0.8081395348831055,0.5089446147122297,1.2832231424835012,0.3665521844665287
+Disease class,complex,1647,"Stop, target never validated in the disease",Primary human cells,14,35,94,514,2.1872340425535803,1.42454251594723,3.358266042150541,0.0003469445197457
+Disease class,complex,1647,"Stop, target never validated in the disease",Cell lines,0,2,108,547,,,,
+Disease class,complex,1647,"Stop, target never validated in the disease",Mouse genetics,13,63,95,486,1.0556390977445993,0.6136890824340581,1.8158607291287,0.8448787463737606
+Disease class,complex,1647,"Stop, target never validated in the disease",Animal-model pharmacology,33,191,75,358,0.8247120418842178,0.5488353903086712,1.239260375768246,0.3536389394132951
+Disease class,complex,1647,"Stop, target never validated in the disease",Blood or imaging marker,15,58,93,491,1.3654060066757854,0.8082811873353989,2.3065408329152457,0.2442974639804163
+Disease class,complex,1647,"Stop, target never validated in the disease",Clinical observation,8,31,100,518,1.3367741935499442,0.6883010319864352,2.5961972472770034,0.3914101116644488
+Disease class,acquired,907,FDA approval,"Genetics, human or tumour",0,4,43,302,,,,
+Disease class,acquired,907,FDA approval,Human genetics,0,4,43,302,,,,
+Disease class,acquired,907,FDA approval,Tumour genetics,0,0,43,306,,,,
+Disease class,acquired,907,FDA approval,Diseased tissue,7,34,36,272,1.5555555555555578,0.6416444756583874,3.7711741910298007,0.3281186055925664
+Disease class,acquired,907,FDA approval,Primary human cells,4,16,39,290,,,,
+Disease class,acquired,907,FDA approval,Cell lines,0,2,43,304,,,,
+Disease class,acquired,907,FDA approval,Mouse genetics,0,20,43,286,,,,
+Disease class,acquired,907,FDA approval,Animal-model pharmacology,12,108,31,198,0.7096774193548393,0.3039334525098434,1.657079980446816,0.4279796248740002
+Disease class,acquired,907,FDA approval,Blood or imaging marker,4,41,39,265,0.6629143214509067,0.2576772711390238,1.7054488183694634,0.3938103255810561
+Disease class,acquired,907,FDA approval,Clinical observation,1,19,42,287,0.3596491228070192,0.0500023514651337,2.5868281739920023,0.309696993108196
+Disease class,acquired,907,FDA approval,Approved for another disease,15,58,28,248,2.290640394088669,1.1752711262749198,4.4645301817814795,0.014919267264032
+Disease class,acquired,907,"Stop, target never validated in the disease","Genetics, human or tumour",1,4,31,244,,,,
+Disease class,acquired,907,"Stop, target never validated in the disease",Human genetics,1,4,31,244,,,,
+Disease class,acquired,907,"Stop, target never validated in the disease",Tumour genetics,0,0,32,248,,,,
+Disease class,acquired,907,"Stop, target never validated in the disease",Diseased tissue,3,34,29,214,0.6511156186612564,0.2213651307037487,1.915168606351114,0.4356899755404808
+Disease class,acquired,907,"Stop, target never validated in the disease",Primary human cells,2,16,30,232,,,,
+Disease class,acquired,907,"Stop, target never validated in the disease",Cell lines,0,2,32,246,,,,
+Disease class,acquired,907,"Stop, target never validated in the disease",Mouse genetics,5,20,27,228,2.1111111111111107,0.9868243461730286,4.516295266468163,0.0541273117738565
+Disease class,acquired,907,"Stop, target never validated in the disease",Animal-model pharmacology,16,108,16,140,1.296296296296296,0.6413821662912693,2.619942019136819,0.4697589010790302
+Disease class,acquired,907,"Stop, target never validated in the disease",Blood or imaging marker,5,41,27,207,0.9349593495934976,0.4065604078952075,2.1501084916699797,0.8742329070120637
+Disease class,acquired,907,"Stop, target never validated in the disease",Clinical observation,0,19,32,229,,,,
+Disease class,cancer,1904,FDA approval,"Genetics, human or tumour",15,61,119,680,1.4051522248314432,0.5879731102507442,3.35806644985302,0.4441332294152424
+Disease class,cancer,1904,FDA approval,Human genetics,0,0,134,741,,,,
+Disease class,cancer,1904,FDA approval,Tumour genetics,15,61,119,680,1.4051522248314432,0.5879731102507442,3.35806644985302,0.4441332294152424
+Disease class,cancer,1904,FDA approval,Diseased tissue,75,348,59,393,1.435563997669075,0.8636851080574852,2.386105737122945,0.1631066361556543
+Disease class,cancer,1904,FDA approval,Primary human cells,5,46,129,695,0.5856083586092848,0.1872581616929513,1.8313602278942451,0.3576397076805956
+Disease class,cancer,1904,FDA approval,Cell lines,2,70,132,671,0.1452380952380945,0.020377725521775,1.035154992437665,0.0541645851966225
+Disease class,cancer,1904,FDA approval,Mouse genetics,9,23,125,718,,,,
+Disease class,cancer,1904,FDA approval,Animal-model pharmacology,10,88,124,653,0.5984237536633125,0.2885245038548865,1.2411805034368966,0.1677396046873153
+Disease class,cancer,1904,FDA approval,Blood or imaging marker,0,9,134,732,,,,
+Disease class,cancer,1904,FDA approval,Clinical observation,9,22,125,719,2.353090909091689,0.9913910757864042,5.58511868997589,0.0523317672934424
+Disease class,cancer,1904,FDA approval,Approved for another disease,8,64,126,677,0.6716269841246024,0.3079110343533117,1.4649777223856004,0.3171305566881606
+Disease class,cancer,1904,"Stop, target never validated in the disease","Genetics, human or tumour",7,61,77,616,0.9180327868852464,0.4007369619386484,2.103085759095314,0.8397469353773044
+Disease class,cancer,1904,"Stop, target never validated in the disease",Human genetics,0,0,84,677,,,,
+Disease class,cancer,1904,"Stop, target never validated in the disease",Tumour genetics,7,61,77,616,0.9180327868852464,0.4007369619386484,2.103085759095314,0.8397469353773044
+Disease class,cancer,1904,"Stop, target never validated in the disease",Diseased tissue,38,348,46,329,0.7809845077461273,0.4693861539321065,1.2994350093839449,0.3412756926944272
+Disease class,cancer,1904,"Stop, target never validated in the disease",Primary human cells,8,46,76,631,1.4439359267734568,0.7252371118686508,2.8748542049303336,0.2957325774338999
+Disease class,cancer,1904,"Stop, target never validated in the disease",Cell lines,12,70,72,607,1.445238095238096,0.761653672253841,2.742339764143253,0.2597876713503481
+Disease class,cancer,1904,"Stop, target never validated in the disease",Mouse genetics,1,23,83,654,,,,
+Disease class,cancer,1904,"Stop, target never validated in the disease",Animal-model pharmacology,13,88,71,589,1.225512163892445,0.6396079352827765,2.348126064421557,0.5399020287623978
+Disease class,cancer,1904,"Stop, target never validated in the disease",Blood or imaging marker,1,9,83,668,,,,
+Disease class,cancer,1904,"Stop, target never validated in the disease",Clinical observation,4,22,80,655,1.488636363636359,0.4820920564009408,4.596711756016723,0.4891657510897088
+Disease class,infectious,690,FDA approval,"Genetics, human or tumour",0,0,1,54,,,,
+Disease class,infectious,690,FDA approval,Human genetics,0,0,1,54,,,,
+Disease class,infectious,690,FDA approval,Tumour genetics,0,0,1,54,,,,
+Disease class,infectious,690,FDA approval,Diseased tissue,0,2,1,52,,,,
+Disease class,infectious,690,FDA approval,Primary human cells,0,10,1,44,,,,
+Disease class,infectious,690,FDA approval,Cell lines,0,6,1,48,,,,
+Disease class,infectious,690,FDA approval,Mouse genetics,0,1,1,53,,,,
+Disease class,infectious,690,FDA approval,Animal-model pharmacology,0,12,1,42,,,,
+Disease class,infectious,690,FDA approval,Blood or imaging marker,0,7,1,47,,,,
+Disease class,infectious,690,FDA approval,Clinical observation,1,4,0,50,,,,
+Disease class,infectious,690,FDA approval,Approved for another disease,0,11,1,43,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,3,43,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Human genetics,0,0,3,43,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Tumour genetics,0,0,3,43,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Diseased tissue,0,2,3,41,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Primary human cells,2,10,1,33,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Cell lines,0,6,3,37,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Mouse genetics,0,1,3,42,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Animal-model pharmacology,0,12,3,31,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Blood or imaging marker,1,7,2,36,,,,
+Disease class,infectious,690,"Stop, target never validated in the disease",Clinical observation,0,4,3,39,,,,
+Disease class,grouping,1141,FDA approval,"Genetics, human or tumour",12,37,79,440,1.806363325354901,1.0022885350341535,3.2554981416364583,0.0491133411466035
+Disease class,grouping,1141,FDA approval,Human genetics,7,21,84,456,,,,
+Disease class,grouping,1141,FDA approval,Tumour genetics,5,16,86,461,,,,
+Disease class,grouping,1141,FDA approval,Diseased tissue,28,180,63,297,0.7333333333320332,0.3744573611013175,1.4361522395880038,0.3657548279008372
+Disease class,grouping,1141,FDA approval,Primary human cells,5,31,86,446,0.8364591147778793,0.2537973838692441,2.756781177285337,0.7691579948489955
+Disease class,grouping,1141,FDA approval,Cell lines,4,30,87,447,0.6850574712633063,0.3085787434422947,1.5208556937475417,0.3525813983207866
+Disease class,grouping,1141,FDA approval,Mouse genetics,4,20,87,457,,,,
+Disease class,grouping,1141,FDA approval,Animal-model pharmacology,16,75,75,402,1.1434666666677054,0.5218346745050588,2.505613524092251,0.7376544579004893
+Disease class,grouping,1141,FDA approval,Blood or imaging marker,6,22,85,455,1.459893048131702,0.6462926337412372,3.2977131421810353,0.3627812769429325
+Disease class,grouping,1141,FDA approval,Clinical observation,9,36,82,441,1.3445121951245929,0.6350729336470528,2.8464652594427893,0.4391790775757057
+Disease class,grouping,1141,FDA approval,Approved for another disease,7,41,84,436,0.8861788617879943,0.3016136908560445,2.6037046688795127,0.826066483815455
+Disease class,grouping,1141,"Stop, target never validated in the disease","Genetics, human or tumour",1,37,64,399,0.1684966216216216,0.0242089462320502,1.1727528834077423,0.0720156194864614
+Disease class,grouping,1141,"Stop, target never validated in the disease",Human genetics,0,21,65,415,,,,
+Disease class,grouping,1141,"Stop, target never validated in the disease",Tumour genetics,1,16,64,420,,,,
+Disease class,grouping,1141,"Stop, target never validated in the disease",Diseased tissue,27,180,38,256,1.0105263157912112,0.5992512630044372,1.7040655530483166,0.9686699644596458
+Disease class,grouping,1141,"Stop, target never validated in the disease",Primary human cells,6,31,59,405,1.3285948606559894,0.588140214550233,3.0012644265642976,0.4943787833778622
+Disease class,grouping,1141,"Stop, target never validated in the disease",Cell lines,6,30,59,406,1.3762711865306878,0.5115757350479954,3.702525841451185,0.5270372304350168
+Disease class,grouping,1141,"Stop, target never validated in the disease",Mouse genetics,2,20,63,416,,,,
+Disease class,grouping,1141,"Stop, target never validated in the disease",Animal-model pharmacology,14,75,51,361,1.3213071896135329,0.7100194198017294,2.4588801948712,0.3792572944969488
+Disease class,grouping,1141,"Stop, target never validated in the disease",Blood or imaging marker,5,22,60,414,1.5681818183258582,0.7536144904749483,3.2631992171195434,0.2288236060448907
+Disease class,grouping,1141,"Stop, target never validated in the disease",Clinical observation,3,36,62,400,0.5376344085768183,0.1693259425702106,1.7070671681977552,0.2924429877864886
+Disease area,oncology,2570,FDA approval,"Genetics, human or tumour",20,77,173,965,1.4488401771692538,0.7070508388585667,2.968864109359654,0.3110909831353535
+Disease area,oncology,2570,FDA approval,Human genetics,0,0,193,1042,,,,
+Disease area,oncology,2570,FDA approval,Tumour genetics,20,77,173,965,1.4488401771692538,0.7070508388585667,2.968864109359654,0.3110909831353535
+Disease area,oncology,2570,FDA approval,Diseased tissue,103,514,90,528,1.1756160830109446,0.7989440540351135,1.729874786167761,0.4116518205718866
+Disease area,oncology,2570,FDA approval,Primary human cells,10,74,183,968,0.7148131738279264,0.3023205224034272,1.6901197094258558,0.4444579180787256
+Disease area,oncology,2570,FDA approval,Cell lines,7,102,186,940,0.3468269028071132,0.1523437191898998,0.7895888399628208,0.011641326870941
+Disease area,oncology,2570,FDA approval,Mouse genetics,9,24,184,1018,,,,
+Disease area,oncology,2570,FDA approval,Animal-model pharmacology,22,117,171,925,1.0171439996003129,0.6224392019378953,1.6621413187052891,0.9459118947507426
+Disease area,oncology,2570,FDA approval,Blood or imaging marker,0,10,193,1032,,,,
+Disease area,oncology,2570,FDA approval,Clinical observation,13,36,180,1006,2.0182098765477936,0.8782790237670871,4.637673217247682,0.0980781130612246
+Disease area,oncology,2570,FDA approval,Approved for another disease,8,73,185,969,0.5740096260629795,0.2686450185416317,1.2264774258671065,0.1518574505603571
+Disease area,oncology,2570,"Stop, target never validated in the disease","Genetics, human or tumour",8,77,118,892,0.7853841074180071,0.368339071772907,1.6746205967665424,0.5317363323237033
+Disease area,oncology,2570,"Stop, target never validated in the disease",Human genetics,0,0,126,969,,,,
+Disease area,oncology,2570,"Stop, target never validated in the disease",Tumour genetics,8,77,118,892,0.7853841074180071,0.368339071772907,1.6746205967665424,0.5317363323237033
+Disease area,oncology,2570,"Stop, target never validated in the disease",Diseased tissue,61,514,65,455,0.8307392996108937,0.5510574586769778,1.2523699172404117,0.3759085565539591
+Disease area,oncology,2570,"Stop, target never validated in the disease",Primary human cells,12,74,114,895,1.2731152204836451,0.7247828898799333,2.2362867380818336,0.4008476622125524
+Disease area,oncology,2570,"Stop, target never validated in the disease",Cell lines,18,102,108,867,1.4166666666666672,0.8829590000255727,2.272975805656117,0.1487495834723689
+Disease area,oncology,2570,"Stop, target never validated in the disease",Mouse genetics,1,24,125,945,,,,
+Disease area,oncology,2570,"Stop, target never validated in the disease",Animal-model pharmacology,19,117,107,852,1.293074526719384,0.7750881472684163,2.157227842463089,0.3249693843937189
+Disease area,oncology,2570,"Stop, target never validated in the disease",Blood or imaging marker,2,10,124,959,,,,
+Disease area,oncology,2570,"Stop, target never validated in the disease",Clinical observation,4,36,122,933,0.8497267759562852,0.278160369741493,2.595752926443415,0.775024795301196
+Disease area,neurology,826,FDA approval,"Genetics, human or tumour",6,38,36,276,1.2105263157894717,0.3647869306635956,4.017068151408614,0.7548978614417319
+Disease area,neurology,826,FDA approval,Human genetics,6,38,36,276,1.2105263157894717,0.3647869306635956,4.017068151408614,0.7548978614417319
+Disease area,neurology,826,FDA approval,Tumour genetics,0,0,42,314,,,,
+Disease area,neurology,826,FDA approval,Diseased tissue,3,39,39,275,0.5424063116370806,0.1181944420185345,2.4891577123195563,0.4313315523618096
+Disease area,neurology,826,FDA approval,Primary human cells,1,16,41,298,,,,
+Disease area,neurology,826,FDA approval,Cell lines,0,1,42,313,,,,
+Disease area,neurology,826,FDA approval,Mouse genetics,0,22,42,292,,,,
+Disease area,neurology,826,FDA approval,Animal-model pharmacology,7,106,35,208,0.3924528301886796,0.108459498415412,1.420062107729778,0.1540093646709539
+Disease area,neurology,826,FDA approval,Blood or imaging marker,8,21,34,293,,,,
+Disease area,neurology,826,FDA approval,Clinical observation,8,29,34,285,2.3123732251521223,0.7580262112741053,7.053938047093344,0.140711474571801
+Disease area,neurology,826,FDA approval,Approved for another disease,7,35,35,279,1.594285714285717,0.5113666397781604,4.970498153493494,0.4214118062702071
+Disease area,neurology,826,"Stop, target never validated in the disease","Genetics, human or tumour",2,38,45,241,0.281871345043808,0.0673861885928505,1.1790465793644105,0.0828456489511815
+Disease area,neurology,826,"Stop, target never validated in the disease",Human genetics,2,38,45,241,0.281871345043808,0.0673861885928505,1.1790465793644105,0.0828456489511815
+Disease area,neurology,826,"Stop, target never validated in the disease",Tumour genetics,0,0,47,279,,,,
+Disease area,neurology,826,"Stop, target never validated in the disease",Diseased tissue,11,39,36,240,1.880341880381326,0.8086585078365225,4.372285152326315,0.1424575468672904
+Disease area,neurology,826,"Stop, target never validated in the disease",Primary human cells,4,16,43,263,,,,
+Disease area,neurology,826,"Stop, target never validated in the disease",Cell lines,1,1,46,278,,,,
+Disease area,neurology,826,"Stop, target never validated in the disease",Mouse genetics,6,22,41,257,1.7095343681035704,0.786660294253691,3.7150823259738472,0.1757175646741613
+Disease area,neurology,826,"Stop, target never validated in the disease",Animal-model pharmacology,21,106,26,173,1.318214804077423,0.665120759032902,2.612593647228081,0.428594150874503
+Disease area,neurology,826,"Stop, target never validated in the disease",Blood or imaging marker,0,21,47,258,,,,
+Disease area,neurology,826,"Stop, target never validated in the disease",Clinical observation,2,29,45,250,0.3831417624511072,0.0887725487251136,1.6536374390770627,0.1984972066148753
+Disease area,other,778,FDA approval,"Genetics, human or tumour",6,25,33,241,,,,
+Disease area,other,778,FDA approval,Human genetics,6,25,33,241,,,,
+Disease area,other,778,FDA approval,Tumour genetics,0,0,39,266,,,,
+Disease area,other,778,FDA approval,Diseased tissue,6,43,33,223,0.9429175475582235,0.2512139075421978,3.5391890130281443,0.9305938846216194
+Disease area,other,778,FDA approval,Primary human cells,2,15,37,251,,,,
+Disease area,other,778,FDA approval,Cell lines,4,6,35,260,,,,
+Disease area,other,778,FDA approval,Mouse genetics,2,18,37,248,0.7447447447141416,0.119453635371178,4.643180034294358,0.7522832397224992
+Disease area,other,778,FDA approval,Animal-model pharmacology,4,63,35,203,0.3682539682250651,0.1139913001266233,1.189660833439644,0.0949735476119034
+Disease area,other,778,FDA approval,Blood or imaging marker,0,17,39,249,,,,
+Disease area,other,778,FDA approval,Clinical observation,1,15,38,251,,,,
+Disease area,other,778,FDA approval,Approved for another disease,14,59,25,207,1.9647457630047291,0.8443584320105499,4.57178582803186,0.1170274313543699
+Disease area,other,778,"Stop, target never validated in the disease","Genetics, human or tumour",2,25,35,182,,,,
+Disease area,other,778,"Stop, target never validated in the disease",Human genetics,2,25,35,182,,,,
+Disease area,other,778,"Stop, target never validated in the disease",Tumour genetics,0,0,37,207,,,,
+Disease area,other,778,"Stop, target never validated in the disease",Diseased tissue,9,43,28,164,1.2259136212668402,0.5993593445501446,2.507451031627058,0.5769097743564517
+Disease area,other,778,"Stop, target never validated in the disease",Primary human cells,3,15,34,192,,,,
+Disease area,other,778,"Stop, target never validated in the disease",Cell lines,0,6,37,201,,,,
+Disease area,other,778,"Stop, target never validated in the disease",Mouse genetics,7,18,30,189,2.450000000007622,1.1760712430340814,5.103857470872112,0.0167057025161501
+Disease area,other,778,"Stop, target never validated in the disease",Animal-model pharmacology,4,63,33,144,0.2770562770591648,0.103326330224419,0.7428908051913374,0.010753810409903
+Disease area,other,778,"Stop, target never validated in the disease",Blood or imaging marker,8,17,29,190,,,,
+Disease area,other,778,"Stop, target never validated in the disease",Clinical observation,4,15,33,192,,,,
+Disease area,autoimmune,703,FDA approval,"Genetics, human or tumour",9,21,57,350,,,,
+Disease area,autoimmune,703,FDA approval,Human genetics,9,21,57,350,,,,
+Disease area,autoimmune,703,FDA approval,Tumour genetics,0,0,66,371,,,,
+Disease area,autoimmune,703,FDA approval,Diseased tissue,23,125,43,246,1.0526511627916542,0.4253215401657548,2.605262997248592,0.9116332265687452
+Disease area,autoimmune,703,FDA approval,Primary human cells,2,13,64,358,,,,
+Disease area,autoimmune,703,FDA approval,Cell lines,0,0,66,371,,,,
+Disease area,autoimmune,703,FDA approval,Mouse genetics,2,47,64,324,0.2154255320162597,0.0274170680535914,1.6926740581369115,0.1444023584953225
+Disease area,autoimmune,703,FDA approval,Animal-model pharmacology,10,79,56,292,0.6600361663618454,0.2769776413955829,1.572862483450222,0.3483727238475443
+Disease area,autoimmune,703,FDA approval,Blood or imaging marker,11,50,55,321,1.284000000006149,0.510191711596767,3.231444107266907,0.5955123919135343
+Disease area,autoimmune,703,FDA approval,Clinical observation,2,11,64,360,,,,
+Disease area,autoimmune,703,FDA approval,Approved for another disease,7,22,59,349,,,,
+Disease area,autoimmune,703,"Stop, target never validated in the disease","Genetics, human or tumour",2,21,66,328,,,,
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Human genetics,2,21,66,328,,,,
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Tumour genetics,0,0,68,349,,,,
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Diseased tissue,24,125,44,224,0.977454545454442,0.6299707858370432,1.5166058647625782,0.9189582452149448
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Primary human cells,5,13,63,336,,,,
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Cell lines,0,0,68,349,,,,
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Mouse genetics,7,47,61,302,0.737356121380437,0.3065313344610315,1.77369811374478,0.4962804658544624
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Animal-model pharmacology,21,79,47,270,1.5270670616780673,0.975569811441713,2.390330024066567,0.0640530231836271
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Blood or imaging marker,7,50,61,299,0.6862295081958828,0.3145909872233415,1.4968990118729737,0.3440161932297418
+Disease area,autoimmune,703,"Stop, target never validated in the disease",Clinical observation,2,11,66,338,,,,
+Disease area,infectious_disease,686,FDA approval,"Genetics, human or tumour",0,0,1,53,,,,
+Disease area,infectious_disease,686,FDA approval,Human genetics,0,0,1,53,,,,
+Disease area,infectious_disease,686,FDA approval,Tumour genetics,0,0,1,53,,,,
+Disease area,infectious_disease,686,FDA approval,Diseased tissue,0,2,1,51,,,,
+Disease area,infectious_disease,686,FDA approval,Primary human cells,0,10,1,43,,,,
+Disease area,infectious_disease,686,FDA approval,Cell lines,0,6,1,47,,,,
+Disease area,infectious_disease,686,FDA approval,Mouse genetics,0,1,1,52,,,,
+Disease area,infectious_disease,686,FDA approval,Animal-model pharmacology,0,12,1,41,,,,
+Disease area,infectious_disease,686,FDA approval,Blood or imaging marker,0,6,1,47,,,,
+Disease area,infectious_disease,686,FDA approval,Clinical observation,1,4,0,49,,,,
+Disease area,infectious_disease,686,FDA approval,Approved for another disease,0,11,1,42,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,3,42,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Human genetics,0,0,3,42,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Tumour genetics,0,0,3,42,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Diseased tissue,0,2,3,40,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Primary human cells,2,10,1,32,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Cell lines,0,6,3,36,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Mouse genetics,0,1,3,41,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Animal-model pharmacology,0,12,3,30,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Blood or imaging marker,1,6,2,36,,,,
+Disease area,infectious_disease,686,"Stop, target never validated in the disease",Clinical observation,0,4,3,38,,,,
+Disease area,unmapped,393,FDA approval,"Genetics, human or tumour",0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Human genetics,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Tumour genetics,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Diseased tissue,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Primary human cells,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Cell lines,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Mouse genetics,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Animal-model pharmacology,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Blood or imaging marker,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Clinical observation,0,0,0,0,,,,
+Disease area,unmapped,393,FDA approval,Approved for another disease,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Human genetics,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Tumour genetics,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Diseased tissue,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Primary human cells,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Cell lines,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Mouse genetics,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Animal-model pharmacology,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Blood or imaging marker,0,0,0,0,,,,
+Disease area,unmapped,393,"Stop, target never validated in the disease",Clinical observation,0,0,0,0,,,,
+Disease area,ophthalmology,382,FDA approval,"Genetics, human or tumour",4,32,9,146,2.027777777777812,0.5715063209080613,7.194815815013539,0.2739066199713436
+Disease area,ophthalmology,382,FDA approval,Human genetics,4,32,9,146,2.027777777777812,0.5715063209080613,7.194815815013539,0.2739066199713436
+Disease area,ophthalmology,382,FDA approval,Tumour genetics,0,0,13,178,,,,
+Disease area,ophthalmology,382,FDA approval,Diseased tissue,1,24,12,154,0.5347222222222215,0.0890593695823572,3.210530865860896,0.493642796971502
+Disease area,ophthalmology,382,FDA approval,Primary human cells,1,7,12,171,,,,
+Disease area,ophthalmology,382,FDA approval,Cell lines,0,2,13,176,,,,
+Disease area,ophthalmology,382,FDA approval,Mouse genetics,1,12,12,166,,,,
+Disease area,ophthalmology,382,FDA approval,Animal-model pharmacology,3,48,10,130,0.8124999999999994,0.1965242550833887,3.3591591517285395,0.7743143990718249
+Disease area,ophthalmology,382,FDA approval,Blood or imaging marker,0,19,13,159,,,,
+Disease area,ophthalmology,382,FDA approval,Clinical observation,1,7,12,171,,,,
+Disease area,ophthalmology,382,FDA approval,Approved for another disease,2,26,11,152,1.0629370629370616,0.166031731110569,6.804935371136088,0.948624061226476
+Disease area,ophthalmology,382,"Stop, target never validated in the disease","Genetics, human or tumour",2,32,16,120,0.4687500000000002,0.1051990390605285,2.088674615873398,0.3202835204991201
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Human genetics,2,32,16,120,0.4687500000000002,0.1051990390605285,2.088674615873398,0.3202835204991201
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Tumour genetics,0,0,18,152,,,,
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Diseased tissue,2,24,16,128,0.6666666666666677,0.1517427032315614,2.9289345383956795,0.5913162174679886
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Primary human cells,1,7,17,145,,,,
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Cell lines,0,2,18,150,,,,
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Mouse genetics,1,12,17,140,,,,
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Animal-model pharmacology,7,48,11,104,1.378787878787878,0.5638586890190791,3.371511429573893,0.4813803650886317
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Blood or imaging marker,3,19,15,133,,,,
+Disease area,ophthalmology,382,"Stop, target never validated in the disease",Clinical observation,2,7,16,145,,,,
+Disease area,respiratory,367,FDA approval,"Genetics, human or tumour",0,1,13,109,,,,
+Disease area,respiratory,367,FDA approval,Human genetics,0,1,13,109,,,,
+Disease area,respiratory,367,FDA approval,Tumour genetics,0,0,13,110,,,,
+Disease area,respiratory,367,FDA approval,Diseased tissue,11,31,2,79,14.016129032258064,3.3153567956415553,59.25512249757479,0.0003312865465842
+Disease area,respiratory,367,FDA approval,Primary human cells,0,11,13,99,,,,
+Disease area,respiratory,367,FDA approval,Cell lines,0,1,13,109,,,,
+Disease area,respiratory,367,FDA approval,Mouse genetics,1,12,12,98,,,,
+Disease area,respiratory,367,FDA approval,Animal-model pharmacology,0,25,13,85,,,,
+Disease area,respiratory,367,FDA approval,Blood or imaging marker,1,16,12,94,,,,
+Disease area,respiratory,367,FDA approval,Clinical observation,0,4,13,106,,,,
+Disease area,respiratory,367,FDA approval,Approved for another disease,0,7,13,103,,,,
+Disease area,respiratory,367,"Stop, target never validated in the disease","Genetics, human or tumour",1,1,30,102,,,,
+Disease area,respiratory,367,"Stop, target never validated in the disease",Human genetics,1,1,30,102,,,,
+Disease area,respiratory,367,"Stop, target never validated in the disease",Tumour genetics,0,0,31,103,,,,
+Disease area,respiratory,367,"Stop, target never validated in the disease",Diseased tissue,7,31,24,72,0.6774193548387136,0.3135072811845198,1.4637522311324171,0.3218014291415166
+Disease area,respiratory,367,"Stop, target never validated in the disease",Primary human cells,3,11,28,92,,,,
+Disease area,respiratory,367,"Stop, target never validated in the disease",Cell lines,0,1,31,102,,,,
+Disease area,respiratory,367,"Stop, target never validated in the disease",Mouse genetics,4,12,27,91,,,,
+Disease area,respiratory,367,"Stop, target never validated in the disease",Animal-model pharmacology,8,25,23,78,1.0852173913043464,0.5492881663024876,2.144041795615281,0.813895253377936
+Disease area,respiratory,367,"Stop, target never validated in the disease",Blood or imaging marker,6,16,25,87,,,,
+Disease area,respiratory,367,"Stop, target never validated in the disease",Clinical observation,1,4,30,99,,,,
+Disease area,gastroenterology,350,FDA approval,"Genetics, human or tumour",0,2,11,104,,,,
+Disease area,gastroenterology,350,FDA approval,Human genetics,0,2,11,104,,,,
+Disease area,gastroenterology,350,FDA approval,Tumour genetics,0,0,11,106,,,,
+Disease area,gastroenterology,350,FDA approval,Diseased tissue,0,20,11,86,,,,
+Disease area,gastroenterology,350,FDA approval,Primary human cells,0,2,11,104,,,,
+Disease area,gastroenterology,350,FDA approval,Cell lines,0,0,11,106,,,,
+Disease area,gastroenterology,350,FDA approval,Mouse genetics,0,10,11,96,,,,
+Disease area,gastroenterology,350,FDA approval,Animal-model pharmacology,7,44,4,62,2.465909090909091,0.5079311800215497,11.971518748603144,0.2628614795408657
+Disease area,gastroenterology,350,FDA approval,Blood or imaging marker,0,5,11,101,,,,
+Disease area,gastroenterology,350,FDA approval,Clinical observation,3,4,8,102,,,,
+Disease area,gastroenterology,350,FDA approval,Approved for another disease,1,19,10,87,,,,
+Disease area,gastroenterology,350,"Stop, target never validated in the disease","Genetics, human or tumour",1,2,11,85,,,,
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Human genetics,1,2,11,85,,,,
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Tumour genetics,0,0,12,87,,,,
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Diseased tissue,5,20,7,67,2.392857143722671,0.743957845803747,7.696357182816849,0.1432534803619378
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Primary human cells,0,2,12,85,,,,
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Cell lines,0,0,12,87,,,,
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Mouse genetics,0,10,12,77,,,,
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Animal-model pharmacology,6,44,6,43,0.9772727272637788,0.3122335416626713,3.058806489423892,0.9684991670439028
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Blood or imaging marker,0,5,12,82,,,,
+Disease area,gastroenterology,350,"Stop, target never validated in the disease",Clinical observation,0,4,12,83,,,,
+Disease area,psychiatry,337,FDA approval,"Genetics, human or tumour",0,8,1,91,,,,
+Disease area,psychiatry,337,FDA approval,Human genetics,0,8,1,91,,,,
+Disease area,psychiatry,337,FDA approval,Tumour genetics,0,0,1,99,,,,
+Disease area,psychiatry,337,FDA approval,Diseased tissue,0,1,1,98,,,,
+Disease area,psychiatry,337,FDA approval,Primary human cells,0,0,1,99,,,,
+Disease area,psychiatry,337,FDA approval,Cell lines,0,0,1,99,,,,
+Disease area,psychiatry,337,FDA approval,Mouse genetics,0,6,1,93,,,,
+Disease area,psychiatry,337,FDA approval,Animal-model pharmacology,0,41,1,58,,,,
+Disease area,psychiatry,337,FDA approval,Blood or imaging marker,0,6,1,93,,,,
+Disease area,psychiatry,337,FDA approval,Clinical observation,0,18,1,81,,,,
+Disease area,psychiatry,337,FDA approval,Approved for another disease,1,19,0,80,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease","Genetics, human or tumour",1,8,14,72,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Human genetics,1,8,14,72,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Tumour genetics,0,0,15,80,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Diseased tissue,0,1,15,79,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Primary human cells,0,0,15,80,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Cell lines,0,0,15,80,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Mouse genetics,1,6,14,74,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Animal-model pharmacology,8,41,7,39,1.0871080139380331,0.4208032226141097,2.8084476792423416,0.8630614657316952
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Blood or imaging marker,3,6,12,74,,,,
+Disease area,psychiatry,337,"Stop, target never validated in the disease",Clinical observation,2,18,13,62,0.529914529913044,0.1246136819622012,2.2534396271040267,0.3898538535065577
+Disease area,endocrine,326,FDA approval,"Genetics, human or tumour",0,2,5,74,,,,
+Disease area,endocrine,326,FDA approval,Human genetics,0,2,5,74,,,,
+Disease area,endocrine,326,FDA approval,Tumour genetics,0,0,5,76,,,,
+Disease area,endocrine,326,FDA approval,Diseased tissue,0,6,5,70,,,,
+Disease area,endocrine,326,FDA approval,Primary human cells,0,4,5,72,,,,
+Disease area,endocrine,326,FDA approval,Cell lines,0,0,5,76,,,,
+Disease area,endocrine,326,FDA approval,Mouse genetics,2,11,3,65,,,,
+Disease area,endocrine,326,FDA approval,Animal-model pharmacology,0,28,5,48,,,,
+Disease area,endocrine,326,FDA approval,Blood or imaging marker,0,3,5,73,,,,
+Disease area,endocrine,326,FDA approval,Clinical observation,3,11,2,65,,,,
+Disease area,endocrine,326,FDA approval,Approved for another disease,0,11,5,65,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease","Genetics, human or tumour",0,2,4,63,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease",Human genetics,0,2,4,63,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease",Tumour genetics,0,0,4,65,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease",Diseased tissue,0,6,4,59,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease",Primary human cells,0,4,4,61,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease",Cell lines,0,0,4,65,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease",Mouse genetics,1,11,3,54,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease",Animal-model pharmacology,2,28,2,37,1.321428571428597,0.1947588047741863,8.965825557475712,0.7754093426878478
+Disease area,endocrine,326,"Stop, target never validated in the disease",Blood or imaging marker,0,3,4,62,,,,
+Disease area,endocrine,326,"Stop, target never validated in the disease",Clinical observation,1,11,3,54,,,,
+Disease area,cardiovascular,319,FDA approval,"Genetics, human or tumour",5,13,7,101,,,,
+Disease area,cardiovascular,319,FDA approval,Human genetics,5,13,7,101,,,,
+Disease area,cardiovascular,319,FDA approval,Tumour genetics,0,0,12,114,,,,
+Disease area,cardiovascular,319,FDA approval,Diseased tissue,0,12,12,102,,,,
+Disease area,cardiovascular,319,FDA approval,Primary human cells,0,7,12,107,,,,
+Disease area,cardiovascular,319,FDA approval,Cell lines,0,0,12,114,,,,
+Disease area,cardiovascular,319,FDA approval,Mouse genetics,0,7,12,107,,,,
+Disease area,cardiovascular,319,FDA approval,Animal-model pharmacology,2,35,10,79,0.4514285714285717,0.0642163329418621,3.1734567479357487,0.4240867021643559
+Disease area,cardiovascular,319,FDA approval,Blood or imaging marker,0,16,12,98,,,,
+Disease area,cardiovascular,319,FDA approval,Clinical observation,2,5,10,109,,,,
+Disease area,cardiovascular,319,FDA approval,Approved for another disease,3,19,9,95,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease","Genetics, human or tumour",0,13,20,82,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Human genetics,0,13,20,82,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Tumour genetics,0,0,20,95,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Diseased tissue,2,12,18,83,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Primary human cells,5,7,15,88,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Cell lines,0,0,20,95,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Mouse genetics,2,7,18,88,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Animal-model pharmacology,4,35,16,60,0.4285714285713197,0.1517729312130034,1.210185952921263,0.1096437285327365
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Blood or imaging marker,6,16,14,79,,,,
+Disease area,cardiovascular,319,"Stop, target never validated in the disease",Clinical observation,1,5,19,90,,,,
+Disease area,metabolic,279,FDA approval,"Genetics, human or tumour",23,42,19,69,1.9887218045112776,1.1645141048220644,3.3962786705300667,0.0118098054043139
+Disease area,metabolic,279,FDA approval,Human genetics,23,42,19,69,1.9887218045112776,1.1645141048220644,3.3962786705300667,0.0118098054043139
+Disease area,metabolic,279,FDA approval,Tumour genetics,0,0,42,111,,,,
+Disease area,metabolic,279,FDA approval,Diseased tissue,3,12,39,99,,,,
+Disease area,metabolic,279,FDA approval,Primary human cells,1,2,41,109,,,,
+Disease area,metabolic,279,FDA approval,Cell lines,0,2,42,109,,,,
+Disease area,metabolic,279,FDA approval,Mouse genetics,5,17,37,94,,,,
+Disease area,metabolic,279,FDA approval,Animal-model pharmacology,4,22,38,89,0.4258373205741672,0.1451720693369246,1.249120608544379,0.1199784356348929
+Disease area,metabolic,279,FDA approval,Blood or imaging marker,2,5,40,106,,,,
+Disease area,metabolic,279,FDA approval,Clinical observation,0,2,42,109,,,,
+Disease area,metabolic,279,FDA approval,Approved for another disease,2,4,40,107,,,,
+Disease area,metabolic,279,"Stop, target never validated in the disease","Genetics, human or tumour",1,42,4,65,0.3869047619040135,0.033400141229946,4.481876102062313,0.4473862824050693
+Disease area,metabolic,279,"Stop, target never validated in the disease",Human genetics,1,42,4,65,0.3869047619040135,0.033400141229946,4.481876102062313,0.4473862824050693
+Disease area,metabolic,279,"Stop, target never validated in the disease",Tumour genetics,0,0,5,107,,,,
+Disease area,metabolic,279,"Stop, target never validated in the disease",Diseased tissue,0,12,5,95,,,,
+Disease area,metabolic,279,"Stop, target never validated in the disease",Primary human cells,0,2,5,105,,,,
+Disease area,metabolic,279,"Stop, target never validated in the disease",Cell lines,0,2,5,105,,,,
+Disease area,metabolic,279,"Stop, target never validated in the disease",Mouse genetics,2,17,3,90,,,,
+Disease area,metabolic,279,"Stop, target never validated in the disease",Animal-model pharmacology,2,22,3,85,2.575757575803395,0.3905905950326617,16.985885409641764,0.3255373402870282
+Disease area,metabolic,279,"Stop, target never validated in the disease",Blood or imaging marker,0,5,5,102,,,,
+Disease area,metabolic,279,"Stop, target never validated in the disease",Clinical observation,0,2,5,105,,,,
+Disease area,hematology,239,FDA approval,"Genetics, human or tumour",15,24,23,72,,,,
+Disease area,hematology,239,FDA approval,Human genetics,15,24,23,72,,,,
+Disease area,hematology,239,FDA approval,Tumour genetics,0,0,38,96,,,,
+Disease area,hematology,239,FDA approval,Diseased tissue,0,4,38,92,,,,
+Disease area,hematology,239,FDA approval,Primary human cells,8,11,30,85,,,,
+Disease area,hematology,239,FDA approval,Cell lines,0,0,38,96,,,,
+Disease area,hematology,239,FDA approval,Mouse genetics,1,6,37,90,,,,
+Disease area,hematology,239,FDA approval,Animal-model pharmacology,6,24,32,72,0.5625000000000003,0.2307883282210539,1.3709802936695294,0.2055746683146209
+Disease area,hematology,239,FDA approval,Blood or imaging marker,4,11,34,85,,,,
+Disease area,hematology,239,FDA approval,Clinical observation,3,7,35,89,,,,
+Disease area,hematology,239,FDA approval,Approved for another disease,1,9,37,87,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease","Genetics, human or tumour",0,24,4,63,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease",Human genetics,0,24,4,63,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease",Tumour genetics,0,0,4,87,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease",Diseased tissue,0,4,4,83,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease",Primary human cells,1,11,3,76,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease",Cell lines,0,0,4,87,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease",Mouse genetics,0,6,4,81,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease",Animal-model pharmacology,3,24,1,63,7.875000000385231,0.8136468117441654,76.21934248489,0.0747609074972368
+Disease area,hematology,239,"Stop, target never validated in the disease",Blood or imaging marker,0,11,4,76,,,,
+Disease area,hematology,239,"Stop, target never validated in the disease",Clinical observation,0,7,4,80,,,,
+Disease area,allergy,124,FDA approval,"Genetics, human or tumour",0,0,11,36,,,,
+Disease area,allergy,124,FDA approval,Human genetics,0,0,11,36,,,,
+Disease area,allergy,124,FDA approval,Tumour genetics,0,0,11,36,,,,
+Disease area,allergy,124,FDA approval,Diseased tissue,5,8,6,28,,,,
+Disease area,allergy,124,FDA approval,Primary human cells,1,10,10,26,,,,
+Disease area,allergy,124,FDA approval,Cell lines,0,0,11,36,,,,
+Disease area,allergy,124,FDA approval,Mouse genetics,0,5,11,31,,,,
+Disease area,allergy,124,FDA approval,Animal-model pharmacology,0,4,11,32,,,,
+Disease area,allergy,124,FDA approval,Blood or imaging marker,0,1,11,35,,,,
+Disease area,allergy,124,FDA approval,Clinical observation,0,1,11,35,,,,
+Disease area,allergy,124,FDA approval,Approved for another disease,5,7,6,29,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,9,29,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Human genetics,0,0,9,29,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Tumour genetics,0,0,9,29,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Diseased tissue,0,8,9,21,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Primary human cells,4,10,5,19,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Cell lines,0,0,9,29,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Mouse genetics,2,5,7,24,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Animal-model pharmacology,2,4,7,25,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Blood or imaging marker,0,1,9,28,,,,
+Disease area,allergy,124,"Stop, target never validated in the disease",Clinical observation,1,1,8,28,,,,
+Disease area,urology,79,FDA approval,"Genetics, human or tumour",0,0,0,34,,,,
+Disease area,urology,79,FDA approval,Human genetics,0,0,0,34,,,,
+Disease area,urology,79,FDA approval,Tumour genetics,0,0,0,34,,,,
+Disease area,urology,79,FDA approval,Diseased tissue,0,4,0,30,,,,
+Disease area,urology,79,FDA approval,Primary human cells,0,0,0,34,,,,
+Disease area,urology,79,FDA approval,Cell lines,0,0,0,34,,,,
+Disease area,urology,79,FDA approval,Mouse genetics,0,5,0,29,,,,
+Disease area,urology,79,FDA approval,Animal-model pharmacology,0,9,0,25,,,,
+Disease area,urology,79,FDA approval,Blood or imaging marker,0,1,0,33,,,,
+Disease area,urology,79,FDA approval,Clinical observation,0,3,0,31,,,,
+Disease area,urology,79,FDA approval,Approved for another disease,0,12,0,22,,,,
+Disease area,urology,79,"Stop, target never validated in the disease","Genetics, human or tumour",0,0,4,22,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Human genetics,0,0,4,22,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Tumour genetics,0,0,4,22,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Diseased tissue,1,4,3,18,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Primary human cells,0,0,4,22,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Cell lines,0,0,4,22,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Mouse genetics,0,5,4,17,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Animal-model pharmacology,2,9,2,13,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Blood or imaging marker,1,1,3,21,,,,
+Disease area,urology,79,"Stop, target never validated in the disease",Clinical observation,0,3,4,19,,,,

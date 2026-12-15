@@ -51,10 +51,10 @@ from report.figures import styled
 from report.gene_discovery import GENE_FOUND, table, wilson
 
 OUT = os.path.join(frame.REPO, "report", "output", "druggability")
-# WHO Global Health Estimates 2021, DALYs by cause and World Bank income group (both sexes, all ages, 2021), the
-# causes of pipeline.disease_burden GHE_FILE: from ghe2021_daly_wbincome_new.xlsx (sheets LI, LMI, UMI, HI 2021,
-# column "Both sexes, Total (all ages)"), downloaded 2026-12-12; each income group sums to its all-cause DALYs
-INCOME_FILE = os.path.join(frame.REPO, "pipeline", "data", "ghe2021_daly_income.csv")
+# WHO Global Health Estimates 2023, DALYs by cause and World Bank income group (both sexes, all ages, 2023), the
+# causes of pipeline.disease_burden GHE_FILE: from daly_wbincome_2026-09-30.xlsx (sheets LI, LMI, UMI, HI 2023,
+# column "Both sexes, Total (all ages)"), downloaded 2026-12-13; each income group sums to its all-cause DALYs
+INCOME_FILE = os.path.join(frame.REPO, "pipeline", "data", "ghe2023_daly_income.csv")
 # Orphanet's prevalence estimates (Orphadata product 9), each disorder's validated estimates
 ORPHA_PREV_URL = "https://www.orphadata.com/data/xml/en_product9_prev.xml"
 # Orphanet prevalence classes, rarest first; a disorder known only from cases or families counts in the rarest

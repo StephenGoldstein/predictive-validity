@@ -26,7 +26,7 @@ import matplotlib.transforms
 import numpy as np
 import pandas as pd
 
-from report import druggability, figures, frame, render
+from report import druggability, figures, frame, render, target_origin
 from report import style as journal
 from report.figures import OUT, styled
 
@@ -298,50 +298,19 @@ def ratio_axis(ax, label: str) -> None:
     ax.set_xlabel(label)
 
 
-# Pathogen-molecule origins (preclin.pathogen_molecule_origin), each under the heading of ORIGIN_ROWS whose test it
-# matches, for the rows Fig. 2a-b adds under PATHOGEN_HEADING
-PATHOGEN_ORIGINS = [("resistance_or_escape", "Resistance or escape variants", "Tests causation in people"),
-                    ("pathogen_genetics", "Gene knocked out in the pathogen", "Tests causation in people"),
-                    ("protective_immunity", "Immunity that goes with protection", "Shows association in patients"),
-                    ("target_biochemistry", "Function or structure of the molecule", "Perturbs the target outside the patient"),
-                    ("whole_cell_screen", "Screen against the organism", "Perturbs the target outside the patient"),
-                    ("animal_infection_model", "Protects animals from infection", "Tests it in another species"),
-                    ("earlier_drug_elsewhere", "Drug on it in another organism", "Borrows a drug from another disease")]
-PATHOGEN_HEADING = "Pathogen targets (infectious disease)"
-
-
-def pathogen_rows(a, b, top: float, values: list) -> float:
-    """Under PATHOGEN_HEADING from y=top: per PATHOGEN_ORIGINS, (a) the drug groups of pathogen molecules new at entry
-    it first proposed, in its heading's colour, and (b) how many of them led to an approved drug, written as a count
-    (report.infectious_targets origin_contrasts.csv): the groups are too few for a stable ratio. Appends to values and
-    returns the last row's y."""
-    t = pd.read_csv(os.path.join(OUT, "infectious_targets", "origin_contrasts.csv")).set_index("origin")
-    for ax in (a, b):
-        ax.axhline(top + 0.68, color=journal.LIGHT, linewidth=0.5, zorder=0)
-    a.text(-0.04, top, PATHOGEN_HEADING, transform=a.get_yaxis_transform(), ha="right", va="center",
-           fontweight="bold")
-    y = top
-    for origin, label, heading in PATHOGEN_ORIGINS:
-        if origin not in t.index:
-            continue
-        y -= 1
-        r, color = t.loc[origin], GROUP_COLORS[heading]
-        a.text(-0.04, y, label, transform=a.get_yaxis_transform(), ha="right", va="center")
-        a.barh(y, r.worked_n, height=0.6, color=color, linewidth=0)
-        a.text(r.worked_n + 12, y, str(int(r.worked_n)), va="center", fontsize=journal.FLOOR)
-        b.text(np.log2(figures.ROUTE_LIM[0]) + 0.1, y, f"{int(r.worked_k)} of {int(r.worked_n)} approved",
-               va="center", fontsize=journal.FLOOR)
-        values.append({"origin": f"pathogen: {origin}", "targets": int(r.worked_n), "approved": int(r.worked_k)})
-    return y
+def route_file(name: str) -> str:
+    """A route table of report.target_origin as the paper uses it: fitted on every Phase 2 and 3 entry, developed in
+    the US or not (target_origin.ALL_PROGRAMS), the programs its counts of targets are drawn from."""
+    return os.path.join(OUT, "target_origin", f"{name}{target_origin.ALL_PROGRAMS}.csv")
 
 
 def origin_columns(a, b) -> pd.DataFrame:
     """One row per origin across two aligned columns: (a) settled targets first proposed by it (report.target_origin
-    origin_counts); (b) the unadjusted risk ratio of approval against targets chosen any other way (route_contrasts);
-    then the pathogen targets of infectious disease (pathogen_rows)."""
+    origin_counts); (b) the unadjusted risk ratio of approval against targets chosen any other way, among every Phase 2
+    and 3 entry, developed in the US or not, as the targets of (a) are counted (route_file)."""
     counts = pd.read_csv(os.path.join(OUT, "target_origin", "origin_counts.csv")).set_index("origin")
     settled = json.load(open(os.path.join(OUT, "target_origin", "numbers.json")))["origins"]["settled"]
-    rr = pd.read_csv(os.path.join(OUT, "target_origin", "route_contrasts.csv"))
+    rr = pd.read_csv(route_file("route_contrasts"))
     rr = rr[rr.outcome.eq("approved")].set_index("route")
     rows = origin_rows()
     values = []
@@ -366,8 +335,7 @@ def origin_columns(a, b) -> pd.DataFrame:
             ratio_mark(b, y, r.rr, r.lo, r.hi, color)
             row.update(origin_rr=r.rr, origin_lo=r.lo, origin_hi=r.hi)
         values.append(row)
-    bottom = pathogen_rows(a, b, rows[-1][0] - 1.35, values)
-    ylim = (bottom - 0.7, 0.7)
+    ylim = (rows[-1][0] - 0.7, 0.7)
     a.set_xlim(0, counts.targets.drop(["unclear", "not_reached", "disputed"], errors="ignore").max() * 1.35)
     a.set_xticks([0, 300, 600])
     a.set_xlabel("Targets first proposed")
@@ -496,9 +464,9 @@ def picked_panel(ax) -> pd.DataFrame:
 def fig2():
     """Where targets came from and how they fared: (a, b) one row per origin across aligned columns (origin_columns),
     (c) cumulative new targets by year (cumulative_panel)."""
-    fig = main_figure(170)
-    a, b = (place(fig, left, 4, width, 90) for left, width in ((49, 49), (113, 60)))
-    c = place(fig, 15, 112, 106, 48)
+    fig = main_figure(143)
+    a, b = (place(fig, left, 4, width, 63) for left, width in ((49, 49), (113, 60)))
+    c = place(fig, 15, 85, 106, 48)
     parts = {"a-b": origin_columns(a, b), "c": cumulative_panel(c)}
     journal.letters(fig, {"a": a, "b": b, "c": c})
     save(fig, 2, parts)
@@ -899,7 +867,7 @@ def remaining_panel(a, b) -> pd.DataFrame:
     b.set_xlim(0, 860)
     a.set_xlabel("Distinct diseases")
     journal.counts(a.xaxis)
-    b.set_xlabel("Disease burden, million DALYs (2021)")
+    b.set_xlabel("Disease burden, million DALYs (2023)")
     for ax in (a, b):
         bare_y(ax)
     a.legend(handles=[matplotlib.patches.Patch(color=c, label=lab) for lab, _, c in figures.MAP_STATUS],
@@ -971,7 +939,7 @@ def burden_tried_panel(ax) -> pd.DataFrame:
     ax.set_ylim(0, 100)
     ax.set_yticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
     ax.set_ylabel("Diseases ever tried")
-    ax.set_xlabel("Disease burden per disease (DALYs, 2021; diseases)")
+    ax.set_xlabel("Disease burden per disease (DALYs, 2023; diseases)")
     ax.legend(loc="upper left", fontsize=journal.FLOOR, handlelength=1.0, frameon=False,
               title="Share of burden in high-income countries", title_fontsize=journal.FLOOR)
     return pd.DataFrame(rows)
@@ -1015,20 +983,100 @@ def fig4():
     save(fig, 4, parts)
 
 
+# Fig. 5b: the colour of a disease by its report.single_target outcome_50, or by why_not_one_drug where no drug reaches
+# the goal: (keys, legend label, colour)
+GOAL_COLORS = [(("solved_by_one_drug",), "One drug reaches the goal", journal.BLUE),
+               (("solved_by_stacking",), "Only a combination reaches the goal", journal.SKY),
+               (("different_patients",), "Different patients need different targets", journal.ORANGE),
+               (("several_targets",), "Each patient needs several targets", journal.PURPLE),
+               (("cant_tell", "not_assessed"), "Reason not established", journal.MID)]
+# Disease names too long for a row of Fig. 5b
+GOAL_NAMES = {"anti-neutrophil cytoplasmic antibody-associated vasculitis": "ANCA-associated vasculitis"}
+
+
+def goal_rows() -> pd.DataFrame:
+    """The diseases judged solved or not (report.single_target universe.csv outcome_50) that have approved drugs on
+    three or more pathways, each with its best single drug's effect and generic name (estimates.csv drugs) and, where
+    a combination goes further than that drug, the combination's effect; areas with most diseases first, the
+    unclassified last, and within an area the disease brought furthest first."""
+    u = pd.read_csv(os.path.join(OUT, "single_target", "universe.csv"))
+    u = u[u.outcome_50.isin(figures.SUPPLY_OUTCOMES) & u.tier.eq("three_or_more")].copy()
+    e = pd.read_csv(os.path.join(OUT, "single_target", "estimates.csv")).drop_duplicates(["mondo_id", "regimen"])
+    e = e.rename(columns={"regimen": "best_one_drug"})[["mondo_id", "best_one_drug", "drugs"]]
+    u = u.merge(e, on=["mondo_id", "best_one_drug"], how="left")
+    u["drug"] = [" + ".join(json.loads(d.replace("'", '"'))) if isinstance(d, str) else "" for d in u.drugs]
+    u["single"] = u.best_one_drug_effect
+    u["combination"] = u.stack_effect.where(u.stack_effect > u.single.fillna(0))
+    u["key"] = u.why_not_one_drug.where(u.outcome_50.eq("unsolved_with_drugs"), u.outcome_50)
+    u["furthest"] = u[["single", "combination"]].max(axis=1).fillna(-1)
+    size = u.groupby("area").size()
+    u["order"] = [(a == "other", -size[a], a) for a in u.area]
+    return u.sort_values(["order", "furthest"], ascending=[True, False])
+
+
+def goal_panel(axes) -> pd.DataFrame:
+    """Every disease of goal_rows as a row under its area, over two columns of rows (axes): how far its best single
+    drug brings patients (filled dot, named at right) and, where a combination goes further, how far that goes (open
+    dot), against the goal at SOLVED_AT, coloured by GOAL_COLORS."""
+    from pipeline.single_target import SOLVED_AT
+    t = goal_rows()
+    color = {k: c for keys, _, c in GOAL_COLORS for k in keys}
+    rows = []  # (area heading or None, disease row or None)
+    for area, g in t.groupby("area", sort=False):
+        rows.append((area.replace("_", " ").capitalize(), None))
+        rows += [(None, r) for r in g.itertuples()]
+    heads = [i for i, (h, _) in enumerate(rows) if h]
+    split = min(heads, key=lambda i: abs(i - len(rows) / 2))  # the second column starts at the heading nearest half way
+    depth = max(split, len(rows) - split)
+    for ax, part in zip(axes, (rows[:split], rows[split:])):
+        ticks, labels = [], []
+        for y, (head, r) in enumerate(part):
+            ticks.append(-y)
+            labels.append(head or GOAL_NAMES.get(r.disease, r.disease[0].upper() + r.disease[1:]))
+            if head:
+                continue
+            c = color[r.key]
+            if not pd.isna(r.combination):
+                ax.plot([r.single, r.combination], [-y, -y], color=c, linewidth=0.8, zorder=2)
+                ax.plot(r.combination, -y, "o", markersize=3.2, markerfacecolor="white", markeredgecolor=c,
+                        markeredgewidth=0.8, zorder=3)
+            if not pd.isna(r.single):
+                ax.plot(r.single, -y, "o", markersize=3.4, color=c, markeredgewidth=0, zorder=4)
+            ax.text(1.06, -y, r.drug or "no estimate", transform=ax.get_yaxis_transform(), va="center",
+                    fontsize=journal.FLOOR)
+        ax.set_yticks(ticks, labels, fontsize=journal.FLOOR)
+        for tick, (head, _) in zip(ax.get_yticklabels(), part):
+            tick.set_fontweight("bold" if head else "normal")
+        ax.axvline(SOLVED_AT, color=journal.INK, linewidth=0.5, linestyle=(0, (3, 2)), zorder=1)
+        ax.set_xlim(0, 1)
+        ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0%", "25%", "50%", "75%", "100%"])
+        ax.set_ylim(-depth + 0.4, 0.6)
+        bare_y(ax)
+    axes[0].set_xlabel("Patients brought to the treatment goal beyond placebo, or events prevented", loc="left")
+    handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=3.4, color=c, markeredgewidth=0,
+                                       label=label) for _, label, c in GOAL_COLORS]
+    handles.append(matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=3.2, markerfacecolor="white",
+                                           markeredgecolor=journal.INK, markeredgewidth=0.8,
+                                           label="Best combination, where it goes further than the best single drug"))
+    axes[0].legend(handles=handles, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncols=2, fontsize=journal.FLOOR,
+                   handletextpad=0.2, columnspacing=1.5, borderaxespad=0.2)
+    return t[["area", "disease", "outcome_50", "why_not_one_drug", "drug", "single", "combination"]]
+
+
 @styled
 def fig5():
     """What remains: (a) every class of disease under the step that limits it, by distinct diseases and by burden, split
-    by how far drugs have got (remaining_panel); (b) diseases that approved drugs treat but do not solve, and why
-    (figures.not_one_drug_panel)."""
-    fig = main_figure(160)
-    a1 = place(fig, 46, 4, 73, 78)
-    a2 = place(fig, 123, 4, 55, 78, sharey=a1)
-    b = place(fig, 46, 103, 110, 32)
-    parts = {"a": remaining_panel(a1, a2), "b": figures.not_one_drug_panel(b)}
-    legend_below(a1, 9)
-    legend_below(b, 9)
+    by how far drugs have got (remaining_panel); (b) how far the best single drug and the best combination bring each
+    disease that has drugs on three or more pathways (goal_panel)."""
+    fig = main_figure(170)
+    a1 = place(fig, 46, 3, 73, 44)
+    a2 = place(fig, 123, 3, 55, 44, sharey=a1)
+    b1 = place(fig, 42, 73, 26, 88)
+    b2 = place(fig, 132, 73, 26, 88)
+    parts = {"a": remaining_panel(a1, a2), "b": goal_panel([b1, b2])}
+    legend_below(a1, 8)
     a2.tick_params(axis="y", labelleft=False)  # the rows are named once, left of a's first half
-    journal.letters(fig, {"a": [a1, a2], "b": b})
+    journal.letters(fig, {"a": [a1, a2], "b": [b1, b2]})
     save(fig, 5, parts)
 
 
@@ -1091,7 +1139,7 @@ def composition_panel(ax) -> pd.DataFrame:
     """The share of the Phase 2 and 3 entries of COMPOSITION_ROUTE (filled) and of every other settled route (open) in
     each level of COMPOSITION_ROWS, joined by a line, both shares at right. Disease areas and modalities are those
     holding at least COMPOSITION_MIN_SHARE of either group, the area other left out, largest first."""
-    t = pd.read_csv(os.path.join(OUT, "target_origin", "route_composition.csv"), dtype={"level": str})
+    t = pd.read_csv(route_file("route_composition"), dtype={"level": str})
     t = t[t.route.eq(COMPOSITION_ROUTE)]
     entries = t[t.covariate.eq("phase")].groupby("group").entries.sum()
     values, ticks, labels, y = [], [], [], 0.0
@@ -1270,7 +1318,7 @@ def extended_data_fig9():
 # Supplementary Tables 5 and 6: the routes of report.target_origin ROUTES and its outcomes by their names in the paper
 ROUTE_NAMES = {"genetics": "Genetics, human or tumour", **figures.SHORT_NAMES}
 OUTCOME_NAMES = {"approved": "FDA approval", "mode_not_causal": "Stop, target never validated in the disease"}
-STRATA = (("route_contrasts_by_class.csv", "Disease class"), ("route_contrasts_by_area.csv", "Disease area"))
+STRATA = (("route_contrasts_by_class", "Disease class"), ("route_contrasts_by_area", "Disease area"))
 
 
 def route_rows(t: pd.DataFrame, adjusted: bool) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -1305,8 +1353,8 @@ def write_table(name: str, title: str, numbers: pd.DataFrame, cells: pd.DataFram
 
 def supplementary_table5() -> None:
     """Supplementary Table 5: each route's unadjusted and adjusted risk ratio of approval and of a stop on a target
-    never validated in the disease, against every other settled route (report.target_origin route_contrasts.csv)."""
-    t = pd.read_csv(os.path.join(OUT, "target_origin", "route_contrasts.csv"))
+    never validated in the disease, against every other settled route (route_file)."""
+    t = pd.read_csv(route_file("route_contrasts"))
     t = t.assign(order=t.outcome.map(list(OUTCOME_NAMES).index)).sort_values("order", kind="stable")
     numbers, cells = route_rows(t, adjusted=True)
     write_table("supplementary_table5", "**Supplementary Table 5 | Route ratios, unadjusted and adjusted.** Risk "
@@ -1317,11 +1365,11 @@ def supplementary_table5() -> None:
 
 def supplementary_table6() -> None:
     """Supplementary Table 6: each route's unadjusted risk ratio within each disease class and each disease area
-    (report.target_origin route_contrasts_by_class.csv and _by_area.csv), classes in figures.CLASS_NAMES order and the
+    (route_file of route_contrasts_by_class and route_contrasts_by_area), classes in figures.CLASS_NAMES order and the
     other strata by entries."""
     numbers, cells = [], []
     for name, kind in STRATA:
-        t = pd.read_csv(os.path.join(OUT, "target_origin", name))
+        t = pd.read_csv(route_file(name))
         for stratum, g in sorted(t.groupby("stratum"), key=figures.stratum_order):
             g = g.assign(order=g.outcome.map(list(OUTCOME_NAMES).index)).sort_values("order", kind="stable")
             n, c = route_rows(g, adjusted=False)

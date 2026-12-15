@@ -10,9 +10,10 @@
     python -m pipeline.disease_burden share      # LLM: per GHE cause, the share of its DALYs each of its distinct
                                                  #   diseases carries (task ghe_cause_share)
 
-GHE file (GHE_FILE): WHO Global Health Estimates 2021, DALYs by cause, global, both sexes, all ages, year 2021
-(https://cdn.who.int/media/docs/default-source/gho-documents/global-health-estimates/ghe2021_daly_global_new.xlsx,
-sheet "Global 2021", column "Both sexes, Total (all ages)"), downloaded 2026-12-06: its most detailed causes, which
+GHE file (GHE_FILE): WHO Global Health Estimates 2023, DALYs by cause, global, both sexes, all ages, year 2023, the
+latest year WHO estimates
+(https://cdn.who.int/media/docs/default-source/gho-documents/global-health-estimates/daly_global_2026-09-30.xlsx,
+sheet "Global 2023", column "Both sexes, Total (all ages)"), downloaded 2026-12-13: its most detailed causes, which
 sum to all-cause DALYs. Cause names are WHO's as published. WHO publishes the estimates under CC BY-NC-SA 3.0 IGO.
 
 A GHE cause is broad (ischaemic heart disease, other neurological conditions), a MONDO disease narrow, so each disease
@@ -22,6 +23,7 @@ a state such as obesity that GHE counts through the diseases it causes).
 GHE gives no burden below its causes, and a cause often holds one common disease beside hundreds of rare ones (other
 hearing loss: age-related hearing loss and some 250 inherited deafnesses). So share asks, per cause with more than one
 distinct disease, which of them carry its burden and roughly what share each, the rest spread evenly over the others.
+A cause's shares are decided once for its list of diseases and kept when GHE_FILE moves to a later year.
 """
 from __future__ import annotations
 
@@ -34,7 +36,7 @@ import pandas as pd
 from pipeline import llm
 from report import frame
 
-GHE_FILE = os.path.join(frame.REPO, "pipeline", "data", "ghe2021_daly_global.csv")
+GHE_FILE = os.path.join(frame.REPO, "pipeline", "data", "ghe2023_daly_global.csv")
 NONE = 0  # the code for a disease GHE counts under no cause
 
 
@@ -142,7 +144,7 @@ def replace(_args) -> None:
 
 SHARE_SYSTEM = """You estimate how the disease burden (DALYs) of a WHO Global Health Estimates cause divides among the diseases placed under it, for a study weighting diseases by burden.
 
-You are given a GHE cause, its global DALYs in 2021, and the distinct diseases placed under it (MONDO ids and names). The list need not cover the cause: the common disease that carries most of its burden may be missing (only rare inherited forms of lung cancer, or one complication of COVID-19, may be listed), and the listed diseases then carry only their own small part.
+You are given a GHE cause, its global DALYs in 2023, and the distinct diseases placed under it (MONDO ids and names). The list need not cover the cause: the common disease that carries most of its burden may be missing (only rare inherited forms of lung cancer, or one complication of COVID-19, may be listed), and the listed diseases then carry only their own small part.
 
 unlisted_percent: your estimate of the percent of the cause's DALYs that belongs to none of the listed diseases: the cases, forms and diseases of the cause that the list leaves out. 0 when the list covers the cause.
 shares: the listed diseases that each carry a notable part of the cause's burden, at most 15, each with your estimate of its percent of the cause's DALYs, largest first. Base it on prevalence, severity and mortality as known. A rare disease (prevalence below about 1 in 2,000) carries a correspondingly small percent, however few diseases are listed.
@@ -153,7 +155,7 @@ reason: one sentence."""
 
 def share_render(p: dict) -> str:
     diseases = "\n".join(f"{m}: {label}" for m, label in p["diseases"])
-    return f"Cause: {p['cause']} ({p['group']})\nDALYs (2021): {p['dalys']:,}\n\nDiseases placed under it:\n{diseases}"
+    return f"Cause: {p['cause']} ({p['group']})\nDALYs (2023): {p['dalys']:,}\n\nDiseases placed under it:\n{diseases}"
 
 
 def share_check(p: dict, out: dict) -> None:
@@ -197,7 +199,7 @@ def share(_args) -> None:
     items = {str(r.code): {"cause": r.cause, "group": r.group if isinstance(r.group, str) else "",
                            "dalys": int(r.dalys), "diseases": list(zip(groups[r.code].mondo_id, groups[r.code].label))}
              for r in c.itertuples() if r.code in groups}
-    run_id = llm.run(SHARE_TASK, items)
+    run_id = llm.run(SHARE_TASK, items, context=("dalys",))  # a cause's split holds when only its DALYs are updated
     decided = llm.decisions(run_id)
     with llm.connect() as conn, conn.cursor() as cur:
         llm.record_method(cur, "ghe_cause_share@v2", "The share of each GHE cause's DALYs its diseases carry",

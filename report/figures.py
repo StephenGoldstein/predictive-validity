@@ -1546,7 +1546,7 @@ def burden_status_panel(b) -> pd.DataFrame:
     b.axhline(-0.7, color=journal.NEUTRAL, linewidth=0.5)
     b.set_xlim(0, 1)
     b.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
-    b.set_xlabel("Share of DALYs by how far drugs have got, as in a (DALYs at right, millions, 2021)")
+    b.set_xlabel("Share of DALYs by how far drugs have got, as in a (DALYs at right, millions, 2023)")
     b.tick_params(axis="y", length=0)
     b.spines["left"].set_visible(False)
     return st
@@ -1578,7 +1578,7 @@ def burden_route_panel(c, available: bool = True) -> pd.DataFrame:
         c.text(end + top * 0.015, i, label, va="center", fontsize=journal.FLOOR)
     c.set_yticks(range(len(o)), [SHORT_NAMES.get(x, x) for x in o.origin])
     c.set_xlim(0, top * (1.75 if available else 1.45))
-    c.set_xlabel("Disease burden, millions of DALYs (2021)")
+    c.set_xlabel("Disease burden, millions of DALYs (2023)")
     journal.counts(c.xaxis)
     shades = [(0.45, "Diseases where its targets were tried"), (1.0, f"…and led to an approved drug within {years} years")]
     if available:
