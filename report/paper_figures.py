@@ -1040,7 +1040,7 @@ def goal_panel(axes, invader: bool) -> pd.DataFrame:
         ax.set_xticks([0, 0.5, 1], ["0%", "50%", "100%"])
         ax.set_ylim(-depth + 0.4, 0.6)
         bare_y(ax)
-    axes[0].set_xlabel("Patients brought to the treatment goal beyond placebo, or events prevented", loc="left")
+    axes[0].set_xlabel("Patients brought to the treatment goal beyond the control arm, or events prevented", loc="left")
     handles = [matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=3.4, color=c, markeredgewidth=0,
                                        label=label) for _, label, c in GOAL_COLORS]
     handles.append(matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=3.2, markerfacecolor="white",

@@ -10,8 +10,8 @@ distinct clinical diseases; grouping terms (genetics grouping) are categories an
 Status, the first that applies (STATUSES):
 - solved_one_drug / solved_stacking / unsolved: the term is, or is a program disease grouped under, a disease of
   report.single_target's universe with that outcome at the 50% threshold (one drug, acting through at most three
-  pathways, or several drugs together, gets at least half of patients to the goal beyond placebo or prevents at least
-  half of events; unsolved: approved drugs exist and neither does);
+  pathways, or several drugs together, gets at least half of patients to the goal beyond the control arm or prevents
+  at least half of events; unsolved: approved drugs exist and neither does);
 - approved_not_judged: an FDA-approved drug for the term (preclin.dev_program_approval yes for a program on it, or a
   current FDA label indicated for it, preclin.label_indication), but no judgement: cancer and infectious disease are
   outside the single-drug analysis, and other diseases lack controlled trials that can be compared;
