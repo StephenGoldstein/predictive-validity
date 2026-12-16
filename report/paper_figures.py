@@ -961,20 +961,24 @@ GOAL_COLORS = [(("solved_by_one_drug",), "One drug reaches the goal", journal.BL
                (("cant_tell", "not_assessed"), "Reason not established", journal.MID)]
 # Disease names too long for a row of Fig. 5b
 GOAL_NAMES = {"anti-neutrophil cytoplasmic antibody-associated vasculitis": "ANCA-associated vasculitis",
+              "mature T-cell and NK-cell non-Hodgkin lymphoma": "Mature T-cell and NK-cell lymphoma",
               "chronic lymphocytic leukemia/small lymphocytic lymphoma": "Chronic lymphocytic leukemia"}
 
 
-GOAL_SHOWN = 8  # diseases of an area in Fig. 5b; Extended Data Fig. 10 has them all
+# The areas whose drugs act on a tumour or a pathogen: Extended Data Fig. 10 has their diseases, Fig. 5b every other
+GOAL_INVADER_AREAS = ("oncology", "infectious_disease")
+GOAL_DRUG_LETTERS = 22  # of a drug's name beside its row, but for a combination cut short to its first drug
 
 
-def goal_rows(most: int | None = None) -> pd.DataFrame:
+def goal_rows(invader: bool) -> pd.DataFrame:
     """The diseases judged solved or not (report.single_target universe.csv outcome_50) that have approved drugs on
     three or more pathways and an estimate to draw: each with its best single drug among those labelled for it and
     that drug's effect (best_labelled_drug; the best single drug of any label where only that one reaches the goal)
     and, where a combination goes further than that drug, the combination's effect and drugs; areas with most
     diseases first, the unclassified last, and within an area the disease brought furthest first. Two diseases of an
     area read from the same result (the same drug and effect: a disease and a broader name for it) are one row, under
-    the name with more drug programs. With most, only the most diseases of each area with the most drug programs."""
+    the name with more drug programs. With invader the diseases of GOAL_INVADER_AREAS, otherwise those of every other
+    area."""
     u = pd.read_csv(os.path.join(OUT, "single_target", "universe.csv"))
     u = u[u.outcome_50.isin(figures.SUPPLY_OUTCOMES) & u.tier.eq("three_or_more")].copy()
     e = pd.read_csv(os.path.join(OUT, "single_target", "estimates.csv")).drop_duplicates(["mondo_id", "regimen"])
@@ -994,16 +998,15 @@ def goal_rows(most: int | None = None) -> pd.DataFrame:
     u = u.sort_values("programs", ascending=False).drop_duplicates(["area", "drug", "single"])
     size = u.groupby("area").size()
     u["order"] = [(a == "other", -size[a], a) for a in u.area]
-    if most:
-        u = u.groupby("area").head(most)
+    u = u[u.area.isin(GOAL_INVADER_AREAS) == invader]
     return u.sort_values(["order", "furthest"], ascending=[True, False])
 
 
-def goal_panel(axes, most: int | None = None) -> pd.DataFrame:
-    """Every disease of goal_rows(most) as a row under its area, over two columns of rows (axes): how far its best single
+def goal_panel(axes, invader: bool) -> pd.DataFrame:
+    """Every disease of goal_rows(invader) as a row under its area, over two columns of rows (axes): how far its best single
     drug brings patients (filled dot, named at right) and, where a combination goes further, how far that goes (open
     dot), against the goal at SOLVED_AT, coloured by GOAL_COLORS."""
-    t = goal_rows(most)
+    t = goal_rows(invader)
     color = {k: c for keys, _, c in GOAL_COLORS for k in keys}
     rows = []  # (area heading or None, disease row or None)
     for area, g in t.groupby("area", sort=False):
@@ -1026,7 +1029,9 @@ def goal_panel(axes, most: int | None = None) -> pd.DataFrame:
                         markeredgewidth=0.8, zorder=3)
             if not pd.isna(r.single):
                 ax.plot(r.single, -y, "o", markersize=3.4, color=c, markeredgewidth=0, zorder=4)
-            ax.text(1.06, -y, r.drug, transform=ax.get_yaxis_transform(), va="center", fontsize=journal.FLOOR)
+            whole = len(r.drug) <= GOAL_DRUG_LETTERS or r.drug.endswith(" others")
+            drug = r.drug if whole else r.drug[:GOAL_DRUG_LETTERS - 1].rstrip() + "…"
+            ax.text(1.06, -y, drug, transform=ax.get_yaxis_transform(), va="center", fontsize=journal.FLOOR)
         ax.set_yticks(ticks, labels, fontsize=journal.FLOOR)
         for tick, (head, _) in zip(ax.get_yticklabels(), part):
             tick.set_fontweight("bold" if head else "normal")
@@ -1050,14 +1055,13 @@ def goal_panel(axes, most: int | None = None) -> pd.DataFrame:
 def fig5():
     """What remains: (a) every class of disease under the step that limits it, by distinct diseases and by burden, split
     by how far drugs have got (remaining_panel); (b) how far the best single drug and the best combination bring each
-    disease that has drugs on three or more pathways, for the GOAL_SHOWN diseases of each area with the most drug
-    programs (goal_panel)."""
+    disease that has drugs on three or more pathways, outside cancer and infection (goal_panel)."""
     fig = main_figure(170)
     a1 = place(fig, 46, 3, 73, 38)
     a2 = place(fig, 123, 3, 55, 38, sharey=a1)
     b1 = place(fig, 46, 67, 22, 92)
-    b2 = place(fig, 137, 67, 22, 92)
-    parts = {"a": remaining_panel(a1, a2), "b": goal_panel([b1, b2], GOAL_SHOWN)}
+    b2 = place(fig, 134, 67, 22, 92)
+    parts = {"a": remaining_panel(a1, a2), "b": goal_panel([b1, b2], invader=False)}
     legend_below(a1, 8)
     a2.tick_params(axis="y", labelleft=False)  # the rows are named once, left of a's first half
     journal.letters(fig, {"a": [a1, a2], "b": [b1, b2]})
@@ -1302,11 +1306,11 @@ def extended_data_fig9():
 
 @styled
 def extended_data_fig10():
-    """How far the best single drug and the best combination bring every disease that has drugs on three or more
-    pathways (goal_panel): Fig. 5b with no disease left out."""
+    """How far the best single drug and the best combination bring each disease that has drugs on three or more
+    pathways, in cancer and infection (goal_panel): the diseases Fig. 5b leaves out."""
     fig = plt.figure(figsize=(journal.DOUBLE, EXTENDED_DEPTH * journal.MM))  # axes placed by hand
-    axes = [place(fig, 46, 12, 22, EXTENDED_DEPTH - 22), place(fig, 137, 12, 22, EXTENDED_DEPTH - 22)]
-    save(fig, 10, {"a": goal_panel(axes)}, EXTENDED)
+    axes = [place(fig, 46, 12, 22, EXTENDED_DEPTH - 22), place(fig, 135, 12, 22, EXTENDED_DEPTH - 22)]
+    save(fig, 10, {"a": goal_panel(axes, invader=True)}, EXTENDED)
 
 
 # Supplementary Tables 5 and 6: the routes of report.target_origin ROUTES and its outcomes by their names in the paper
@@ -1382,10 +1386,36 @@ def supplementary_table6() -> None:
                 numbers[[*lead, *numbers.columns.drop(lead)]], pd.concat(cells, ignore_index=True))
 
 
+# How Supplementary Data 1 names an origin that is not settled (report.target_origin UNSETTLED)
+UNSETTLED_NAMES = {"unclear": "Unclear", "disputed": "Unclear (the check of the source was disputed)",
+                   "not_reached": "Unclear (the source could not be retrieved)"}
+
+
+def supplementary_data1() -> None:
+    """Supplementary Data 1: every traced pair of a target gene and a disease (report.target_origin pairs.csv), one
+    row each under reader-facing headings, origins named as in Fig. 2."""
+    p = pd.read_csv(os.path.join(OUT, "target_origin", "pairs.csv"))
+    names = {**ROW_NAMES, "curated_pathway": "Pathway database", **UNSETTLED_NAMES}
+    years = json.load(open(os.path.join(OUT, "target_origin", "numbers.json")))["trend"]["years"]
+    yes_no = {True: "yes", False: "no", "True": "yes", "False": "no"}
+    pd.DataFrame({
+        "Gene": p.symbol, "Ensembl gene": p.ensembl_id, "Disease": p.disease, "MONDO disease": p.mondo_id,
+        "First entry into Phase 2 or 3": p.first_entry,
+        "First entered in 2008 to 2019 (the study's pairs)": p.in_window.map(yes_no),
+        "Evidence that first proposed the target for the disease": p.origin.map(names),
+        "Year of that evidence": p.origin_year.astype("Int64"),
+        "How the source states it": p.grade, "Sources": p.sources, "Supporting quote": p.quote,
+        "Drug on the target already approved for the disease at entry": p.validated_at_entry.map(yes_no),
+        f"Drug on the target approved for the disease within {years} years of entry": p.approved_within_years.map(yes_no),
+        "Drug group": p.group,
+    }).to_csv(os.path.join(PAPER, "supplementary_data1.csv"), index=False)
+
+
 def main():
     for draw in (fig1, fig2, fig3, fig4, fig5, table1, extended_data_fig1, extended_data_fig2, extended_data_fig3,
                  extended_data_fig4, extended_data_fig5, extended_data_fig6, extended_data_fig7, extended_data_fig8,
-                 extended_data_fig9, extended_data_fig10, supplementary_table5, supplementary_table6):
+                 extended_data_fig9, extended_data_fig10, supplementary_table5, supplementary_table6,
+                 supplementary_data1):
         draw()
 
 

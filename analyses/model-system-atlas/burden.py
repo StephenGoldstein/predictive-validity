@@ -1,13 +1,11 @@
-"""Disease burden for the atlas's tracked diseases: global DALYs in 2021 from the WHO Global Health Estimates,
+"""Disease burden for the atlas's tracked diseases: global DALYs in 2023 from the WHO Global Health Estimates,
 mapped by hand to every disease that has a tracked tile (issue #76).
 
     .venv/bin/python analyses/model-system-atlas/burden.py
 
-Source: WHO Global Health Estimates 2021, "Global DALYs by cause, 2000-2023", both sexes, all ages, the
-workbook daly_global_2026-09-30.xlsx under
-https://www.who.int/data/gho/data/themes/mortality-and-global-health-estimates/global-health-estimates-leading-causes-of-dalys
-(downloaded 2026-11-05). lists/who_ghe_2021_global_dalys.csv is its "Global 2021" sheet as one row per
-cause (code, depth, cause, dalys_2021). WHO publishes the GHE under CC BY-NC-SA 3.0 IGO.
+Source: pipeline/data/ghe2023_daly_global.csv, the WHO Global Health Estimates' global DALYs in 2023 by cause, both
+sexes, all ages, one row per cause that has no cause beneath it (pipeline.disease_burden names the workbook). WHO
+publishes the GHE under CC BY-NC-SA 3.0 IGO.
 
 Each atlas disease is mapped to one or more WHO causes with a match grade: `exact` (the cause is the
 disease), `broader` (the cause contains the disease and others; the DALYs overstate it), `shared`
@@ -22,6 +20,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LISTS = os.path.join(HERE, "lists")
+GHE_FILE = os.path.join(HERE, "..", "..", "pipeline", "data", "ghe2023_daly_global.csv")
 
 # mondo_id -> (match, [WHO cause codes], note)
 MAP = {
@@ -38,7 +37,7 @@ MAP = {
     "MONDO:0005178": ("exact", [1360], ""),
     "MONDO:0005575": ("exact", [650], "Colon and rectum cancers"),
     "MONDO:0005366": ("exact", [1231, 661], "cirrhosis and liver cancer secondary to hepatitis B; acute hepatitis B excluded"),
-    "MONDO:0007256": ("broader", [660], "Liver cancer; hepatocellular carcinoma is most of it"),
+    "MONDO:0007256": ("broader", [661, 662, 663, 664], "Liver cancer (its four causes); hepatocellular carcinoma is most of it"),
     "MONDO:0005090": ("exact", [850], ""),
     "MONDO:0001056": ("exact", [640], "Stomach cancer"),
     "MONDO:0005231": ("exact", [200, 1232, 662], "acute hepatitis C, cirrhosis and liver cancer secondary to hepatitis C"),
@@ -115,7 +114,7 @@ MAP = {
 
 
 def main() -> None:
-    who = pd.read_csv(os.path.join(LISTS, "who_ghe_2021_global_dalys.csv")).set_index("code")
+    who = pd.read_csv(GHE_FILE).set_index("code")
     tiles = pd.read_csv(os.path.join(LISTS, "named_contexts.csv"))
     diseases = tiles.groupby(["area", "mondo_id", "label"]).size().reset_index(name="tiles")
     missing = set(diseases.mondo_id) - set(MAP)
@@ -126,16 +125,16 @@ def main() -> None:
         match, codes, note = MAP[d.mondo_id]
         rows.append({"area": d.area, "mondo_id": d.mondo_id, "disease": d.label, "tiles": d.tiles, "match": match,
                      "who_codes": ";".join(map(str, codes)), "who_causes": "; ".join(who.cause[c] for c in codes),
-                     "dalys_2021": sum(who.dalys_2021[c] for c in codes) if codes else None, "note": note})
+                     "dalys": sum(who.dalys[c] for c in codes) if codes else None, "note": note})
     out = pd.DataFrame(rows)
-    ranked = out[out.match.isin(["exact", "broader"])].sort_values("dalys_2021", ascending=False)
+    ranked = out[out.match.isin(["exact", "broader"])].sort_values("dalys", ascending=False)
     out["rank"] = out.mondo_id.map({m: i + 1 for i, m in enumerate(ranked.mondo_id)})
     out = out.sort_values(["rank", "area", "disease"], na_position="last")
     out["rank"] = out["rank"].astype("Int64")
     out.to_csv(os.path.join(LISTS, "burden.csv"), index=False)
     n = out.match.value_counts()
     print(f"{len(out)} tracked diseases: {n.get('exact', 0)} exact, {n.get('broader', 0)} broader, {n.get('shared', 0)} shared, {n.get('none', 0)} without a WHO cause")
-    print(out[out["rank"].notna()][["rank", "disease", "tiles", "match", "dalys_2021"]].assign(dalys_2021=lambda x: (x.dalys_2021 / 1e6).round(1)).to_string(index=False))
+    print(out[out["rank"].notna()][["rank", "disease", "tiles", "match", "dalys"]].assign(dalys=lambda x: (x.dalys / 1e6).round(1)).to_string(index=False))
     top = ranked.head(15)
     print(f"\ntop 15 by DALYs: {int(top.tiles.sum())} tiles; top 10: {int(ranked.head(10).tiles.sum())} tiles")
 

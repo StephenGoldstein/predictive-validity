@@ -157,6 +157,12 @@ UNSETTLED_ORDER = ("unclear", "disputed", "not_reached")
 TREND_YEARS = 6
 # Programs in which the entity only supports another treatment: they make no target-disease hypothesis
 SUPPORTING_SQL = "SELECT moiety_id, mondo_id FROM preclin.program_role WHERE role <> 'acts_on_disease'"
+# What each labelled pair's row of the pair table (pair_table) adds to ORIGINS_SQL: its names, sources and quote
+PAIR_TEXT_SQL = """SELECT h.ensembl_id, h.mondo_id, h.symbol, t.label AS disease, o.sources, o.quote
+                   FROM preclin.target_disease h
+                   JOIN preclin.target_disease_origin o
+                     ON (o.ensembl_id, o.mondo_id) = (h.ensembl_id, h.mondo_id) AND o.basis = 'labelled'
+                   LEFT JOIN preclin.ontology_term t ON t.term_id = h.mondo_id"""
 # Labels the check failed on the source's year alone: the label as read, from its decision
 ANY_DATE_SQL = """SELECT o.ensembl_id, o.mondo_id, d.parsed_output->>'origin' AS origin,
                          d.parsed_output->>'grade' AS grade
@@ -431,6 +437,21 @@ def trend_targets(grouped: pd.DataFrame, groups: pd.DataFrame, ev: Evidence, sna
                               for k, w in zip(g.group, by)])
 
 
+def pair_table(grouped: pd.DataFrame, text: pd.DataFrame, ev: Evidence, snap) -> pd.DataFrame:
+    """One row per current labelled pair (grouped: pairs with `group`; text: PAIR_TEXT_SQL): gene, disease, first
+    entry, whether that is in the window, origin with its year, grade, sources and quote, whether a drug on the gene
+    was approved for the disease at entry and whether one was within TREND_YEARS of it (approval_fact close; empty
+    where that follow-up runs past the snapshot), and its drug group."""
+    p = grouped[grouped.current & grouped.grade.notna()].merge(text, on=["ensembl_id", "mondo_id"], validate="1:1")
+    by = pd.to_datetime(p.first_entry) + pd.DateOffset(years=TREND_YEARS)
+    approved = [approval_fact(ev, e, m, w) == "close" if w <= pd.Timestamp(snap) else None
+                for e, m, w in zip(p.ensembl_id, p.mondo_id, by)]
+    p = p.assign(in_window=in_window(p), approved_within_years=approved, sources=p.sources.map(lambda x: "; ".join(x or [])))
+    return p.sort_values(["symbol", "disease", "mondo_id"])[
+        ["symbol", "ensembl_id", "disease", "mondo_id", "first_entry", "in_window", "origin", "origin_year", "grade",
+         "sources", "quote", "validated_at_entry", "approved_within_years", "group"]]
+
+
 def trend(g: pd.DataFrame) -> pd.DataFrame:
     """Per entry period and origin of trend_targets (the period "all" pools them): the targets tried, their share of
     the period's targets, those approved within TREND_YEARS, and that share with its Wilson 95% interval."""
@@ -569,7 +590,10 @@ def main() -> None:
     counts, origins = origin_counts(win)
     _, origins_pairs = origin_counts(current[in_window(current)])
     counts.to_csv(os.path.join(OUT, "origin_counts.csv"), index=False)
-    tt = trend_targets(grouped[grouped.current], groups, Evidence(frame.programs()), frame.snapshot())
+    ev = Evidence(frame.programs())
+    tt = trend_targets(grouped[grouped.current], groups, ev, frame.snapshot())
+    pair_table(grouped, frame.query(PAIR_TEXT_SQL), ev, frame.snapshot()).to_csv(os.path.join(OUT, "pairs.csv"),
+                                                                                 index=False)
     tt[["group", "mondo_id", "origin", "year", "approved"]].to_csv(os.path.join(OUT, "trend_targets.csv"), index=False)
     trends = trend(tt)
     trends.to_csv(os.path.join(OUT, "origin_trend.csv"), index=False)

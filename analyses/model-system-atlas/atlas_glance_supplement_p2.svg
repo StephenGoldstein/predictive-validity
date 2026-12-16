@@ -1058,7 +1058,7 @@ Q 421.92 371.7 421.92 370.404
 L 421.92 366.156 
 Q 421.92 364.86 423.216 364.86 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #e2e5e5"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
    </g>
    <g id="patch_86">
     <path d="M 129.456 384.3 
@@ -1097,17 +1097,9 @@ Q 324 391.14 324 389.844
 L 324 385.596 
 Q 324 384.3 325.296 384.3 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
    </g>
    <g id="patch_89">
-    <path d="M 334.44 399.6 
-L 338.04 399.6 
-L 336.24 396 
-L 334.44 399.6 
-z
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_90">
     <path d="M 423.216 384.3 
 L 427.464 384.3 
 Q 428.76 384.3 428.76 385.596 
@@ -1118,9 +1110,9 @@ Q 421.92 391.14 421.92 389.844
 L 421.92 385.596 
 Q 421.92 384.3 423.216 384.3 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
    </g>
-   <g id="patch_91">
+   <g id="patch_90">
     <path d="M 129.456 403.74 
 L 133.704 403.74 
 Q 135 403.74 135 405.036 
@@ -1133,7 +1125,7 @@ Q 128.16 403.74 129.456 403.74
 z
 " clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
-   <g id="patch_92">
+   <g id="patch_91">
     <path d="M 227.376 403.74 
 L 231.624 403.74 
 Q 232.92 403.74 232.92 405.036 
@@ -1144,17 +1136,9 @@ Q 226.08 410.58 226.08 409.284
 L 226.08 405.036 
 Q 226.08 403.74 227.376 403.74 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #e2e5e5"/>
    </g>
-   <g id="patch_93">
-    <path d="M 236.52 419.04 
-L 240.12 419.04 
-L 238.32 415.44 
-L 236.52 419.04 
-z
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_94">
+   <g id="patch_92">
     <path d="M 325.296 403.74 
 L 329.544 403.74 
 Q 330.84 403.74 330.84 405.036 
@@ -1167,7 +1151,7 @@ Q 324 403.74 325.296 403.74
 z
 " clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
    </g>
-   <g id="patch_95">
+   <g id="patch_93">
     <path d="M 423.216 403.74 
 L 427.464 403.74 
 Q 428.76 403.74 428.76 405.036 
@@ -1178,9 +1162,17 @@ Q 421.92 410.58 421.92 409.284
 L 421.92 405.036 
 Q 421.92 403.74 423.216 403.74 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
-   <g id="patch_96">
+   <g id="patch_94">
+    <path d="M 432.36 419.04 
+L 435.96 419.04 
+L 434.16 415.44 
+L 432.36 419.04 
+z
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_95">
     <path d="M 129.456 423.18 
 L 133.704 423.18 
 Q 135 423.18 135 424.476 
@@ -1191,9 +1183,9 @@ Q 128.16 430.02 128.16 428.724
 L 128.16 424.476 
 Q 128.16 423.18 129.456 423.18 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
-   <g id="patch_97">
+   <g id="patch_96">
     <path d="M 227.376 423.18 
 L 231.624 423.18 
 Q 232.92 423.18 232.92 424.476 
@@ -1206,6 +1198,14 @@ Q 226.08 423.18 227.376 423.18
 z
 " clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
+   <g id="patch_97">
+    <path d="M 236.52 438.48 
+L 240.12 438.48 
+L 238.32 434.88 
+L 236.52 438.48 
+z
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
    <g id="patch_98">
     <path d="M 325.296 423.18 
 L 329.544 423.18 
@@ -1217,17 +1217,9 @@ Q 324 430.02 324 428.724
 L 324 424.476 
 Q 324 423.18 325.296 423.18 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
    </g>
    <g id="patch_99">
-    <path d="M 334.44 438.48 
-L 338.04 438.48 
-L 336.24 434.88 
-L 334.44 438.48 
-z
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_100">
     <path d="M 423.216 423.18 
 L 427.464 423.18 
 Q 428.76 423.18 428.76 424.476 
@@ -1238,9 +1230,9 @@ Q 421.92 430.02 421.92 428.724
 L 421.92 424.476 
 Q 421.92 423.18 423.216 423.18 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
    </g>
-   <g id="patch_101">
+   <g id="patch_100">
     <path d="M 129.456 442.62 
 L 133.704 442.62 
 Q 135 442.62 135 443.916 
@@ -1251,9 +1243,9 @@ Q 128.16 449.46 128.16 448.164
 L 128.16 443.916 
 Q 128.16 442.62 129.456 442.62 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
    </g>
-   <g id="patch_102">
+   <g id="patch_101">
     <path d="M 227.376 442.62 
 L 231.624 442.62 
 Q 232.92 442.62 232.92 443.916 
@@ -1264,9 +1256,9 @@ Q 226.08 449.46 226.08 448.164
 L 226.08 443.916 
 Q 226.08 442.62 227.376 442.62 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #e2e5e5"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
-   <g id="patch_103">
+   <g id="patch_102">
     <path d="M 325.296 442.62 
 L 329.544 442.62 
 Q 330.84 442.62 330.84 443.916 
@@ -1277,7 +1269,15 @@ Q 324 449.46 324 448.164
 L 324 443.916 
 Q 324 442.62 325.296 442.62 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+   </g>
+   <g id="patch_103">
+    <path d="M 334.44 457.92 
+L 338.04 457.92 
+L 336.24 454.32 
+L 334.44 457.92 
+z
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_104">
     <path d="M 423.216 442.62 
@@ -1290,17 +1290,9 @@ Q 421.92 449.46 421.92 448.164
 L 421.92 443.916 
 Q 421.92 442.62 423.216 442.62 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
    </g>
    <g id="patch_105">
-    <path d="M 432.36 457.92 
-L 435.96 457.92 
-L 434.16 454.32 
-L 432.36 457.92 
-z
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_106">
     <path d="M 129.456 462.06 
 L 133.704 462.06 
 Q 135 462.06 135 463.356 
@@ -1313,7 +1305,7 @@ Q 128.16 462.06 129.456 462.06
 z
 " clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
-   <g id="patch_107">
+   <g id="patch_106">
     <path d="M 227.376 462.06 
 L 231.624 462.06 
 Q 232.92 462.06 232.92 463.356 
@@ -1326,7 +1318,7 @@ Q 226.08 462.06 227.376 462.06
 z
 " clip-path="url(#pcbfbfd2d13)" style="fill: #e2e5e5"/>
    </g>
-   <g id="patch_108">
+   <g id="patch_107">
     <path d="M 325.296 462.06 
 L 329.544 462.06 
 Q 330.84 462.06 330.84 463.356 
@@ -1337,9 +1329,9 @@ Q 324 468.9 324 467.604
 L 324 463.356 
 Q 324 462.06 325.296 462.06 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
    </g>
-   <g id="patch_109">
+   <g id="patch_108">
     <path d="M 423.216 462.06 
 L 427.464 462.06 
 Q 428.76 462.06 428.76 463.356 
@@ -1350,7 +1342,15 @@ Q 421.92 468.9 421.92 467.604
 L 421.92 463.356 
 Q 421.92 462.06 423.216 462.06 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+   </g>
+   <g id="patch_109">
+    <path d="M 432.36 477.36 
+L 435.96 477.36 
+L 434.16 473.76 
+L 432.36 477.36 
+z
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_110">
     <path d="M 129.456 481.5 
@@ -1363,7 +1363,7 @@ Q 128.16 488.34 128.16 487.044
 L 128.16 482.796 
 Q 128.16 481.5 129.456 481.5 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #e2e5e5"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
    <g id="patch_111">
     <path d="M 227.376 481.5 
@@ -1389,7 +1389,7 @@ Q 324 488.34 324 487.044
 L 324 482.796 
 Q 324 481.5 325.296 481.5 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
    <g id="patch_113">
     <path d="M 423.216 481.5 
@@ -1402,7 +1402,7 @@ Q 421.92 488.34 421.92 487.044
 L 421.92 482.796 
 Q 421.92 481.5 423.216 481.5 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #e07fc0"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #e2e5e5"/>
    </g>
    <g id="patch_114">
     <path d="M 129.456 500.94 
@@ -1415,7 +1415,7 @@ Q 128.16 507.78 128.16 506.484
 L 128.16 502.236 
 Q 128.16 500.94 129.456 500.94 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #e2e5e5"/>
    </g>
    <g id="patch_115">
     <path d="M 227.376 500.94 
@@ -1441,9 +1441,17 @@ Q 324 507.78 324 506.484
 L 324 502.236 
 Q 324 500.94 325.296 500.94 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
    </g>
    <g id="patch_117">
+    <path d="M 334.44 516.24 
+L 338.04 516.24 
+L 336.24 512.64 
+L 334.44 516.24 
+z
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_118">
     <path d="M 423.216 500.94 
 L 427.464 500.94 
 Q 428.76 500.94 428.76 502.236 
@@ -1454,15 +1462,7 @@ Q 421.92 507.78 421.92 506.484
 L 421.92 502.236 
 Q 421.92 500.94 423.216 500.94 
 z
-" clip-path="url(#pcbfbfd2d13)" style="fill: #3dbb7a"/>
-   </g>
-   <g id="patch_118">
-    <path d="M 432.36 516.24 
-L 435.96 516.24 
-L 434.16 512.64 
-L 432.36 516.24 
-z
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #c9362b; stroke-width: 0.6; stroke-linejoin: miter"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: #c9362b"/>
    </g>
    <g id="patch_119">
     <path d="M 129.456 520.38 
@@ -2023,19 +2023,19 @@ L 514.08 383.04
 " clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #dcdfdf; stroke-width: 0.25; stroke-linecap: square"/>
    </g>
    <g id="line2d_23">
-    <path d="M 10.8 365.76 
-L 10.8 400.32 
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #9aa1a1; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_24">
     <path d="M 24.48 402.48 
 L 514.08 402.48 
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #dcdfdf; stroke-width: 0.25; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 10.8 365.76 
+L 10.8 419.76 
 " clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #9aa1a1; stroke-width: 0.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_25">
     <path d="M 24.48 421.92 
 L 514.08 421.92 
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #dcdfdf; stroke-width: 0.25; stroke-linecap: square"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #9aa1a1; stroke-width: 0.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_26">
     <path d="M 24.48 441.36 
@@ -2043,19 +2043,19 @@ L 514.08 441.36
 " clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #dcdfdf; stroke-width: 0.25; stroke-linecap: square"/>
    </g>
    <g id="line2d_27">
-    <path d="M 10.8 404.64 
-L 10.8 458.64 
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #9aa1a1; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_28">
     <path d="M 24.48 460.8 
 L 514.08 460.8 
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #dcdfdf; stroke-width: 0.25; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 10.8 424.08 
+L 10.8 478.08 
 " clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #9aa1a1; stroke-width: 0.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_29">
     <path d="M 24.48 480.24 
 L 514.08 480.24 
-" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #dcdfdf; stroke-width: 0.25; stroke-linecap: square"/>
+" clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #9aa1a1; stroke-width: 0.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_30">
     <path d="M 24.48 499.68 
@@ -2063,7 +2063,7 @@ L 514.08 499.68
 " clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #dcdfdf; stroke-width: 0.25; stroke-linecap: square"/>
    </g>
    <g id="line2d_31">
-    <path d="M 10.8 462.96 
+    <path d="M 10.8 482.4 
 L 10.8 516.96 
 " clip-path="url(#pcbfbfd2d13)" style="fill: none; stroke: #9aa1a1; stroke-width: 0.5; stroke-linecap: square"/>
    </g>
@@ -3034,427 +3034,427 @@ L 514.08 674.64
     <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #6b7372" transform="translate(7.210195 278.900469) rotate(-90)">#9</text>
    </g>
    <g id="text_303">
-    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="370.020234" transform="rotate(-0 24.48 370.020234)">osteoarthritis</text>
+    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="369.901406" transform="rotate(-0 24.48 369.901406)">chronic hepatitis B virus infection</text>
    </g>
    <g id="text_304">
-    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="375.181328" transform="rotate(-0 24.48 375.181328)">MAPK14 inhibitors (3)</text>
+    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="375.181328" transform="rotate(-0 24.48 375.181328)">HBV RNA antisense / siRNA (3)</text>
    </g>
    <g id="text_305">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="369.875215" transform="rotate(-0 138.6 369.875215)">2012</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="369.875215" transform="rotate(-0 138.6 369.875215)">2019</text>
    </g>
    <g id="text_306">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.682187" y="369.627656" transform="rotate(-0 153.682187 369.627656)">Rat iodoacetate joint</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.714844" y="369.601875" transform="rotate(-0 153.714844 369.601875)">HBV-genome mice (pHBV</text>
    </g>
    <g id="text_307">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="374.641875" transform="rotate(-0 138.6 374.641875)">degeneration + carrageenan thermal</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="374.641875" transform="rotate(-0 138.6 374.641875)">transient/transgenic, later AAV-HBV)</text>
    </g>
    <g id="text_308">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="379.681875" transform="rotate(-0 138.6 379.681875)">hyperalgesia (SB-203580, VX-745)</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="369.875215" transform="rotate(-0 236.52 369.875215)">2018</text>
    </g>
    <g id="text_309">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="369.875215" transform="rotate(-0 236.52 369.875215)">2009</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.613359" y="369.730195" transform="rotate(-0 251.613359 369.730195)">HBV-infected human</text>
    </g>
    <g id="text_310">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.634844" y="369.619062" transform="rotate(-0 251.634844 369.619062)">Rat and cyno endotoxin</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="374.770195" transform="rotate(-0 236.52 374.770195)">liver-chimeric mice</text>
    </g>
    <g id="text_311">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="374.673906" transform="rotate(-0 236.52 374.673906)">TNF-alpha PD</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="379.713906" transform="rotate(-0 236.52 379.713906)">No checkable prediction</text>
    </g>
    <g id="text_312">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="379.810195" transform="rotate(-0 236.52 379.810195)">Patient result unclear</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="369.875215" transform="rotate(-0 334.44 369.875215)">2024</text>
    </g>
    <g id="text_313">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="369.875215" transform="rotate(-0 334.44 369.875215)">2012</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.56" y="369.601875" transform="rotate(-0 349.56 369.601875)">HBV-genome mice (pHBV</text>
    </g>
    <g id="text_314">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.522187" y="369.730195" transform="rotate(-0 349.522187 369.730195)">Rodent rheumatoid-arthritis</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="374.641875" transform="rotate(-0 334.44 374.641875)">transient/transgenic, later AAV-HBV)</text>
    </g>
    <g id="text_315">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="374.770195" transform="rotate(-0 334.44 374.770195)">models, ex-vivo LPS whole-blood</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="369.875215" transform="rotate(-0 432.36 369.875215)">2026</text>
    </g>
    <g id="text_316">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="379.699062" transform="rotate(-0 334.44 379.699062)">cytokine PD (ARRY-797)</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.46625" y="369.601875" transform="rotate(-0 447.46625 369.601875)">HBV-genome mice (pHBV</text>
    </g>
    <g id="text_317">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="369.875215" transform="rotate(-0 432.36 369.875215)">2014</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="432.36" y="374.641875" transform="rotate(-0 432.36 374.641875)">transient/transgenic, later AAV-HBV)</text>
    </g>
    <g id="text_318">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.48" y="369.633906" transform="rotate(-0 447.48 369.633906)">Rat repeat-dose intra-articular</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="379.810195" transform="rotate(-0 432.36 379.810195)">No ALT rise in mice, as in volunteers</text>
    </g>
    <g id="text_319">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="432.36" y="374.641875" transform="rotate(-0 432.36 374.641875)">toxicology (FX005)</text>
+    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="389.341406" transform="rotate(-0 24.48 389.341406)">chronic hepatitis B virus infection</text>
    </g>
    <g id="text_320">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="379.713906" transform="rotate(-0 432.36 379.713906)">Not measured in patients</text>
+    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="394.574062" transform="rotate(-0 24.48 394.574062)">HBsAg release (NAP) inhibitors (3)</text>
    </g>
    <g id="text_321">
-    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="389.460234" transform="rotate(-0 24.48 389.460234)">osteoarthritis</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="389.315215" transform="rotate(-0 138.6 389.315215)">2017</text>
    </g>
    <g id="text_322">
-    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="394.621328" transform="rotate(-0 24.48 394.621328)">NTRK1 inhibitors (3)</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.744063" y="389.170195" transform="rotate(-0 153.744063 389.170195)">DHBV-infected Pekin ducks</text>
    </g>
    <g id="text_323">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="389.315215" transform="rotate(-0 138.6 389.315215)">2019</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="394.113906" transform="rotate(-0 138.6 394.113906)">No checkable prediction</text>
    </g>
    <g id="text_324">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.714844" y="389.170195" transform="rotate(-0 153.714844 389.170195)">Rat MIA and MNX knee OA</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="389.315215" transform="rotate(-0 236.52 389.315215)">2017</text>
    </g>
    <g id="text_325">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="394.081875" transform="rotate(-0 138.6 394.081875)">pain model (single-drug…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.664062" y="389.041875" transform="rotate(-0 251.664062 389.041875)">CD-1 mouse and cynomolgus</text>
    </g>
    <g id="text_326">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="399.153906" transform="rotate(-0 138.6 399.153906)">Not measured in patients</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="394.081875" transform="rotate(-0 236.52 394.081875)">PK/toxicology (uninfected)</text>
    </g>
    <g id="text_327">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="389.315215" transform="rotate(-0 236.52 389.315215)">2019</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="399.153906" transform="rotate(-0 236.52 399.153906)">Model data unpublished</text>
    </g>
    <g id="text_328">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.634844" y="389.170195" transform="rotate(-0 251.634844 389.170195)">Rat MIA and MNX knee OA</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="389.315215" transform="rotate(-0 334.44 389.315215)">2017</text>
    </g>
    <g id="text_329">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="394.081875" transform="rotate(-0 236.52 394.081875)">pain model (single-drug…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.584062" y="389.170195" transform="rotate(-0 349.584062 389.170195)">DHBV-infected Pekin ducks</text>
    </g>
    <g id="text_330">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="399.153906" transform="rotate(-0 236.52 399.153906)">No checkable prediction</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="394.210195" transform="rotate(-0 334.44 394.210195)">REP 2165 arm matched, after the</text>
    </g>
    <g id="text_331">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="389.315215" transform="rotate(-0 334.44 389.315215)">2019</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="399.250195" transform="rotate(-0 334.44 399.250195)">fact</text>
    </g>
    <g id="text_332">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.554844" y="389.170195" transform="rotate(-0 349.554844 389.170195)">Human NTRK1</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="389.315215" transform="rotate(-0 432.36 389.315215)">2017</text>
    </g>
    <g id="text_333">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="394.081875" transform="rotate(-0 334.44 394.081875)">loss-of-function (congenital…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.504063" y="389.059062" transform="rotate(-0 447.504063 389.059062)">Primary human hepatocytes…</text>
    </g>
    <g id="text_334">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="339.84" y="399.153906" transform="rotate(-0 339.84 399.153906)">ASP7962 failed WOMAC pain…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="394.113906" transform="rotate(-0 432.36 394.113906)">Human cells reproduce weak</text>
    </g>
    <g id="text_335">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="389.315215" transform="rotate(-0 432.36 389.315215)">2019</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="399.139062" transform="rotate(-0 432.36 399.139062)">immunostimulation, partly</text>
    </g>
    <g id="text_336">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.474844" y="389.170195" transform="rotate(-0 447.474844 389.170195)">Rat naive-knee intra-articula…</text>
+    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="408.781406" transform="rotate(-0 24.48 408.781406)">chronic hepatitis B virus infection</text>
    </g>
    <g id="text_337">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="394.081875" transform="rotate(-0 432.36 394.081875)">Rat silent; two-thirds got joint</text>
+    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="414.014062" transform="rotate(-0 24.48 414.014062)">TLR7 agonists (3)</text>
    </g>
    <g id="text_338">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="399.250195" transform="rotate(-0 432.36 399.250195)">inflammation</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="408.755215" transform="rotate(-0 138.6 408.755215)">2013</text>
    </g>
    <g id="text_339">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #6b7372" transform="translate(7.210195 387.210703) rotate(-90)">#10</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.682187" y="408.499062" transform="rotate(-0 153.682187 408.499062)">Chronically HBV-infected</text>
    </g>
    <g id="text_340">
-    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="408.900234" transform="rotate(-0 24.48 408.900234)">colorectal cancer</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="413.553906" transform="rotate(-0 138.6 413.553906)">chimpanzees</text>
    </g>
    <g id="text_341">
-    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="414.061328" transform="rotate(-0 24.48 414.061328)">KDR (VEGFR) inhibitors (3)</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="408.755215" transform="rotate(-0 236.52 408.755215)">2015</text>
    </g>
    <g id="text_342">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="408.755215" transform="rotate(-0 138.6 408.755215)">2014</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.602188" y="408.610195" transform="rotate(-0 251.602188 408.610195)">WHV-infected woodchucks</text>
    </g>
    <g id="text_343">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.72" y="408.610195" transform="rotate(-0 153.72 408.610195)">Human tumour cell-line</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="413.553906" transform="rotate(-0 236.52 413.553906)">No checkable prediction</text>
    </g>
    <g id="text_344">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="413.521875" transform="rotate(-0 138.6 413.521875)">xenografts in nude rodents (incl.</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="408.755215" transform="rotate(-0 334.44 408.755215)">2016</text>
    </g>
    <g id="text_345">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="418.561875" transform="rotate(-0 138.6 418.561875)">VEGF-challenge pVEGFR2 readout)</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.54625" y="408.610195" transform="rotate(-0 349.54625 408.610195)">WHV-infected woodchucks</text>
    </g>
    <g id="text_346">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="408.755215" transform="rotate(-0 236.52 408.755215)">2014</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="413.521875" transform="rotate(-0 334.44 413.521875)">ISG-matched dosing, no HBsAg</text>
    </g>
    <g id="text_347">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.64" y="408.610195" transform="rotate(-0 251.64 408.610195)">Human tumour cell-line</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="418.690195" transform="rotate(-0 334.44 418.690195)">effect</text>
    </g>
    <g id="text_348">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="413.521875" transform="rotate(-0 236.52 413.521875)">xenografts in nude rodents (incl.…</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="408.755215" transform="rotate(-0 432.36 408.755215)">2015</text>
    </g>
    <g id="text_349">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="241.92" y="418.561875" transform="rotate(-0 241.92 418.561875)">Start dose toxic; animal margin…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.442187" y="408.499062" transform="rotate(-0 447.442187 408.499062)">Chronically HBV-infected</text>
    </g>
    <g id="text_350">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="408.755215" transform="rotate(-0 334.44 408.755215)">2013</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="432.36" y="413.553906" transform="rotate(-0 432.36 413.553906)">chimpanzees</text>
    </g>
    <g id="text_351">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.522187" y="408.610195" transform="rotate(-0 349.522187 408.610195)">Human tumour cell-line…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="437.76" y="418.579062" transform="rotate(-0 437.76 418.579062)">Patients: no thrombocytopenia a…</text>
    </g>
    <g id="text_352">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="413.539062" transform="rotate(-0 334.44 413.539062)">BATON-CRC PFS futility vs</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #6b7372" transform="translate(7.210195 396.930703) rotate(-90)">#10</text>
    </g>
    <g id="text_353">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="418.690195" transform="rotate(-0 334.44 418.690195)">bevacizumab</text>
-   </g>
-   <g id="text_354">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="408.755215" transform="rotate(-0 432.36 408.755215)">2023</text>
-   </g>
-   <g id="text_355">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.442187" y="408.481875" transform="rotate(-0 447.442187 408.481875)">Rat, dog and monkey…</text>
-   </g>
-   <g id="text_356">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="413.521875" transform="rotate(-0 432.36 413.521875)">Dogs silent; 14% grade 3-4</text>
-   </g>
-   <g id="text_357">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="418.579062" transform="rotate(-0 432.36 418.579062)">hypertension</text>
-   </g>
-   <g id="text_358">
     <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="428.340234" transform="rotate(-0 24.48 428.340234)">colorectal cancer</text>
    </g>
+   <g id="text_354">
+    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="433.501328" transform="rotate(-0 24.48 433.501328)">KDR (VEGFR) inhibitors (3)</text>
+   </g>
+   <g id="text_355">
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="428.195215" transform="rotate(-0 138.6 428.195215)">2014</text>
+   </g>
+   <g id="text_356">
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.72" y="428.050195" transform="rotate(-0 153.72 428.050195)">Human tumour cell-line</text>
+   </g>
+   <g id="text_357">
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="432.961875" transform="rotate(-0 138.6 432.961875)">xenografts in nude rodents (incl.</text>
+   </g>
+   <g id="text_358">
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="438.001875" transform="rotate(-0 138.6 438.001875)">VEGF-challenge pVEGFR2 readout)</text>
+   </g>
    <g id="text_359">
-    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="433.501328" transform="rotate(-0 24.48 433.501328)">VEGFR multikinase inhibitors (3)</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="428.195215" transform="rotate(-0 236.52 428.195215)">2014</text>
    </g>
    <g id="text_360">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="428.195215" transform="rotate(-0 138.6 428.195215)">2011</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.64" y="428.050195" transform="rotate(-0 251.64 428.050195)">Human tumour cell-line</text>
    </g>
    <g id="text_361">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="152.624297" y="427.964844" transform="rotate(-0 152.624297 427.964844)">SW620 colon carcinoma (an…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="432.961875" transform="rotate(-0 236.52 432.961875)">xenografts in nude rodents (incl.…</text>
    </g>
    <g id="text_362">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="432.961875" transform="rotate(-0 138.6 432.961875)">Xenograft Ktrans drop matches</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="241.92" y="438.001875" transform="rotate(-0 241.92 438.001875)">Start dose toxic; animal margin…</text>
    </g>
    <g id="text_363">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="438.033906" transform="rotate(-0 138.6 438.033906)">patient DCE-MRI</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="428.195215" transform="rotate(-0 334.44 428.195215)">2013</text>
    </g>
    <g id="text_364">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="428.195215" transform="rotate(-0 236.52 428.195215)">2007</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.522187" y="428.050195" transform="rotate(-0 349.522187 428.050195)">Human tumour cell-line…</text>
    </g>
    <g id="text_365">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.664062" y="428.050195" transform="rotate(-0 251.664062 428.050195)">Human tumour cell-line</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="432.979062" transform="rotate(-0 334.44 432.979062)">BATON-CRC PFS futility vs</text>
    </g>
    <g id="text_366">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="432.961875" transform="rotate(-0 236.52 432.961875)">xenografts in mice incl. colon</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="438.130195" transform="rotate(-0 334.44 438.130195)">bevacizumab</text>
    </g>
    <g id="text_367">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="438.044844" transform="rotate(-0 236.52 438.044844)">carcinoma (ABT-869/linifanib)</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="428.195215" transform="rotate(-0 432.36 428.195215)">2023</text>
    </g>
    <g id="text_368">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="428.195215" transform="rotate(-0 334.44 428.195215)">2015</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.442187" y="427.921875" transform="rotate(-0 447.442187 427.921875)">Rat, dog and monkey…</text>
    </g>
    <g id="text_369">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.522187" y="428.050195" transform="rotate(-0 349.522187 428.050195)">Human tumour cell-line</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="432.961875" transform="rotate(-0 432.36 432.961875)">Dogs silent; 14% grade 3-4</text>
    </g>
    <g id="text_370">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="432.961875" transform="rotate(-0 334.44 432.961875)">xenografts in mice incl. colon…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="438.019062" transform="rotate(-0 432.36 438.019062)">hypertension</text>
    </g>
    <g id="text_371">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="339.84" y="438.001875" transform="rotate(-0 339.84 438.001875)">Single-arm: 0/30 responses,…</text>
-   </g>
-   <g id="text_372">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="428.195215" transform="rotate(-0 432.36 428.195215)">2014</text>
-   </g>
-   <g id="text_373">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.48" y="427.939062" transform="rotate(-0 447.48 427.939062)">Rodent linifanib hypertension</text>
-   </g>
-   <g id="text_374">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="432.979062" transform="rotate(-0 432.36 432.979062)">Hypertension in patients as rats</text>
-   </g>
-   <g id="text_375">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="438.033906" transform="rotate(-0 432.36 438.033906)">predicted</text>
-   </g>
-   <g id="text_376">
     <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="447.780234" transform="rotate(-0 24.48 447.780234)">colorectal cancer</text>
    </g>
+   <g id="text_372">
+    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="452.941328" transform="rotate(-0 24.48 452.941328)">VEGFR multikinase inhibitors (3)</text>
+   </g>
+   <g id="text_373">
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="447.635215" transform="rotate(-0 138.6 447.635215)">2011</text>
+   </g>
+   <g id="text_374">
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="152.624297" y="447.404844" transform="rotate(-0 152.624297 447.404844)">SW620 colon carcinoma (an…</text>
+   </g>
+   <g id="text_375">
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="452.401875" transform="rotate(-0 138.6 452.401875)">Xenograft Ktrans drop matches</text>
+   </g>
+   <g id="text_376">
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="457.473906" transform="rotate(-0 138.6 457.473906)">patient DCE-MRI</text>
+   </g>
    <g id="text_377">
-    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="452.941328" transform="rotate(-0 24.48 452.941328)">anti-EGFR antibodies (3)</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="447.635215" transform="rotate(-0 236.52 447.635215)">2007</text>
    </g>
    <g id="text_378">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="447.635215" transform="rotate(-0 138.6 447.635215)">2018</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.664062" y="447.490195" transform="rotate(-0 251.664062 447.490195)">Human tumour cell-line</text>
    </g>
    <g id="text_379">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.693359" y="447.361875" transform="rotate(-0 153.693359 447.361875)">EGFR-expressing cell lines</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="452.401875" transform="rotate(-0 236.52 452.401875)">xenografts in mice incl. colon</text>
    </g>
    <g id="text_380">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="452.401875" transform="rotate(-0 138.6 452.401875)">and xenografts incl.</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="457.484844" transform="rotate(-0 236.52 457.484844)">carcinoma (ABT-869/linifanib)</text>
    </g>
    <g id="text_381">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="457.570195" transform="rotate(-0 138.6 457.570195)">cetuximab-resistant and…</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="447.635215" transform="rotate(-0 334.44 447.635215)">2015</text>
    </g>
    <g id="text_382">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="447.635215" transform="rotate(-0 236.52 447.635215)">2017</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.522187" y="447.490195" transform="rotate(-0 349.522187 447.490195)">Human tumour cell-line</text>
    </g>
    <g id="text_383">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.664062" y="447.490195" transform="rotate(-0 251.664062 447.490195)">Resistant CRC lines</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="452.401875" transform="rotate(-0 334.44 452.401875)">xenografts in mice incl. colon…</text>
    </g>
    <g id="text_384">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="452.433906" transform="rotate(-0 236.52 452.433906)">No checkable prediction</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="339.84" y="457.441875" transform="rotate(-0 339.84 457.441875)">Single-arm: 0/30 responses,…</text>
    </g>
    <g id="text_385">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="447.635215" transform="rotate(-0 334.44 447.635215)">2017</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="447.635215" transform="rotate(-0 432.36 447.635215)">2014</text>
    </g>
    <g id="text_386">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.584062" y="447.490195" transform="rotate(-0 349.584062 447.490195)">Resistant CRC lines</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.48" y="447.379062" transform="rotate(-0 447.48 447.379062)">Rodent linifanib hypertension</text>
    </g>
    <g id="text_387">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="452.433906" transform="rotate(-0 334.44 452.433906)">Phase 2 OS failed in acquired</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="452.419062" transform="rotate(-0 432.36 452.419062)">Hypertension in patients as rats</text>
    </g>
    <g id="text_388">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="457.570195" transform="rotate(-0 334.44 457.570195)">resistance</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="457.473906" transform="rotate(-0 432.36 457.473906)">predicted</text>
    </g>
    <g id="text_389">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="447.635215" transform="rotate(-0 432.36 447.635215)">2013</text>
+    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="467.220234" transform="rotate(-0 24.48 467.220234)">colorectal cancer</text>
    </g>
    <g id="text_390">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.442187" y="447.361875" transform="rotate(-0 447.442187 447.361875)">Cynomolgus repeat-dose</text>
+    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="472.381328" transform="rotate(-0 24.48 472.381328)">anti-EGFR antibodies (3)</text>
    </g>
    <g id="text_391">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="432.36" y="452.401875" transform="rotate(-0 432.36 452.401875)">toxicology with cetuximab…</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="467.075215" transform="rotate(-0 138.6 467.075215)">2018</text>
    </g>
    <g id="text_392">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="437.76" y="457.570195" transform="rotate(-0 437.76 457.570195)">Well tolerated in mice; not in…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.693359" y="466.801875" transform="rotate(-0 153.693359 466.801875)">EGFR-expressing cell lines</text>
    </g>
    <g id="text_393">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #6b7372" transform="translate(7.210195 435.626328) rotate(-90)">#11</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="471.841875" transform="rotate(-0 138.6 471.841875)">and xenografts incl.</text>
    </g>
    <g id="text_394">
-    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="467.101406" transform="rotate(-0 24.48 467.101406)">chronic hepatitis B virus infection</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="477.010195" transform="rotate(-0 138.6 477.010195)">cetuximab-resistant and…</text>
    </g>
    <g id="text_395">
-    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="472.381328" transform="rotate(-0 24.48 472.381328)">HBV RNA antisense / siRNA (3)</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="467.075215" transform="rotate(-0 236.52 467.075215)">2017</text>
    </g>
    <g id="text_396">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="467.075215" transform="rotate(-0 138.6 467.075215)">2019</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.664062" y="466.930195" transform="rotate(-0 251.664062 466.930195)">Resistant CRC lines</text>
    </g>
    <g id="text_397">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.714844" y="466.801875" transform="rotate(-0 153.714844 466.801875)">HBV-genome mice (pHBV</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="471.873906" transform="rotate(-0 236.52 471.873906)">No checkable prediction</text>
    </g>
    <g id="text_398">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="471.841875" transform="rotate(-0 138.6 471.841875)">transient/transgenic, later AAV-HBV)</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="467.075215" transform="rotate(-0 334.44 467.075215)">2017</text>
    </g>
    <g id="text_399">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="467.075215" transform="rotate(-0 236.52 467.075215)">2018</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.584062" y="466.930195" transform="rotate(-0 349.584062 466.930195)">Resistant CRC lines</text>
    </g>
    <g id="text_400">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.613359" y="466.930195" transform="rotate(-0 251.613359 466.930195)">HBV-infected human</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="471.873906" transform="rotate(-0 334.44 471.873906)">Phase 2 OS failed in acquired</text>
    </g>
    <g id="text_401">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="471.970195" transform="rotate(-0 236.52 471.970195)">liver-chimeric mice</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="477.010195" transform="rotate(-0 334.44 477.010195)">resistance</text>
    </g>
    <g id="text_402">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="476.913906" transform="rotate(-0 236.52 476.913906)">No checkable prediction</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="467.075215" transform="rotate(-0 432.36 467.075215)">2013</text>
    </g>
    <g id="text_403">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="467.075215" transform="rotate(-0 334.44 467.075215)">2024</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.442187" y="466.801875" transform="rotate(-0 447.442187 466.801875)">Cynomolgus repeat-dose</text>
    </g>
    <g id="text_404">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.56" y="466.801875" transform="rotate(-0 349.56 466.801875)">HBV-genome mice (pHBV</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="432.36" y="471.841875" transform="rotate(-0 432.36 471.841875)">toxicology with cetuximab…</text>
    </g>
    <g id="text_405">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="471.841875" transform="rotate(-0 334.44 471.841875)">transient/transgenic, later AAV-HBV)</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="437.76" y="477.010195" transform="rotate(-0 437.76 477.010195)">Well tolerated in mice; not in…</text>
    </g>
    <g id="text_406">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="467.075215" transform="rotate(-0 432.36 467.075215)">2026</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #6b7372" transform="translate(7.210195 455.066328) rotate(-90)">#11</text>
    </g>
    <g id="text_407">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.46625" y="466.801875" transform="rotate(-0 447.46625 466.801875)">HBV-genome mice (pHBV</text>
+    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="486.660234" transform="rotate(-0 24.48 486.660234)">osteoarthritis</text>
    </g>
    <g id="text_408">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="432.36" y="471.841875" transform="rotate(-0 432.36 471.841875)">transient/transgenic, later AAV-HBV)</text>
+    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="491.821328" transform="rotate(-0 24.48 491.821328)">MAPK14 inhibitors (3)</text>
    </g>
    <g id="text_409">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="477.010195" transform="rotate(-0 432.36 477.010195)">No ALT rise in mice, as in volunteers</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="486.515215" transform="rotate(-0 138.6 486.515215)">2012</text>
    </g>
    <g id="text_410">
-    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="486.541406" transform="rotate(-0 24.48 486.541406)">chronic hepatitis B virus infection</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.682187" y="486.267656" transform="rotate(-0 153.682187 486.267656)">Rat iodoacetate joint</text>
    </g>
    <g id="text_411">
-    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="491.774062" transform="rotate(-0 24.48 491.774062)">HBsAg release (NAP) inhibitors (3)</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="491.281875" transform="rotate(-0 138.6 491.281875)">degeneration + carrageenan thermal</text>
    </g>
    <g id="text_412">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="486.515215" transform="rotate(-0 138.6 486.515215)">2017</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="496.321875" transform="rotate(-0 138.6 496.321875)">hyperalgesia (SB-203580, VX-745)</text>
    </g>
    <g id="text_413">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.744063" y="486.370195" transform="rotate(-0 153.744063 486.370195)">DHBV-infected Pekin ducks</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="486.515215" transform="rotate(-0 236.52 486.515215)">2009</text>
    </g>
    <g id="text_414">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="491.313906" transform="rotate(-0 138.6 491.313906)">No checkable prediction</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.634844" y="486.259062" transform="rotate(-0 251.634844 486.259062)">Rat and cyno endotoxin</text>
    </g>
    <g id="text_415">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="486.515215" transform="rotate(-0 236.52 486.515215)">2017</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="491.313906" transform="rotate(-0 236.52 491.313906)">TNF-alpha PD</text>
    </g>
    <g id="text_416">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.664062" y="486.241875" transform="rotate(-0 251.664062 486.241875)">CD-1 mouse and cynomolgus</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="496.450195" transform="rotate(-0 236.52 496.450195)">Patient result unclear</text>
    </g>
    <g id="text_417">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="491.281875" transform="rotate(-0 236.52 491.281875)">PK/toxicology (uninfected)</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="486.515215" transform="rotate(-0 334.44 486.515215)">2012</text>
    </g>
    <g id="text_418">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="496.353906" transform="rotate(-0 236.52 496.353906)">Model data unpublished</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.522187" y="486.370195" transform="rotate(-0 349.522187 486.370195)">Rodent rheumatoid-arthritis</text>
    </g>
    <g id="text_419">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="486.515215" transform="rotate(-0 334.44 486.515215)">2017</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="491.410195" transform="rotate(-0 334.44 491.410195)">models, ex-vivo LPS whole-blood</text>
    </g>
    <g id="text_420">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.584062" y="486.370195" transform="rotate(-0 349.584062 486.370195)">DHBV-infected Pekin ducks</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="496.339062" transform="rotate(-0 334.44 496.339062)">cytokine PD (ARRY-797)</text>
    </g>
    <g id="text_421">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="491.410195" transform="rotate(-0 334.44 491.410195)">REP 2165 arm matched, after the</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="486.515215" transform="rotate(-0 432.36 486.515215)">2014</text>
    </g>
    <g id="text_422">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="496.450195" transform="rotate(-0 334.44 496.450195)">fact</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.48" y="486.273906" transform="rotate(-0 447.48 486.273906)">Rat repeat-dose intra-articular</text>
    </g>
    <g id="text_423">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="486.515215" transform="rotate(-0 432.36 486.515215)">2017</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="432.36" y="491.281875" transform="rotate(-0 432.36 491.281875)">toxicology (FX005)</text>
    </g>
    <g id="text_424">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.504063" y="486.259062" transform="rotate(-0 447.504063 486.259062)">Primary human hepatocytes…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="496.353906" transform="rotate(-0 432.36 496.353906)">Not measured in patients</text>
    </g>
    <g id="text_425">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="491.313906" transform="rotate(-0 432.36 491.313906)">Human cells reproduce weak</text>
+    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="506.100234" transform="rotate(-0 24.48 506.100234)">osteoarthritis</text>
    </g>
    <g id="text_426">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="496.339062" transform="rotate(-0 432.36 496.339062)">immunostimulation, partly</text>
+    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="511.261328" transform="rotate(-0 24.48 511.261328)">NTRK1 inhibitors (3)</text>
    </g>
    <g id="text_427">
-    <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="505.981406" transform="rotate(-0 24.48 505.981406)">chronic hepatitis B virus infection</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="505.955215" transform="rotate(-0 138.6 505.955215)">2019</text>
    </g>
    <g id="text_428">
-    <text style="font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="511.214062" transform="rotate(-0 24.48 511.214062)">TLR7 agonists (3)</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.714844" y="505.810195" transform="rotate(-0 153.714844 505.810195)">Rat MIA and MNX knee OA</text>
    </g>
    <g id="text_429">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="505.955215" transform="rotate(-0 138.6 505.955215)">2013</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="510.721875" transform="rotate(-0 138.6 510.721875)">pain model (single-drug…</text>
    </g>
    <g id="text_430">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="153.682187" y="505.699062" transform="rotate(-0 153.682187 505.699062)">Chronically HBV-infected</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="138.6" y="515.793906" transform="rotate(-0 138.6 515.793906)">Not measured in patients</text>
    </g>
    <g id="text_431">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="138.6" y="510.753906" transform="rotate(-0 138.6 510.753906)">chimpanzees</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="505.955215" transform="rotate(-0 236.52 505.955215)">2019</text>
    </g>
    <g id="text_432">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="505.955215" transform="rotate(-0 236.52 505.955215)">2015</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.634844" y="505.810195" transform="rotate(-0 251.634844 505.810195)">Rat MIA and MNX knee OA</text>
    </g>
    <g id="text_433">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="251.602188" y="505.810195" transform="rotate(-0 251.602188 505.810195)">WHV-infected woodchucks</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="236.52" y="510.721875" transform="rotate(-0 236.52 510.721875)">pain model (single-drug…</text>
    </g>
    <g id="text_434">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="510.753906" transform="rotate(-0 236.52 510.753906)">No checkable prediction</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="236.52" y="515.793906" transform="rotate(-0 236.52 515.793906)">No checkable prediction</text>
    </g>
    <g id="text_435">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="505.955215" transform="rotate(-0 334.44 505.955215)">2016</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="505.955215" transform="rotate(-0 334.44 505.955215)">2019</text>
    </g>
    <g id="text_436">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.54625" y="505.810195" transform="rotate(-0 349.54625 505.810195)">WHV-infected woodchucks</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="349.554844" y="505.810195" transform="rotate(-0 349.554844 505.810195)">Human NTRK1</text>
    </g>
    <g id="text_437">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="510.721875" transform="rotate(-0 334.44 510.721875)">ISG-matched dosing, no HBsAg</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="334.44" y="510.721875" transform="rotate(-0 334.44 510.721875)">loss-of-function (congenital…</text>
    </g>
    <g id="text_438">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="334.44" y="515.890195" transform="rotate(-0 334.44 515.890195)">effect</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="339.84" y="515.793906" transform="rotate(-0 339.84 515.793906)">ASP7962 failed WOMAC pain…</text>
    </g>
    <g id="text_439">
-    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="505.955215" transform="rotate(-0 432.36 505.955215)">2015</text>
+    <text style="font-weight: 700; font-size: 5.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="505.955215" transform="rotate(-0 432.36 505.955215)">2019</text>
    </g>
    <g id="text_440">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.442187" y="505.699062" transform="rotate(-0 447.442187 505.699062)">Chronically HBV-infected</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="447.474844" y="505.810195" transform="rotate(-0 447.474844 505.810195)">Rat naive-knee intra-articula…</text>
    </g>
    <g id="text_441">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="432.36" y="510.753906" transform="rotate(-0 432.36 510.753906)">chimpanzees</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="510.721875" transform="rotate(-0 432.36 510.721875)">Rat silent; two-thirds got joint</text>
    </g>
    <g id="text_442">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #6b7372" x="437.76" y="515.779062" transform="rotate(-0 437.76 515.779062)">Patients: no thrombocytopenia a…</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="432.36" y="515.890195" transform="rotate(-0 432.36 515.890195)">inflammation</text>
    </g>
    <g id="text_443">
-    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #6b7372" transform="translate(7.210195 494.130703) rotate(-90)">#12</text>
+    <text style="font-size: 5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #6b7372" transform="translate(7.210195 503.850703) rotate(-90)">#12</text>
    </g>
    <g id="text_444">
     <text style="font-weight: 700; font-size: 6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="24.48" y="525.421406" transform="rotate(-0 24.48 525.421406)">hepatocellular carcinoma</text>

@@ -47,6 +47,15 @@ from pipeline.target_history import History, stored
 from report import frame
 from report.section3 import CLOSE
 
+# The entities of each current FDA label, as (set_id, moiety_id): those whose substance code the label lists, and the
+# principal ingredients of the label's application. A label lists the code of the salt or ester it contains
+# (atorvastatin calcium), an entity the code of its active moiety, so the code alone misses such a drug.
+LABEL_ENTITY = """(SELECT l.set_id, m.moiety_id FROM preclin.fda_label l JOIN preclin.moiety m ON m.unii = ANY(l.unii)
+                   UNION
+                   SELECT l.set_id, am.moiety_id FROM preclin.fda_label l
+                   JOIN preclin.fda_application ap ON ap.appl_type || ap.appl_no = ANY(l.application_numbers)
+                   JOIN preclin.fda_application_moiety am USING (appl_no))"""
+
 # Disease areas whose target lies in a tumour or a pathogen (preclin.atlas_indication.area). Their labels are mapped
 # against their own disease list (indications), their trials are read against the control arm (CONTROL), and in an
 # infection a drug acting on the pathogen takes the pathogen molecule as its pathway (pathogen_pathways).
@@ -332,7 +341,7 @@ PATHWAY_METHOD = "mechanism_pathway@v1+pathway_names@v2"
 def mechanism_keys(cur) -> dict[int, tuple[str, str, str]]:
     """Entity -> (mechanism_key, target_label, action) for every entity with a current FDA label: its reviewed target
     and action where the atlas reviewed it, else its primary targets and their actions."""
-    cur.execute("""SELECT DISTINCT m.moiety_id FROM preclin.fda_label l JOIN preclin.moiety m ON m.unii = ANY(l.unii)""")
+    cur.execute(f"SELECT DISTINCT moiety_id FROM {LABEL_ENTITY} le")
     labelled = [r[0] for r in cur.fetchall()]
     cur.execute("SELECT moiety_id, target_label, coalesce(action, '') FROM preclin.atlas_moiety_review "
                 "WHERE moiety_id = ANY(%s)", (labelled,))
@@ -525,8 +534,8 @@ def disease_pathways(cur) -> dict[tuple[str, int], tuple[str, list[str]]]:
     pathways of its mechanism (entity_pathways), or, in an infection where that names none, the pathogen molecules it
     acts on (pathogen_pathways); unresolved with no pathways when neither names any. An antibiotic labelled for a
     disease that is not an infection keeps no pathway there."""
-    cur.execute("""SELECT DISTINCT li.mondo_id, m.moiety_id FROM preclin.label_indication li
-                   JOIN preclin.fda_label l USING (set_id) JOIN preclin.moiety m ON m.unii = ANY(l.unii)""")
+    cur.execute(f"SELECT DISTINCT li.mondo_id, le.moiety_id FROM preclin.label_indication li JOIN {LABEL_ENTITY} le "
+                "USING (set_id)")
     labelled = cur.fetchall()
     human, pathogen = entity_pathways(cur), pathogen_pathways(cur)
     u = universe_diseases(cur)
@@ -1241,7 +1250,8 @@ def validate_combos(_payload: dict, out: dict) -> None:
 def render_combos(p: dict) -> str:
     seeds = "\n".join(f"- {s}" for s in p["seeds"]) or "(none)"
     return (f"Disease: {p['disease']} ({p['mondo_id']})\nEndpoint it is measured on: {p['endpoint']}\n\n"
-            f"Seed trials:\n{seeds}" + (f"\n\n{p['control']}" if "control" in p else ""))
+            f"Seed trials:\n{seeds}" + (f"\n\n{p['control']}" if "control" in p else "")
+            + "\n\nSearch before answering, also when you expect no such trial: an answer without a search is not read.")
 
 
 COMBO_TOOLS = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 25},
@@ -1329,7 +1339,7 @@ SOURCE_KINDS = ("nma", "pooled_trials", "trial", "mendelian_randomisation")
 
 QUESTION_TEXT = {
     "response": """Question: response. For every drug approved (US or EU) for the disease, and for drugs positive in Phase 3 for it, give its placebo-adjusted share reaching the endpoint in the window, in patients naive to advanced therapy (no prior biologic or targeted synthetic drug; for a metabolic or cardiovascular disease, patients on no drug of a specific pathway beyond the background care named below). Where a network meta-analysis pools a class, one row for the class is enough; give separate rows for molecules the source separates when they differ materially. Add every multi-drug regimen (two or more separate drugs on specific pathways, started together) tested against placebo or against background care alone on this endpoint, one_drug false; the best one matters most. A drug added to a background drug on a specific pathway, against that background alone, is population on_background with the background in background_pathways. population is naive or on_background.""",
-    "crossover": """Question: crossover. For every (failed pathway A -> pathway B) comparison you can find, give two rows sharing one pair_key: B's placebo-adjusted share in patients who failed or were intolerant of A (an inadequate-responder trial such as TNF-IR in rheumatoid arthritis, psoriatic arthritis, ankylosing spondylitis, ulcerative colitis or Crohn disease, a prior-biologic subgroup of a placebo-controlled trial, or a network meta-analysis of the prior-failure population), population prior_failure with failed_pathway A; and B's placebo-adjusted share in naive patients from the same source family (the same network meta-analysis, the same programme's naive trial, or the naive subgroup of the same trial), population naive, on the same endpoint and time point, so that the ratio is like for like. The registered endpoint is preferred; when the source family reports the prior-failure result only on another responder endpoint (ACR20, clinical response), use that endpoint for both rows. Each row gives B's pathways in pathways. Search (trial registries, PubMed, reviews of resistant or refractory disease) before concluding; return no rows only when your searches found no such comparison.""",
+    "crossover": """Question: crossover. For every (failed pathway A -> pathway B) comparison you can find, give two rows sharing one pair_key: B's placebo-adjusted share in patients who failed or were intolerant of A (an inadequate-responder trial such as TNF-IR in rheumatoid arthritis, psoriatic arthritis, ankylosing spondylitis, ulcerative colitis or Crohn disease, a prior-biologic subgroup of a placebo-controlled trial, or a network meta-analysis of the prior-failure population), population prior_failure with failed_pathway A; and B's placebo-adjusted share in naive patients from the same source family (the same network meta-analysis, the same programme's naive trial, or the naive subgroup of the same trial), population naive, on the same endpoint and time point, so that the ratio is like for like. The registered endpoint is preferred; when the source family reports the prior-failure result only on another responder endpoint (ACR20, clinical response), use that endpoint for both rows. Write endpoint in the same words in both rows of a pair, with what differs between the rows in derivation; leave out a pair whose rows cannot share one endpoint and time point. Each row gives B's pathways in pathways. Search (trial registries, PubMed, reviews of resistant or refractory disease) before concluding; return no rows only when your searches found no such comparison.""",
     "events": """Question: events. measure hazard_ratio throughout, on the registered event endpoint (or the closest composite the trial reports, named in endpoint). (a) For every drug approved or Phase 3-positive for the disease with a placebo-controlled outcome trial, its hazard ratio against placebo; population naive when the trial had no background on a specific pathway, otherwise on_background with those pathways in background_pathways (a drug added to background care is still that one drug's effect against placebo). (b) The disease's best stack: a sequence of pathways where position 1 was tested against placebo, and each later position was added to a background that included the pathways of the positions before it, against that background with placebo; mark those rows with stack_position 1, 2, 3, ... Prefer the stack modern guidelines recommend. Use the randomised add-on trials listed in the message where they fit, with their published hazard ratios on this endpoint. When an outcome trial reports only the relative risk of the event, give that and say so in derivation. When the drug arm had no events, so no ratio is estimable, give the risk ratio with 0.5 added to every cell of the 2x2 table and show that arithmetic in derivation. trial_weeks is the median follow-up in weeks.""",
     "rates": """Question: rates. measure rate_ratio throughout: the annualised rate of the registered episode (attacks, relapses, exacerbations, flares) on the drug against placebo, on the registered endpoint or the closest the trial reports (named in endpoint). (a) For every drug approved or Phase 3-positive for the disease with a placebo-controlled trial reporting the rate, its rate ratio against placebo; population naive when the trial had no background on a specific pathway, otherwise on_background with those pathways in background_pathways (a drug added to background care is still that one drug's effect against placebo). (b) The disease's best stack: a sequence of pathways where position 1 was tested against placebo, and each later position was added to a background that included the pathways of the positions before it, against that background with placebo; mark those rows with stack_position 1, 2, 3, ... Prefer the stack modern guidelines recommend. Use the randomised add-on trials listed in the message where they fit. trial_weeks is the treatment period in weeks over which the rate was counted.""",
     "pair": """Question: pair. The risk factor's own response estimates are listed in the message. (a) Take the drug (or class) with the largest one-drug placebo-adjusted share there: the drug that best solves the risk factor. Give its hazard ratio on the outcome disease's event endpoint from its placebo-controlled outcome trial, with trial_weeks and in per_unit the risk-factor change the trial achieved. When that drug has no placebo-controlled outcome trial on the endpoint, give the drug of the same pathway closest to it that has one and say so in derivation; when the pathway has none, give the outcome trial of the next-best drug on the risk-factor list. (b) Any Mendelian randomisation estimate of lifelong genetically lower risk factor (or of variants in the solving drug's target gene) on the outcome: population lifelong_genetic, source_kind mendelian_randomisation, measure odds_ratio (or hazard_ratio when the study reports one), per_unit the change it is scaled to, trial_weeks null; regimen names the genetic exposure, drugs is empty, and pathways is the target gene's pathway or empty for variants across the genome. Give the largest or most cited, at most three.""",
@@ -1747,9 +1757,8 @@ def drug_mechanisms(cur) -> dict[str, set[str]]:
 def labelled_drugs(cur) -> dict[str, list[str]]:
     """Disease -> 'drug (pathways)' for every entity with a current FDA label indicated for it."""
     pathways = disease_pathways(cur)
-    cur.execute("""SELECT DISTINCT li.mondo_id, m.moiety_id, m.name FROM preclin.label_indication li
-                   JOIN preclin.fda_label l USING (set_id) JOIN preclin.moiety m ON m.unii = ANY(l.unii)
-                   ORDER BY 1, 3""")
+    cur.execute(f"""SELECT DISTINCT li.mondo_id, m.moiety_id, m.name FROM preclin.label_indication li
+                    JOIN {LABEL_ENTITY} le USING (set_id) JOIN preclin.moiety m USING (moiety_id) ORDER BY 1, 3""")
     out: dict[str, list[str]] = {}
     for mondo, mid, name in cur.fetchall():
         ps = pathways[mondo, mid][1]

@@ -66,8 +66,9 @@ def test_named_diseases_take_their_share_and_the_rest_is_spread_evenly(monkeypat
     monkeypatch.setattr(disease_burden, "causes", lambda: pd.DataFrame({"code": [1, 2], "dalys": [100, 10]}))
     monkeypatch.setattr(disease_burden, "distinct_under", lambda _c: pd.DataFrame(
         {"mondo_id": ["common", "rare1", "rare2", "alone"], "label": ["", "", "", ""], "code": [1, 1, 1, 2]}))
-    decided = pd.DataFrame({"key": ["1"], "parsed_output": [{"shares": [{"mondo_id": "common", "percent": 90}],
-                                                              "rest_percent": 10, "reason": ""}]})
+    decided = pd.DataFrame({"key": ["1", "2"], "parsed_output": [
+        {"shares": [{"mondo_id": "common", "percent": 90}], "rest_percent": 10, "unlisted_percent": 0, "reason": ""},
+        {"shares": [], "rest_percent": 100, "unlisted_percent": 0, "reason": ""}]})
     monkeypatch.setattr(disease_burden.llm, "latest_decisions", lambda *_: decided)
 
     s = disease_burden.shares().set_index("mondo_id").share

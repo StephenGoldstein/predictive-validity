@@ -4,7 +4,7 @@ Capable house palette (issue #76).
     .venv/bin/python analyses/model-system-atlas/glance_nature.py main          # atlas_glance_main.*
     .venv/bin/python analyses/model-system-atlas/glance_nature.py supplement    # atlas_glance_supplement_p*.*
 
-main: the top 15 diseases by global DALYs in 2021 (lists/burden.csv), one tile each, the mechanism with the most
+main: the top 15 diseases by global DALYs in 2023 (lists/burden.csv), one tile each, the mechanism with the most
 programs. supplement: every tile, diseases in DALY order then the rest by area, paginated. Panel a (the
 verdict by question) is over every tile on both.
 
@@ -283,18 +283,18 @@ def main() -> None:
 
     p = argparse.ArgumentParser(description="The atlas at a glance as a journal figure: the main cut or the full supplement.")
     p.add_argument("figure", choices=["main", "supplement"],
-                   help="main: the top 15 diseases by WHO 2021 DALYs, one tile each (the mechanism with the most programs); "
+                   help="main: the top 15 diseases by WHO 2023 DALYs, one tile each (the mechanism with the most programs); "
                         "supplement: every tile, diseases by DALY rank, then those without a WHO cause by area")
     p.add_argument("--top", type=int, default=15, help="main: how many diseases")
     a = p.parse_args()
     e, tiles = load()
     df = cells(e, tiles)
     if a.figure == "main":
-        note = (f"Panel b: the top {a.top} diseases by global DALYs in 2021 (WHO Global Health Estimates), "
+        note = (f"Panel b: the top {a.top} diseases by global DALYs in 2023 (WHO Global Health Estimates), "
                 "each with the mechanism that had the most programs.")
         written = draw(df, os.path.join(HERE, "atlas_glance_main"), order="burden", top=a.top, one_per_disease=True, note=note)
     else:
-        note = "Panel b: every tile; diseases by global DALYs in 2021 (WHO Global Health Estimates), then those without a WHO cause by area."
+        note = "Panel b: every tile; diseases by global DALYs in 2023 (WHO Global Health Estimates), then those without a WHO cause by area."
         written = draw(df, os.path.join(HERE, "atlas_glance_supplement"), order="burden", note=note)
     print(f"{len(written)} page(s): " + ", ".join(os.path.basename(w) for w in written) + f"; {len(CUT)} strings cut" + "".join("\n  " + c for c in CUT))
 

@@ -51,7 +51,7 @@ import os
 
 import pandas as pd
 
-from pipeline.single_target import (CROSSOVER_QUESTIONS, PAIRS, SOLVED_AT, SOLVED_SENSITIVITY, TIERS,
+from pipeline.single_target import (CROSSOVER_QUESTIONS, LABEL_ENTITY, PAIRS, SOLVED_AT, SOLVED_SENSITIVITY, TIERS,
                                     Endpoint, combination_beats_single, how_solved, labelled_diseases,
                                     labelled_pathways, pathway_counts, stacked_rrr, tier, universe_diseases,
                                     why_not_one_drug)
@@ -73,9 +73,9 @@ RESPONSES_SQL = """SELECT mondo_id, question, risk_factor_mondo_id, regimen, pat
                    FROM preclin.mechanism_response ORDER BY mondo_id, question, response_id"""
 APPROVED_NAMES_SQL = """SELECT DISTINCT lower(n) AS name FROM preclin.moiety m, unnest(m.name || coalesce(m.aliases, '{}')) n
                         WHERE EXISTS (SELECT 1 FROM preclin.fda_application_moiety a WHERE a.moiety_id = m.moiety_id)"""
-LABELLED_NAMES_SQL = """SELECT DISTINCT li.mondo_id, lower(n) AS name
-                        FROM preclin.label_indication li JOIN preclin.fda_label l USING (set_id)
-                        JOIN preclin.moiety m ON m.unii = ANY(l.unii), unnest(m.name || coalesce(m.aliases, '{}')) n"""
+LABELLED_NAMES_SQL = f"""SELECT DISTINCT li.mondo_id, lower(n) AS name
+                         FROM preclin.label_indication li JOIN {LABEL_ENTITY} le USING (set_id)
+                         JOIN preclin.moiety m USING (moiety_id), unnest(m.name || coalesce(m.aliases, '{{}}')) n"""
 SOURCE_RANK = {"nma": 0, "pooled_trials": 1, "trial": 2}
 COMBOS_SQL = "SELECT mondo_id, relation, result, stopped_for_safety FROM preclin.combination_trial"
 THRESHOLDS = (SOLVED_AT, *SOLVED_SENSITIVITY)
