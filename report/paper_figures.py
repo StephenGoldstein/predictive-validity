@@ -25,6 +25,7 @@ import matplotlib.pyplot as plt
 import matplotlib.transforms
 import numpy as np
 import pandas as pd
+from statsmodels.stats.proportion import proportion_confint
 
 from pipeline.single_target import SOLVED_AT
 from report import druggability, figures, frame, render, target_origin
@@ -940,16 +941,298 @@ def burden_tried_panel(ax) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+FIG4_HEAD, FIG4_BODY, FIG4_NUM, FIG4_NOTE, FIG4_PANEL = 8.6, 8.2, 7.8, 7.4, 10.0
+
+# Panel a rows for Fig. 4 (17 rows across 3 sections, sorted descending by target enrichment; AlphaFold pocket stays in ED Fig. 7a)
+FIG4_SECTIONS = [
+    ("Protein family", "family", [
+        ("gpcr", "GPCR"),
+        ("ligand", "Hormone, cytokine, growth factor"),
+        ("receptor", "Other receptor"),
+        ("nuclear_receptor", "Nuclear receptor"),
+        ("kinase", "Kinase"),
+        ("ion_channel", "Ion channel"),
+        ("enzyme", "Other enzyme"),
+        ("transporter", "Transporter"),
+        ("other", "Scaffold, structural, other"),
+        ("transcription_factor", "Transcription factor"),
+    ]),
+    ("Cellular location", "location", [
+        ("cell_surface", "Cell surface"),
+        ("secreted", "Secreted"),
+        ("intracellular", "Intracellular"),
+    ]),
+    ("Variant mechanism", "mechanism", [
+        ("mixed", "Mixed mechanism"),
+        ("gain_of_function", "Gain of function"),
+        ("dominant_negative", "Dominant negative"),
+        ("loss_of_function", "Loss of function"),
+    ]),
+]
+
+# Verified market-bias snapshot from PR #270 (2021 DALYs) and §4 inherited/Orphanet counts for Option B Panels b-c
+FIG4_BURDEN_MARKET_SNAPSHOT = [
+    ("<1k", 45, 1713, 7, 153),
+    ("1k–10k", 158, 3985, 615, 5808),
+    ("10k–100k", 67, 546, 176, 1069),
+    ("100k–1M", 105, 271, 188, 331),
+    ("≥1M", 85, 120, 121, 148),
+]
+FIG4_CONTRAST_SNAPSHOT = [
+    ("Therapeutic action (6,495 inherited)", "target_inhibition", "Target inhibition", 4.5, "#9a9a9a", "#666666"),
+    ("Therapeutic action (6,495 inherited)", "intracellular_restoration", "Intracellular restoration", 4.8, "#9a9a9a", "#666666"),
+    ("Prevalence (4,135 rare diseases)", "ge_1_in_10k", "≥1 in 10,000", 89 / 173 * 100, "#4c99c8", journal.BLUE),
+    ("Prevalence (4,135 rare diseases)", "lt_1_in_1m", "<1 in 1 million", 121 / 3256 * 100, "#4c99c8", journal.BLUE),
+]
+
+
+def _fig4_wilson(k: int, n: int) -> tuple[float, float, float]:
+    lo, hi = proportion_confint(k, n, method="wilson")
+    return k / n * 100, lo * 100, hi * 100
+
+
+def _fig4_fmt_pct(v: float) -> str:
+    return f"{v:.1f}%" if v < 10 else f"{v:.0f}%"
+
+
+def _load_fig4_druggability() -> tuple[pd.DataFrame, pd.DataFrame, tuple[int, int]]:
+    """Load target enrichment (ratio, lo, hi) and Phase 2 approval rates (programs, n, share) from
+    extended_data_fig7.values.csv (committed on main, DB-free)."""
+    ed7_path = os.path.join(PAPER, f"{EXTENDED}7.values.csv")
+    ed7 = pd.read_csv(ed7_path)
+    pa = ed7[ed7["panel"].eq("a")].set_index(["axis", "level"])
+    pb_all = ed7[ed7["panel"].eq("b") & ed7["group"].eq("approved")]
+    base_row = pb_all[pb_all["axis"].eq("all") & pb_all["level"].eq("all")].iloc[0]
+    pb = pb_all.set_index(["axis", "level"])
+    return pa, pb, (int(base_row["n"]), int(base_row["programs"]))
+
+
+def _fig4_draw_enrichment_a(ax, pa: pd.DataFrame, right_rule_mm: float = 100.5) -> tuple[pd.DataFrame, list[tuple[float, str, str]]]:
+    """Draw Fig. 4a: 17-row diverging enrichment bars centered on 1x (upgraded ED Fig. 7a, sorted descending)."""
+    tr = ax.get_yaxis_transform()
+    ax_x = lambda mm: (mm - 52.5) / 48.0
+    x_l0, x_l1 = ax_x(3.5), ax_x(6.0)
+
+    for gx in (0.25, 0.5, 2, 4, 8):
+        ax.axvline(np.log2(gx), color="#efefef", linewidth=0.55, zorder=0)
+    ax.axvline(0.0, color="#333333", linewidth=0.75, zorder=3)
+
+    ax.text(-0.14, 0.88, "← Under-targeted", ha="right", va="bottom", fontsize=FIG4_NOTE,
+            fontweight="bold", color=journal.INK, clip_on=False)
+    ax.text(0.14, 0.88, "Over-targeted →", ha="left", va="bottom", fontsize=FIG4_NOTE,
+            fontweight="bold", color=journal.INK, clip_on=False)
+
+    values, row_positions, y = [], [], 0.0
+    for s_idx, (heading, axis_key, rows) in enumerate(FIG4_SECTIONS):
+        if s_idx:
+            ax.plot([x_l0, ax_x(right_rule_mm)], [y + 0.45, y + 0.45], transform=tr,
+                    color=journal.LIGHT, linewidth=0.55, clip_on=False, zorder=0)
+            y -= 0.34
+        ax.text(x_l0, y, heading, transform=tr, ha="left", va="center",
+                fontsize=FIG4_HEAD, fontweight="bold", clip_on=False)
+        y -= 0.96
+        for level_key, label in rows:
+            r = pa.loc[(axis_key, level_key)]
+            ratio, lo, hi = float(r["ratio"]), float(r["lo"]), float(r["hi"])
+            lr, llo, lhi = np.log2(ratio), np.log2(lo), np.log2(hi)
+            sig = lo > 1.0 or hi < 1.0
+            if ratio >= 1.0:
+                fill = "#2d2d2d" if sig else "#cfcfcf"
+                edge = "#111111" if sig else "#9e9e9e"
+            else:
+                fill = "#bcbcbc" if sig else "#dcdcdc"
+                edge = "#888888" if sig else "#b0b0b0"
+            ax.barh(y, lr, left=0.0, height=0.62, color=fill, edgecolor=edge, linewidth=0.45, zorder=2)
+            ax.plot([llo, lhi], [y, y], color=journal.INK, linewidth=0.85, zorder=4)
+
+            txt = f"{ratio:.1f}×"
+            if ratio >= 1.0:
+                ax.text(max(lr, lhi) + 0.14, y, txt, ha="left", va="center", fontsize=FIG4_NUM,
+                        fontweight="bold" if ratio >= 3.0 else "normal", clip_on=False, zorder=5)
+            else:
+                ax.text(min(lr, llo) - 0.14, y, txt, ha="right", va="center", fontsize=FIG4_NUM,
+                        clip_on=False, zorder=5)
+            ax.text(x_l1, y, label, transform=tr, ha="left", va="center", fontsize=FIG4_BODY, clip_on=False)
+            row_positions.append((y, axis_key, level_key))
+            values.append({"axis": axis_key, "level": level_key, "label": label,
+                           "ratio": ratio, "lo": lo, "hi": hi})
+            y -= 0.92
+        y -= 0.18
+
+    ax.set_facecolor("none")
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(np.log2(0.14), np.log2(16.0))
+    ax.spines["bottom"].set_bounds(np.log2(0.25), np.log2(8.0))
+    xt = [0.25, 0.5, 1, 2, 4, 8]
+    ax.set_xticks(np.log2(xt), ["0.25×", "0.5×", "1×", "2×", "4×", "8×"])
+    ax.set_ylim(y + 0.44, 0.65)
+    ax.tick_params(axis="x", labelsize=FIG4_NUM)
+    ax.set_xlabel("Target enrichment vs. disease genes", fontsize=FIG4_BODY)
+    return pd.DataFrame(values), row_positions
+
+
 @styled
 def fig4():
-    """Target selection is biased towards druggable proteins and the diseases with most burden: (a) the kinds of
-    target programs pick (picked_panel); (b) diseases tried by burden (burden_tried_panel)."""
-    fig = main_figure(150)
-    a = fig.add_axes((0.2, 0.12, 0.22, 0.86))
-    b = fig.add_axes((0.56, 0.38, 0.42, 0.42))
-    parts = {"a": picked_panel(a), "b": burden_tried_panel(b)}
-    journal.letters(fig, {"a": a, "b": b})
-    save(fig, 4, parts)
+    """Fig. 4 (Option A, minimal 2-panel a-b): (a) upgraded ED Fig. 7a diverging enrichment bars across 17 target
+    attributes; (b) row-aligned Phase 2 -> FDA approval rate (95% Wilson CI) against the 10.1% overall baseline."""
+    pa, pb, (base_k, base_n) = _load_fig4_druggability()
+    fig = main_figure(134)
+    a = place(fig, 52.5, 12.0, 48.0, 109.0)
+    b = place(fig, 111.5, 12.0, 41.0, 109.0)
+    a_vals, row_positions = _fig4_draw_enrichment_a(a, pa, right_rule_mm=180.5)
+
+    tr_b = b.get_yaxis_transform()
+    ax_b_x = lambda mm: (mm - 111.5) / 41.0
+    x_pct, x_n = ax_b_x(167.5), ax_b_x(180.5)
+    baseline = base_k / base_n * 100
+
+    for gx in (5, 15, 20, 25):
+        b.axvline(gx, color="#efefef", linewidth=0.55, zorder=0)
+    b.axvline(baseline, color="#555555", linewidth=0.75, linestyle=(0, (3, 2.5)), zorder=1)
+    b.text(baseline, 0.88, f"All Phase 2: {baseline:.1f}%", ha="center", va="bottom",
+           fontsize=FIG4_NOTE, fontstyle="italic", color=journal.INK, clip_on=False)
+    b.text(x_pct, 0.88, "Approved", transform=tr_b, ha="right", va="bottom",
+           fontsize=FIG4_NUM, fontweight="bold", clip_on=False)
+    b.text(x_n, 0.88, "n", transform=tr_b, ha="right", va="bottom",
+           fontsize=FIG4_NUM, fontweight="bold", clip_on=False)
+    b.plot([ax_b_x(155.0), x_n], [0.64, 0.64], transform=tr_b, color=journal.INK, linewidth=0.5, clip_on=False)
+
+    b_vals = []
+    for y, axis_key, level_key in row_positions:
+        r = pb.loc[(axis_key, level_key)]
+        k, n = int(r["n"]), int(r["programs"])
+        pct, lo, hi = _fig4_wilson(k, n)
+        b.plot([lo, hi], [y, y], color=journal.BLUE, linewidth=1.25, zorder=3)
+        b.plot(pct, y, "o", markersize=4.8, markerfacecolor=journal.BLUE,
+               markeredgecolor=journal.INK, markeredgewidth=0.55, zorder=4, clip_on=False)
+        b.text(x_pct, y, f"{pct:.1f}%", transform=tr_b, ha="right", va="center", fontsize=FIG4_NUM, clip_on=False)
+        b.text(x_n, y, f"{n:,}", transform=tr_b, ha="right", va="center", fontsize=FIG4_NUM, clip_on=False)
+        b_vals.append({"axis": axis_key, "level": level_key, "approved": k, "programs": n,
+                       "share": k / n, "lo": lo / 100, "hi": hi / 100})
+
+    b.set_facecolor("none")
+    b.set_ylim(*a.get_ylim())
+    b.set_yticks([])
+    b.spines["left"].set_visible(False)
+    b.set_xlim(0, 26)
+    b.spines["bottom"].set_bounds(0, 25)
+    b.set_xticks([0, 5, 10, 15, 20, 25])
+    b.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    b.tick_params(axis="x", labelsize=FIG4_NUM)
+    b.set_xlabel("Phase 2 approval rate (95% CI)", fontsize=FIG4_BODY)
+
+    w, h = fig.get_size_inches() / journal.MM
+    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 107.0, 2.0)):
+        fig.text(xm / w, 1 - ym / h, letter, fontsize=FIG4_PANEL, fontweight="bold",
+                 ha="left", va="top", color=journal.INK)
+    save(fig, 4, {"a": a_vals, "b": pd.DataFrame(b_vals)})
+
+
+@styled
+def fig4_option_b():
+    """Fig. 4 (Option B, balanced 3-panel a-c): (a) upgraded ED Fig. 7a diverging enrichment bars;
+    (b) global burden x high-income share dual curves with shaded commercial gap; (c) clean 4-bar contrast of
+    therapeutic-action null (4.5% vs 4.8%) against Orphanet rare-disease prevalence (51% vs 3.7%)."""
+    pa, _, _ = _load_fig4_druggability()
+    fig = main_figure(146)
+    a = place(fig, 52.5, 12.0, 48.0, 121.0)
+    a_vals, _ = _fig4_draw_enrichment_a(a, pa, right_rule_mm=100.5)
+
+    # Panel b (top-right): Global burden x high-income share dual curves
+    b = place(fig, 118.5, 16.5, 61.0, 56.0)
+    xs = np.arange(len(FIG4_BURDEN_MARKET_SNAPSHOT))
+    hi_y, hi_lo, hi_hi, lo_y, lo_lo, lo_hi, b_vals = [], [], [], [], [], [], []
+    for band, bk, bn, ak, an in FIG4_BURDEN_MARKET_SNAPSHOT:
+        ap, alo, ahi = _fig4_wilson(ak, an)
+        bp, blo, bhi = _fig4_wilson(bk, bn)
+        hi_y.append(ap); hi_lo.append(alo); hi_hi.append(ahi)
+        lo_y.append(bp); lo_lo.append(blo); lo_hi.append(bhi)
+        b_vals.append({"band": band, "high_income_share": "Above median", "tried": ak, "diseases": an,
+                       "share": ak / an, "lo": alo / 100, "hi": ahi / 100})
+        b_vals.append({"band": band, "high_income_share": "Below median", "tried": bk, "diseases": bn,
+                       "share": bk / bn, "lo": blo / 100, "hi": bhi / 100})
+    hi_y, hi_lo, hi_hi = map(np.array, (hi_y, hi_lo, hi_hi))
+    lo_y, lo_lo, lo_hi = map(np.array, (lo_y, lo_lo, lo_hi))
+
+    for gy in (25, 50, 75, 100):
+        b.axhline(gy, color="#efefef", linewidth=0.55, zorder=0)
+    b.fill_between(xs, lo_y, hi_y, color=journal.SKY, alpha=0.18, zorder=1)
+    b.plot(xs, hi_y, "-o", color=journal.BLUE, linewidth=1.6, markersize=4.8,
+           markerfacecolor=journal.BLUE, markeredgecolor=journal.INK, markeredgewidth=0.55,
+           label="Higher high-income share", zorder=4)
+    b.errorbar(xs, hi_y, yerr=[hi_y - hi_lo, hi_hi - hi_y], fmt="none",
+               ecolor=journal.BLUE, elinewidth=0.9, capsize=1.5, zorder=3)
+    b.plot(xs, lo_y, "-o", color="#777777", linewidth=1.35, markersize=4.4,
+           markerfacecolor="#ffffff", markeredgecolor="#555555", markeredgewidth=0.9,
+           label="Lower high-income share", zorder=3)
+    b.errorbar(xs, lo_y, yerr=[lo_y - lo_lo, lo_hi - lo_y], fmt="none",
+               ecolor="#777777", elinewidth=0.8, capsize=1.5, zorder=2)
+
+    b.text(xs[1], hi_hi[1] + 3.0, "11% vs 4.0%", ha="center", va="bottom", fontsize=FIG4_NOTE, fontweight="bold")
+    b.text(xs[3] - 0.06, hi_hi[3] + 2.8, "57%", ha="center", va="bottom", fontsize=FIG4_NOTE, fontweight="bold")
+    b.text(xs[3] + 0.12, lo_lo[3] - 2.8, "39%", ha="left", va="top", fontsize=FIG4_NOTE)
+    b.text(xs[4] - 0.08, hi_hi[4] + 2.8, "82%", ha="center", va="bottom", fontsize=FIG4_NOTE, fontweight="bold")
+    b.text(xs[4] + 0.06, lo_lo[4] - 2.8, "71%", ha="center", va="top", fontsize=FIG4_NOTE)
+    b.text(0.03, 0.88, "2.2× testing odds per 10×\nrise in high-income share",
+           transform=b.transAxes, ha="left", va="top", fontsize=FIG4_NOTE, fontstyle="italic", linespacing=1.18)
+
+    b.set_xlim(-0.32, 4.35)
+    b.set_ylim(0, 102)
+    b.spines["left"].set_bounds(0, 100)
+    b.set_yticks([0, 25, 50, 75, 100])
+    b.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    b.set_xticks(xs, [r[0] for r in FIG4_BURDEN_MARKET_SNAPSHOT])
+    b.tick_params(axis="both", labelsize=FIG4_NUM)
+    b.set_ylabel("Diseases ever tried (95% CI)", fontsize=FIG4_BODY)
+    b.set_xlabel("Global burden per disease (DALYs)", fontsize=FIG4_BODY)
+    b.legend(loc="lower left", bbox_to_anchor=(-0.05, 1.03), ncol=1, fontsize=FIG4_NOTE,
+             handlelength=1.35, handletextpad=0.35, borderaxespad=0.0, labelspacing=0.22)
+
+    # Panel c (bottom-right): Clean 4-bar contrast (Therapeutic action vs. Rare-disease prevalence)
+    c = place(fig, 146.5, 92.5, 33.5, 40.5)
+    tr_c = c.get_yaxis_transform()
+    ax_c_x = lambda mm: (mm - 146.5) / 33.5
+    x_cl0, x_cl1 = ax_c_x(109.5), ax_c_x(111.5)
+
+    for gx in (20, 40, 60):
+        c.axvline(gx, color="#efefef", linewidth=0.55, zorder=0)
+
+    c_vals, y, prev_sec = [], 0.0, None
+    for sec, key, label, val, fill, edge in FIG4_CONTRAST_SNAPSHOT:
+        if sec != prev_sec:
+            if prev_sec is not None:
+                c.plot([x_cl0, 1.0], [y + 0.48, y + 0.48], transform=tr_c,
+                       color=journal.LIGHT, linewidth=0.55, clip_on=False, zorder=0)
+                y -= 0.36
+            c.text(x_cl0, y, sec, transform=tr_c, ha="left", va="center",
+                   fontsize=FIG4_HEAD - 0.3, fontweight="bold", clip_on=False)
+            y -= 0.96
+            prev_sec = sec
+        c.barh(y, val, height=0.58, color=fill, edgecolor=edge, linewidth=0.5, zorder=2)
+        c.text(val + 2.0, y, _fig4_fmt_pct(val), ha="left", va="center", fontsize=FIG4_NUM,
+               fontweight="bold" if val > 20 else "normal", clip_on=False)
+        c.text(x_cl1, y, label, transform=tr_c, ha="left", va="center", fontsize=FIG4_BODY - 0.2, clip_on=False)
+        c_vals.append({"section": sec, "key": key, "label": label, "share": val / 100})
+        y -= 0.94
+
+    c.set_yticks([])
+    c.spines["left"].set_visible(False)
+    c.set_xlim(0, 66)
+    c.spines["bottom"].set_bounds(0, 60)
+    c.set_xticks([0, 20, 40, 60])
+    c.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    c.set_ylim(y + 0.44, 0.65)
+    c.tick_params(axis="x", labelsize=FIG4_NUM)
+    c.set_xlabel("Diseases ever tried", fontsize=FIG4_BODY)
+
+    w, h = fig.get_size_inches() / journal.MM
+    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 107.0, 2.0), ("c", 107.0, 84.5)):
+        fig.text(xm / w, 1 - ym / h, letter, fontsize=FIG4_PANEL, fontweight="bold",
+                 ha="left", va="top", color=journal.INK)
+    journal.save(fig, os.path.join(PAPER, "fig4_option_b"),
+                 pd.concat([a_vals.assign(panel="a"), pd.DataFrame(b_vals).assign(panel="b"),
+                            pd.DataFrame(c_vals).assign(panel="c")], ignore_index=True))
 
 
 # Fig. 5b: the colour of a disease by its report.single_target outcome_50, or by why_not_one_drug where no drug reaches
