@@ -305,22 +305,20 @@ def route_file(name: str) -> str:
     return os.path.join(OUT, "target_origin", f"{name}{target_origin.ALL_PROGRAMS}.csv")
 
 
-RATIO_COLUMN = 1.6  # right edge of the written ratios of Fig. 2b-c, in widths of their axes
+RATIO_COLUMN = 1.52  # right edge of the written ratios of Fig. 2b, in widths of its axes
 
 
-def origin_columns(a, b, c) -> pd.DataFrame:
-    """One row per origin across three aligned columns: (a) settled targets first proposed by it (report.target_origin
-    origin_counts); (b) the unadjusted risk ratio of approval and (c) of stopping on a target never validated in the
-    disease, each against targets chosen any other way, among every Phase 2 and 3 entry, developed in the US or not,
-    as the targets of (a) are counted (route_file), drawn and written out. An origin a ratio is not fitted for is
-    left blank in its column."""
+def origin_columns(a, b) -> pd.DataFrame:
+    """One row per origin across two aligned columns: (a) settled targets first proposed by it (report.target_origin
+    origin_counts); (b) the unadjusted risk ratio of approval against targets chosen any other way, among every Phase 2
+    and 3 entry, developed in the US or not, as the targets of (a) are counted (route_file), drawn and written out."""
     counts = pd.read_csv(os.path.join(OUT, "target_origin", "origin_counts.csv")).set_index("origin")
     settled = json.load(open(os.path.join(OUT, "target_origin", "numbers.json")))["origins"]["settled"]
-    rr = pd.read_csv(route_file("route_contrasts")).dropna(subset=["rr"]).set_index(["outcome", "route"])
-    ratios = ((b, "approved", "origin"), (c, "mode_not_causal", "not_causal"))
+    rr = pd.read_csv(route_file("route_contrasts"))
+    rr = rr[rr.outcome.eq("approved")].set_index("route")
     rows = origin_rows()
     values = []
-    for ax in (a, b, c):
+    for ax in (a, b):
         for y, origin, _ in rows:
             if origin is None and y != 0:
                 ax.axhline(y + 0.68, color=journal.LIGHT, linewidth=0.5, zorder=0)
@@ -336,25 +334,21 @@ def origin_columns(a, b, c) -> pd.DataFrame:
         a.barh(y, k, height=0.6, color=color, linewidth=0)
         a.text(k + 12, y, str(k), va="center", fontsize=journal.FLOOR)
         row = {"origin": origin, "targets": k, "share": k / settled}
-        for ax, outcome, name in ratios:
-            if (outcome, origin) not in rr.index:
-                continue
-            r = rr.loc[(outcome, origin)]
-            ratio_mark(ax, y, r.rr, r.lo, r.hi, color)
-            ax.text(RATIO_COLUMN, y, f"{r.rr:.2f} ({r.lo:.2f}–{r.hi:.2f})", transform=ax.get_yaxis_transform(),
-                    ha="right", va="center", fontsize=journal.FLOOR)
-            row.update({f"{name}_rr": r.rr, f"{name}_lo": r.lo, f"{name}_hi": r.hi})
+        if origin in rr.index:
+            r = rr.loc[origin]
+            ratio_mark(b, y, r.rr, r.lo, r.hi, color)
+            b.text(RATIO_COLUMN, y, f"{r.rr:.2f} ({r.lo:.2f}–{r.hi:.2f})", transform=b.get_yaxis_transform(),
+                   ha="right", va="center", fontsize=journal.FLOOR)
+            row.update(origin_rr=r.rr, origin_lo=r.lo, origin_hi=r.hi)
         values.append(row)
     ylim = (rows[-1][0] - 0.7, 0.7)
     a.set_xlim(0, counts.targets.drop(["unclear", "not_reached", "disputed"], errors="ignore").max() * 1.35)
     a.set_xticks([0, 300, 600])
     a.set_xlabel("Targets first proposed")
-    ratio_axis(b, "Approved\n(ratio)")
-    ratio_axis(c, "Stopped on a target never validated\nin the disease (ratio)")
-    for ax in (b, c):
-        ax.text(RATIO_COLUMN, 0, "Ratio (95% CI)", transform=ax.get_yaxis_transform(), ha="right", va="center",
-                fontsize=journal.FLOOR, fontweight="bold")
-    for ax in (a, b, c):
+    ratio_axis(b, "When it first proposed the target\n(approval ratio)")
+    b.text(RATIO_COLUMN, 0, "Ratio (95% CI)", transform=b.get_yaxis_transform(), ha="right", va="center",
+           fontsize=journal.FLOOR, fontweight="bold")
+    for ax in (a, b):
         ax.set_ylim(*ylim)
         ax.set_yticks([])
         ax.spines["left"].set_visible(False)
@@ -439,11 +433,11 @@ def picked_panel(ax) -> pd.DataFrame:
 
 @styled
 def fig2():
-    """Where targets came from and how they fared: one row per origin across three aligned columns (origin_columns)."""
+    """Where targets came from and how they fared: one row per origin across two aligned columns (origin_columns)."""
     fig = main_figure(80)
-    a, b, c = (place(fig, left, 4, width, 63) for left, width in ((49, 27), (82, 30), (135, 30)))
-    journal.letters(fig, {"a": a, "b": b, "c": c})
-    save(fig, 2, {"a-c": origin_columns(a, b, c)})
+    a, b = (place(fig, left, 4, width, 63) for left, width in ((49, 49), (107, 48)))
+    journal.letters(fig, {"a": a, "b": b})
+    save(fig, 2, {"a-b": origin_columns(a, b)})
 
 
 # Fig. 3 ------------------------------------------------------------------------------------------------------------

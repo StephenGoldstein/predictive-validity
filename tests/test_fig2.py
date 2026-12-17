@@ -9,7 +9,6 @@ import pytest
 from report import paper_figures as pf
 
 ORIGINS = [o for _, origins in pf.ORIGIN_ROWS for o in origins]
-CIRCULAR = "earlier_drug_other_disease"
 
 
 def write_outputs(out, contrasts: bool = True) -> None:
@@ -20,9 +19,8 @@ def write_outputs(out, contrasts: bool = True) -> None:
     if not contrasts:
         return
     fitted = [o for o in ORIGINS if o != "phenotypic_screen"]
-    pd.DataFrame([{"outcome": "approved", "route": o, "rr": 1.5, "lo": 1.1, "hi": 2.0} for o in fitted]
-                 + [{"outcome": "mode_not_causal", "route": o, "rr": None if o == CIRCULAR else 0.5,
-                     "lo": None if o == CIRCULAR else 0.3, "hi": None if o == CIRCULAR else 0.8} for o in fitted]
+    pd.DataFrame([{"outcome": outcome, "route": o, "rr": rr, "lo": rr - 0.2, "hi": rr + 0.2}
+                  for outcome, rr in (("approved", 1.5), ("mode_not_causal", 0.5)) for o in fitted]
                  ).to_csv(pf.route_file("route_contrasts"), index=False)
 
 
@@ -42,9 +40,7 @@ def test_fig2_is_written_with_the_values_of_the_outputs_it_reads(paths):
     assert list(v.index) == ORIGINS
     assert v.targets.eq(100).all()
     assert v.origin_rr.drop("phenotypic_screen").eq(1.5).all() and pd.isna(v.origin_rr["phenotypic_screen"])
-    # the stop ratio is blank for the origin it is not fitted for and for the origin with no contrast at all
-    assert v.not_causal_rr.drop([CIRCULAR, "phenotypic_screen"]).eq(0.5).all()
-    assert v.not_causal_rr[[CIRCULAR, "phenotypic_screen"]].isna().all()
+    assert v.origin_lo.drop("phenotypic_screen").eq(1.3).all()  # the approval ratio, not the other outcome's
 
 
 def test_fig2_is_not_drawn_without_the_route_contrasts(paths):
