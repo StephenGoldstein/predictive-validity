@@ -1,108 +1,23 @@
-phase,cause,stops,share,bar,segment,n,panel,class
-1.0,efficacy,550.0,0.21048603138155378,by_phase,,,a,
-1.0,safety,256.0,0.0979716800612323,by_phase,,,a,
-1.0,sponsor_decision,1163.0,0.4450822809031764,by_phase,,,a,
-1.0,positive_not_advanced,285.0,0.10907003444316878,by_phase,,,a,
-1.0,operational,141.0,0.0539609644087256,by_phase,,,a,
-1.0,unknown,218.0,0.08342900880214313,by_phase,,,a,
-2.0,efficacy,1980.0,0.4744787922358016,by_phase,,,a,
-2.0,safety,171.0,0.040977713874910136,by_phase,,,a,
-2.0,sponsor_decision,1007.0,0.24131320393002637,by_phase,,,a,
-2.0,positive_not_advanced,636.0,0.15240833932422718,by_phase,,,a,
-2.0,operational,272.0,0.06518092499400911,by_phase,,,a,
-2.0,unknown,107.0,0.02564102564102564,by_phase,,,a,
-3.0,efficacy,532.0,0.47079646017699117,by_phase,,,a,
-3.0,safety,44.0,0.03893805309734513,by_phase,,,a,
-3.0,sponsor_decision,107.0,0.09469026548672567,by_phase,,,a,
-3.0,positive_not_advanced,329.0,0.2911504424778761,by_phase,,,a,
-3.0,operational,71.0,0.06283185840707965,by_phase,,,a,
-3.0,unknown,47.0,0.0415929203539823,by_phase,,,a,
-,,,,shown,efficacy,2512.0,a,
-,,,,shown,sponsor_decision,1114.0,a,
-,,,,shown,positive_not_advanced,965.0,a,
-,,,,shown,operational,343.0,a,
-,,,,shown,safety,215.0,a,
-,,,,shown,unknown,154.0,a,
-,,,,efficacy,engaged_no_benefit,1148.0,a,
-,,,,efficacy,not_engaged,277.0,a,
-,,,,efficacy,trial_design,155.0,a,
-,,,,efficacy,no_engagement_data,898.0,a,
-,,,,efficacy,not_examined,34.0,a,
-,,,,engaged,not_causal,846.0,a,
-,,,,engaged,wrong_patients,74.0,a,
-,,,,engaged,drug_fell_short,77.0,a,
-,,,,engaged,wrong_time,17.0,a,
-,,,,engaged,trial_could_not_answer,95.0,a,
-,,,,engaged,unresolved,39.0,a,
-,,846.0,0.15953234018480106,,Target never validated in the disease,,b,All classes
-,,354.0,0.06675466716952669,,Drug never reached its target or fell short,,b,All classes
-,,91.0,0.017160098057703188,,Wrong patients or wrong time,,b,All classes
-,,1221.0,0.23024702998302848,,"Efficacy, reason not resolved",,b,All classes
-,,215.0,0.04054308881765039,,Safety,,b,All classes
-,,1114.0,0.21006977182726758,,Sponsor decision,,b,All classes
-,,965.0,0.18197246841410522,,"Positive result, not taken forward",,b,All classes
-,,343.0,0.06468036960211201,,Operational,,b,All classes
-,,154.0,0.029040165943805395,,Unknown,,b,All classes
-,,23.0,0.125,,Target never validated in the disease,,b,Monogenic
-,,20.0,0.10869565217391304,,Drug never reached its target or fell short,,b,Monogenic
-,,4.0,0.021739130434782608,,Wrong patients or wrong time,,b,Monogenic
-,,43.0,0.23369565217391305,,"Efficacy, reason not resolved",,b,Monogenic
-,,9.0,0.04891304347826087,,Safety,,b,Monogenic
-,,37.0,0.20108695652173914,,Sponsor decision,,b,Monogenic
-,,28.0,0.15217391304347827,,"Positive result, not taken forward",,b,Monogenic
-,,16.0,0.08695652173913043,,Operational,,b,Monogenic
-,,4.0,0.021739130434782608,,Unknown,,b,Monogenic
-,,11.0,0.15942028985507245,,Target never validated in the disease,,b,"Mendelian, several genes"
-,,2.0,0.028985507246376812,,Drug never reached its target or fell short,,b,"Mendelian, several genes"
-,,2.0,0.028985507246376812,,Wrong patients or wrong time,,b,"Mendelian, several genes"
-,,16.0,0.2318840579710145,,"Efficacy, reason not resolved",,b,"Mendelian, several genes"
-,,1.0,0.014492753623188406,,Safety,,b,"Mendelian, several genes"
-,,17.0,0.2463768115942029,,Sponsor decision,,b,"Mendelian, several genes"
-,,18.0,0.2608695652173913,,"Positive result, not taken forward",,b,"Mendelian, several genes"
-,,0.0,0.0,,Operational,,b,"Mendelian, several genes"
-,,2.0,0.028985507246376812,,Unknown,,b,"Mendelian, several genes"
-,,176.0,0.17582417582417584,,Target never validated in the disease,,b,"Complex, rare monogenic forms"
-,,62.0,0.061938061938061936,,Drug never reached its target or fell short,,b,"Complex, rare monogenic forms"
-,,15.0,0.014985014985014986,,Wrong patients or wrong time,,b,"Complex, rare monogenic forms"
-,,254.0,0.25374625374625376,,"Efficacy, reason not resolved",,b,"Complex, rare monogenic forms"
-,,57.0,0.056943056943056944,,Safety,,b,"Complex, rare monogenic forms"
-,,172.0,0.17182817182817184,,Sponsor decision,,b,"Complex, rare monogenic forms"
-,,214.0,0.2137862137862138,,"Positive result, not taken forward",,b,"Complex, rare monogenic forms"
-,,35.0,0.03496503496503497,,Operational,,b,"Complex, rare monogenic forms"
-,,16.0,0.015984015984015984,,Unknown,,b,"Complex, rare monogenic forms"
-,,213.0,0.1868421052631579,,Target never validated in the disease,,b,Complex
-,,73.0,0.06403508771929825,,Drug never reached its target or fell short,,b,Complex
-,,13.0,0.011403508771929825,,Wrong patients or wrong time,,b,Complex
-,,313.0,0.27456140350877195,,"Efficacy, reason not resolved",,b,Complex
-,,32.0,0.028070175438596492,,Safety,,b,Complex
-,,179.0,0.1570175438596491,,Sponsor decision,,b,Complex
-,,227.0,0.19912280701754387,,"Positive result, not taken forward",,b,Complex
-,,56.0,0.04912280701754386,,Operational,,b,Complex
-,,34.0,0.02982456140350877,,Unknown,,b,Complex
-,,77.0,0.12379421221864952,,Target never validated in the disease,,b,Acquired
-,,25.0,0.04019292604501608,,Drug never reached its target or fell short,,b,Acquired
-,,2.0,0.003215434083601286,,Wrong patients or wrong time,,b,Acquired
-,,162.0,0.2604501607717042,,"Efficacy, reason not resolved",,b,Acquired
-,,14.0,0.022508038585209004,,Safety,,b,Acquired
-,,125.0,0.20096463022508038,,Sponsor decision,,b,Acquired
-,,135.0,0.2170418006430868,,"Positive result, not taken forward",,b,Acquired
-,,64.0,0.10289389067524116,,Operational,,b,Acquired
-,,18.0,0.028938906752411574,,Unknown,,b,Acquired
-,,178.0,0.19517543859649122,,Target never validated in the disease,,b,Cancer
-,,91.0,0.09978070175438597,,Drug never reached its target or fell short,,b,Cancer
-,,33.0,0.03618421052631579,,Wrong patients or wrong time,,b,Cancer
-,,139.0,0.1524122807017544,,"Efficacy, reason not resolved",,b,Cancer
-,,33.0,0.03618421052631579,,Safety,,b,Cancer
-,,246.0,0.26973684210526316,,Sponsor decision,,b,Cancer
-,,102.0,0.1118421052631579,,"Positive result, not taken forward",,b,Cancer
-,,72.0,0.07894736842105263,,Operational,,b,Cancer
-,,18.0,0.019736842105263157,,Unknown,,b,Cancer
-,,17.0,0.04028436018957346,,Target never validated in the disease,,b,Infectious disease
-,,22.0,0.052132701421800945,,Drug never reached its target or fell short,,b,Infectious disease
-,,7.0,0.016587677725118485,,Wrong patients or wrong time,,b,Infectious disease
-,,82.0,0.1943127962085308,,"Efficacy, reason not resolved",,b,Infectious disease
-,,20.0,0.04739336492890995,,Safety,,b,Infectious disease
-,,90.0,0.2132701421800948,,Sponsor decision,,b,Infectious disease
-,,121.0,0.28672985781990523,,"Positive result, not taken forward",,b,Infectious disease
-,,35.0,0.08293838862559241,,Operational,,b,Infectious disease
-,,28.0,0.06635071090047394,,Unknown,,b,Infectious disease
+key,label,section,stops,share,panel,step,class,total_stops,target_stops,target_share,drug_stops,drug_share,safety_stops,safety_share
+Target never validated in the disease,Clinically unvalidated target,Resolved scientific failures,846.0,0.15953234018480106,a,,,,,,,,,
+Drug never reached its target or fell short,Inadequate engagement or potency,Resolved scientific failures,354.0,0.06675466716952669,a,,,,,,,,,
+Safety,Safety,Resolved scientific failures,215.0,0.04054308881765039,a,,,,,,,,,
+Wrong patients or wrong time,Wrong patient population or stage,Resolved scientific failures,91.0,0.017160098057703188,a,,,,,,,,,
+"Efficacy, reason not resolved","Efficacy, engagement unreported",Unresolved and non-scientific stops,1221.0,0.23024702998302848,a,,,,,,,,,
+Sponsor decision,Sponsor strategic decision,Unresolved and non-scientific stops,1114.0,0.21006977182726758,a,,,,,,,,,
+"Positive result, not taken forward","Positive readout, not advanced",Unresolved and non-scientific stops,965.0,0.18197246841410522,a,,,,,,,,,
+Operational,Operational failure,Unresolved and non-scientific stops,343.0,0.06468036960211201,a,,,,,,,,,
+Unknown,Cause undetermined,Unresolved and non-scientific stops,154.0,0.029040165943805395,a,,,,,,,,,
+engaged_no_benefit,,,1148.0,0.8056140350877193,b,engagement,,,,,,,,
+not_engaged,,,277.0,0.1943859649122807,b,engagement,,,,,,,,
+not_causal,,,846.0,0.7369337979094077,b,engaged_mode,,,,,,,,
+causal_exec,,,168.0,0.14634146341463414,b,engaged_mode,,,,,,,,
+inconclusive,,,134.0,0.11672473867595819,b,engaged_mode,,,,,,,,
+,,,,,c,,All classes,5303.0,846.0,0.15953234018480106,354.0,0.06675466716952669,215.0,0.04054308881765038
+,,,,,c,,Cancer,912.0,178.0,0.19517543859649122,91.0,0.09978070175438597,33.0,0.03618421052631579
+,,,,,c,,Complex,1140.0,213.0,0.18684210526315786,73.0,0.06403508771929825,32.0,0.02807017543859649
+,,,,,c,,"Complex, rare monogenic forms",1001.0,176.0,0.17582417582417584,62.0,0.061938061938061936,57.0,0.056943056943056944
+,,,,,c,,"Mendelian, several genes",69.0,11.0,0.15942028985507245,2.0,0.028985507246376812,1.0,0.014492753623188406
+,,,,,c,,Monogenic,184.0,23.0,0.125,20.0,0.10869565217391304,9.0,0.04891304347826087
+,,,,,c,,Acquired,622.0,77.0,0.12379421221864952,25.0,0.04019292604501608,14.0,0.022508038585209004
+,,,,,c,,Infectious disease,422.0,17.0,0.04028436018957346,22.0,0.05213270142180095,20.0,0.047393364928909956

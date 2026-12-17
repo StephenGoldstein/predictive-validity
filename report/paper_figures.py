@@ -238,20 +238,358 @@ def phase_stops_panel(ax) -> pd.DataFrame:
     return pd.DataFrame(values)
 
 
+# Redesigned Fig. 1 -------------------------------------------------------------------------------------------------
+
+FIG1_CLASS_NAMES = {
+    "All classes": "All disease classes",
+    "Cancer": "Cancer",
+    "Complex": "Complex",
+    "Complex, rare monogenic forms": "Complex with monogenic forms",
+    "Mendelian, several genes": "Mendelian, multi-gene",
+    "Monogenic": "Monogenic",
+    "Acquired": "Acquired",
+    "Infectious disease": "Infectious disease",
+}
+
+
+def _load_fig1_data() -> tuple[dict[str, int], dict[str, int], pd.DataFrame]:
+    """Load Phase 2-3 stop counts, engagement drilldown counts, and per-class scientific failure shares.
+    Reads live from report/output/stop_causes/ when present; falls back cleanly to committed fig1.values.csv."""
+    num_path = os.path.join(OUT, "stop_causes", "numbers.json")
+    cls_path = os.path.join(OUT, "stop_causes", "by_class.csv")
+    if os.path.exists(num_path) and os.path.exists(cls_path):
+        d = json.load(open(num_path))["drilldown"]
+        n_of = lambda part: {k: int(v["n"]) for k, v in part.items() if isinstance(v, dict) and "n" in v}
+        shown, eff, eng = n_of(d["shown"]), n_of(d["efficacy"]), n_of(d["engaged"])
+        all_ks = failure_counts(shown, eff, eng)
+        overall = dict(zip([s[0] for s in FAILURE_SEGMENTS], all_ks))
+        drill = {
+            "engaged_no_benefit": eff["engaged_no_benefit"],
+            "not_engaged": eff["not_engaged"],
+            "not_causal": eng["not_causal"],
+            "causal_exec": eng["wrong_patients"] + eng["drug_fell_short"] + eng["wrong_time"],
+            "inconclusive": eng["trial_could_not_answer"] + eng["unresolved"],
+        }
+        t = pd.read_csv(cls_path)
+        c_rows = [{"class": "All classes", "stops": int(d["stops"]),
+                   **dict(zip([s[0] for s in FAILURE_SEGMENTS], all_ks))}]
+        for c, name in stratum_rows("class", t).items():
+            x = t[t["class"].eq(c)]
+            part = {bar: x[x.bar.eq(bar)].set_index("level").n for bar in ("cause", "engagement", "mode")}
+            ks = failure_counts(part["cause"], part["engagement"], part["mode"])
+            c_rows.append({"class": name, "stops": int(x.stops.iloc[0]),
+                           **dict(zip([s[0] for s in FAILURE_SEGMENTS], ks))})
+        return overall, drill, pd.DataFrame(c_rows)
+
+    csv_path = os.path.join(PAPER, "fig1.values.csv")
+    df = pd.read_csv(csv_path)
+    if "step" in df.columns:  # already in redesigned fig1.values.csv schema (idempotent re-runs)
+        pa = df[df["panel"].eq("a")]
+        overall = {r["key"]: int(r["stops"]) for _, r in pa.iterrows()}
+        pb = df[df["panel"].eq("b")]
+        drill = {r["key"]: int(r["stops"]) for _, r in pb.iterrows()}
+        pc = df[df["panel"].eq("c")]
+        c_rows = []
+        for _, r in pc.iterrows():
+            c_rows.append({
+                "class": r["class"],
+                "stops": int(r["total_stops"]),
+                "Target never validated in the disease": int(r["target_stops"]),
+                "Drug never reached its target or fell short": int(r["drug_stops"]),
+                "Safety": int(r["safety_stops"]),
+            })
+        return overall, drill, pd.DataFrame(c_rows)
+
+    # Original fig1.values.csv schema
+    pa_d = df[df["panel"].eq("a") & df["bar"].isin(["efficacy", "engaged"])]
+    by_seg = {(r["bar"], r["segment"]): int(r["n"]) for _, r in pa_d.iterrows()}
+    drill = {
+        "engaged_no_benefit": by_seg[("efficacy", "engaged_no_benefit")],
+        "not_engaged": by_seg[("efficacy", "not_engaged")],
+        "not_causal": by_seg[("engaged", "not_causal")],
+        "causal_exec": by_seg[("engaged", "wrong_patients")] + by_seg[("engaged", "drug_fell_short")]
+                       + by_seg[("engaged", "wrong_time")],
+        "inconclusive": by_seg[("engaged", "trial_could_not_answer")] + by_seg[("engaged", "unresolved")],
+    }
+    pb_cls = df[df["panel"].eq("b")]
+    all_rows = pb_cls[pb_cls["class"].eq("All classes")]
+    overall = {r["segment"]: int(r["stops"]) for _, r in all_rows.iterrows()}
+    c_rows = []
+    for cls_name, g in pb_cls.groupby("class", sort=False):
+        rec = {"class": cls_name, "stops": int(g["stops"].sum())}
+        for _, r in g.iterrows():
+            rec[r["segment"]] = int(r["stops"])
+        c_rows.append(rec)
+    return overall, drill, pd.DataFrame(c_rows)
+
+
+def fig1_causes_panel(ax, overall: dict[str, int]) -> pd.DataFrame:
+    """Fig. 1a: all 5,303 Phase 2 and 3 stops on one common denominator (% of all stops), separating resolved
+    scientific failures (colour) from unresolved efficacy and non-scientific stops (receding greys)."""
+    total = sum(overall.values())
+    sections = [
+        ("Resolved scientific failures", [
+            ("Target never validated in the disease", "Clinically unvalidated target", journal.EFFICACY[0], False, True),
+            ("Drug never reached its target or fell short", "Inadequate engagement or potency", journal.ORANGE, False, False),
+            ("Safety", "Safety", journal.PURPLE, False, False),
+            ("Wrong patients or wrong time", "Wrong patient population or stage", journal.EFFICACY[2], False, False),
+        ]),
+        ("Unresolved and non-scientific stops", [
+            ("Efficacy, reason not resolved", "Efficacy, engagement unreported", "#e6e6e6", True, False),
+            ("Sponsor decision", "Sponsor strategic decision", "#cfcfcf", False, False),
+            ("Positive result, not taken forward", "Positive readout, not advanced", "#dfdfdf", False, False),
+            ("Operational", "Operational failure", "#eaeaea", False, False),
+            ("Unknown", "Cause undetermined", "#f0f0f0", True, False),
+        ]),
+    ]
+    tr = ax.get_yaxis_transform()
+    # Panel a horizontal mm rails: labels at 6 mm, plot at 58..95 mm (37 mm), share at 106.5 mm, stops at 118 mm
+    ax_x = lambda mm: (mm - 58.0) / 37.0
+    x_l0, x_pct, x_n = ax_x(6.0), ax_x(106.5), ax_x(118.0)
+
+    ax.text(x_pct, 0.96, "Share", transform=tr, ha="right", va="bottom",
+            fontsize=journal.BASE, fontweight="bold")
+    ax.text(x_n, 0.96, "Stops", transform=tr, ha="right", va="bottom",
+            fontsize=journal.BASE, fontweight="bold")
+    ax.plot([ax_x(98.0), x_n], [0.76, 0.76], transform=tr, color=journal.INK, linewidth=0.45, clip_on=False)
+
+    values, y = [], 0.0
+    for s_idx, (heading, rows) in enumerate(sections):
+        if s_idx:
+            ax.plot([x_l0, x_n], [y + 0.44, y + 0.44], transform=tr, color=journal.LIGHT, linewidth=0.55,
+                    clip_on=False, zorder=0)
+            y -= 0.36
+        ax.text(x_l0, y, heading, transform=tr, ha="left", va="center",
+                fontsize=journal.BASE + 0.5, fontweight="bold")
+        y -= 0.98
+        for key, label, color, hatched, is_lead in rows:
+            k = overall[key]
+            pct = k / total * 100
+            if is_lead:
+                ax.add_patch(matplotlib.patches.Rectangle(
+                    (x_l0 - 0.025, y - 0.45), (x_n - x_l0) + 0.05, 0.90,
+                    transform=tr, facecolor="#f4f4f4", edgecolor="none", clip_on=False, zorder=0))
+            edge = "#ffffff" if hatched else (color if s_idx == 0 else "#b8b8b8")
+            ax.barh(y, pct, height=0.64, color=color, hatch="////" if hatched else None,
+                    edgecolor=edge, linewidth=0.45, zorder=2)
+            if hatched:
+                ax.barh(y, pct, height=0.64, facecolor="none", edgecolor="#b8b8b8", linewidth=0.45, zorder=3)
+            wt = "bold" if is_lead else "normal"
+            ax.text(x_l0 + 0.04, y, label, transform=tr, ha="left", va="center",
+                    fontsize=journal.BASE + 0.3, fontweight=wt)
+            ax.text(x_pct, y, f"{pct:.1f}%", transform=tr, ha="right", va="center",
+                    fontsize=journal.BASE, fontweight=wt, clip_on=False)
+            ax.text(x_n, y, f"{k:,}", transform=tr, ha="right", va="center",
+                    fontsize=journal.BASE, fontweight=wt, clip_on=False)
+            values.append({"key": key, "label": label, "section": heading, "stops": k, "share": k / total})
+            y -= 0.96
+        y -= 0.16
+
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(0, 25)
+    ax.set_ylim(y + 0.35, 0.72)
+    ax.set_xticks([0, 5, 10, 15, 20, 25])
+    ax.tick_params(axis="x", labelsize=journal.BASE)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.set_xlabel("Share of all Phase 2 and 3 stops (n = 5,303)", fontsize=journal.BASE + 0.3)
+    return pd.DataFrame(values)
+
+
+def fig1_engagement_panel(ax, drill: dict[str, int]) -> pd.DataFrame:
+    """Fig. 1b: two-bar vertical zoom for efficacy stops with measured human target engagement (n = 1,425),
+    keeping only crisp percentages inside the bars and placing descriptive labels cleanly outside."""
+    n_eng = drill["engaged_no_benefit"]
+    n_not = drill["not_engaged"]
+    n_known = n_eng + n_not
+    eng_pct = n_eng / n_known * 100
+    not_pct = n_not / n_known * 100
+
+    n_unval = drill["not_causal"]
+    n_exec = drill["causal_exec"]
+    n_inc = drill["inconclusive"]
+    unval_pct = n_unval / n_eng * 100
+    exec_pct = n_exec / n_eng * 100
+    inc_pct = n_inc / n_eng * 100
+
+    bw = 0.66
+    x1, x2 = 0.0, 1.05
+    # Bar 1: Engagement measured (n = 1,425) — only spacious bold % and count inside, label cleanly above!
+    ax.bar(x1, eng_pct, width=bw, bottom=0, color=journal.EFFICACY[0], edgecolor="white", linewidth=0.6, zorder=2)
+    ax.bar(x1, not_pct, width=bw, bottom=eng_pct, color=journal.ORANGE, edgecolor="white", linewidth=0.6, zorder=2)
+    ax.text(x1, eng_pct / 2, f"{eng_pct:.0f}%\n({n_eng:,})", ha="center", va="center",
+            fontsize=journal.BASE + 0.3, fontweight="bold", color="#ffffff", linespacing=1.22, zorder=4)
+    ax.text(x1, eng_pct + not_pct / 2, f"{not_pct:.0f}%", ha="center", va="center",
+            fontsize=journal.BASE + 0.3, fontweight="bold", color=journal.INK, zorder=4)
+    ax.text(x1 - bw / 2, 102.5, f"Not engaged ({n_not})", ha="left", va="bottom",
+            fontsize=journal.BASE - 0.3, color=journal.INK, zorder=4)
+
+    # Dashed zoom lines from Bar 1's engaged block to Bar 2's full 0..100% height
+    ax.plot([x1 + bw / 2, x2 - bw / 2], [eng_pct, 100.0], color=journal.MID, linewidth=0.65,
+            linestyle=(0, (2.5, 2)), zorder=1)
+    ax.plot([x1 + bw / 2, x2 - bw / 2], [0.0, 0.0], color=journal.MID, linewidth=0.65,
+            linestyle=(0, (2.5, 2)), zorder=1)
+
+    # Bar 2: Engaged without benefit (n = 1,148)
+    ax.bar(x2, unval_pct, width=bw, bottom=0, color=journal.EFFICACY[0], edgecolor="white", linewidth=0.6, zorder=2)
+    ax.bar(x2, exec_pct, width=bw, bottom=unval_pct, color=journal.EFFICACY[2], edgecolor="white", linewidth=0.6, zorder=2)
+    ax.bar(x2, inc_pct, width=bw, bottom=unval_pct + exec_pct, color="#e6e6e6", hatch="////",
+           edgecolor="white", linewidth=0.6, zorder=2)
+    ax.bar(x2, inc_pct, width=bw, bottom=unval_pct + exec_pct, facecolor="none", edgecolor="#b8b8b8",
+           linewidth=0.5, zorder=3)
+
+    ax.text(x2, unval_pct / 2, f"{unval_pct:.0f}%\n({n_unval:,})", ha="center", va="center",
+            fontsize=journal.BASE + 0.3, fontweight="bold", color="#ffffff", linespacing=1.22, zorder=4)
+    ax.text(x2, unval_pct + exec_pct / 2, f"{exec_pct:.0f}%", ha="center", va="center",
+            fontsize=journal.BASE, color=journal.INK, zorder=4)
+    ax.text(x2, unval_pct + exec_pct + inc_pct / 2, f"{inc_pct:.0f}%", ha="center", va="center",
+            fontsize=journal.BASE, color=journal.INK, zorder=4)
+
+    # Direct right-side callout labels for Bar 2
+    rx = x2 + bw / 2 + 0.10
+    ax.text(rx, unval_pct / 2, "Unvalidated\ntarget", ha="left", va="center",
+            fontsize=journal.BASE + 0.2, fontweight="bold", linespacing=1.18)
+    ax.text(rx, unval_pct + exec_pct / 2, f"Causal target,\nexecution ({n_exec})", ha="left", va="center",
+            fontsize=journal.BASE - 0.3, linespacing=1.15)
+    ax.text(rx, unval_pct + exec_pct + inc_pct / 2, f"Inconclusive\n({n_inc})", ha="left", va="center",
+            fontsize=journal.BASE - 0.3, linespacing=1.15)
+
+    ax.set_xticks([x1, x2], [f"Target\nengagement\n(n = {n_known:,})", f"Engaged,\nno benefit\n(n = {n_eng:,})"])
+    ax.tick_params(axis="x", length=0, pad=4, labelsize=journal.BASE)
+    ax.set_xlim(-0.48, 2.68)
+    ax.set_ylim(0, 110)
+    ax.spines["left"].set_bounds(0, 100)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.tick_params(axis="y", labelsize=journal.BASE)
+    ax.set_ylabel("Share of efficacy stops", fontsize=journal.BASE + 0.3)
+
+    return pd.DataFrame([
+        {"step": "engagement", "key": "engaged_no_benefit", "stops": n_eng, "share": n_eng / n_known},
+        {"step": "engagement", "key": "not_engaged", "stops": n_not, "share": n_not / n_known},
+        {"step": "engaged_mode", "key": "not_causal", "stops": n_unval, "share": n_unval / n_eng},
+        {"step": "engaged_mode", "key": "causal_exec", "stops": n_exec, "share": n_exec / n_eng},
+        {"step": "engaged_mode", "key": "inconclusive", "stops": n_inc, "share": n_inc / n_eng},
+    ])
+
+
+def fig1_classes_panel(ax, cls_df: pd.DataFrame) -> pd.DataFrame:
+    """Fig. 1c: resolved scientific failure shares (unvalidated target, inadequate engagement/potency, safety)
+    across disease classes, tightly ranged 0-21% with zero wasted horizontal whitespace."""
+    t_col = "Target never validated in the disease"
+    d_col = "Drug never reached its target or fell short"
+    s_col = "Safety"
+
+    df = cls_df.copy()
+    df["t_share"] = df[t_col] / df["stops"] * 100
+    df["d_share"] = df[d_col] / df["stops"] * 100
+    df["s_share"] = df[s_col] / df["stops"] * 100
+
+    top = df[df["class"].eq("All classes")]
+    rest = df[~df["class"].eq("All classes")].sort_values("t_share", ascending=False)
+    ordered = pd.concat([top, rest], ignore_index=True)
+
+    tr = ax.get_yaxis_transform()
+    # Panel c horizontal mm rails: labels at 6 mm, plot at 58..130 mm (72 mm), tight tabular cols at 143, 155, 167, 180 mm
+    ax_x = lambda mm: (mm - 58.0) / 72.0
+    x_l0 = ax_x(6.0)
+    x_t, x_d, x_s, x_n = ax_x(143.0), ax_x(155.5), ax_x(167.5), ax_x(180.0)
+
+    all_t = float(top["t_share"].iloc[0])
+    ax.axvline(all_t, color=journal.EFFICACY[0], linewidth=0.6, linestyle=(0, (3, 2.5)), alpha=0.5, zorder=1)
+
+    # Column headers
+    for xp, txt in ((x_t, "Target"), (x_d, "Drug"), (x_s, "Safety"), (x_n, "Stops")):
+        ax.text(xp, 0.96, txt, transform=tr, ha="right", va="bottom",
+                fontsize=journal.BASE, fontweight="bold")
+    ax.plot([ax_x(132.5), x_n], [0.76, 0.76], transform=tr, color=journal.INK, linewidth=0.45, clip_on=False)
+
+    values, y = [], 0.0
+    for idx, r in ordered.iterrows():
+        is_all = r["class"] == "All classes"
+        if idx == 1:
+            ax.plot([x_l0, x_n], [y + 0.48, y + 0.48], transform=tr, color=journal.LIGHT, linewidth=0.55,
+                    clip_on=False, zorder=0)
+            y -= 0.18
+        if is_all:
+            ax.add_patch(matplotlib.patches.Rectangle(
+                (x_l0 - 0.015, y - 0.44), (x_n - x_l0) + 0.03, 0.88,
+                transform=tr, facecolor="#f4f4f4", edgecolor="none", clip_on=False, zorder=0))
+
+        tv, dv, sv = float(r["t_share"]), float(r["d_share"]), float(r["s_share"])
+        ax.plot([min(tv, dv, sv), max(tv, dv, sv)], [y, y], color="#cccccc", linewidth=1.2, zorder=2)
+        ax.plot(sv, y, "^", markersize=5.6, markerfacecolor=journal.PURPLE, markeredgecolor=journal.INK,
+                markeredgewidth=0.65, zorder=3, clip_on=False)
+        ax.plot(dv, y, "s", markersize=5.0, markerfacecolor=journal.ORANGE, markeredgecolor=journal.INK,
+                markeredgewidth=0.65, zorder=4, clip_on=False)
+        ax.plot(tv, y, "o", markersize=5.8, markerfacecolor=journal.EFFICACY[0], markeredgecolor=journal.INK,
+                markeredgewidth=0.7, zorder=5, clip_on=False)
+
+        wt = "bold" if is_all else "normal"
+        ax.text(x_l0, y, FIG1_CLASS_NAMES.get(r["class"], r["class"]), transform=tr, ha="left", va="center",
+                fontsize=journal.BASE + 0.3, fontweight=wt)
+        ax.text(x_t, y, f"{tv:.1f}%", transform=tr, ha="right", va="center",
+                fontsize=journal.BASE, fontweight=wt, clip_on=False)
+        ax.text(x_d, y, f"{dv:.1f}%", transform=tr, ha="right", va="center",
+                fontsize=journal.BASE, fontweight=wt, clip_on=False)
+        ax.text(x_s, y, f"{sv:.1f}%", transform=tr, ha="right", va="center",
+                fontsize=journal.BASE, fontweight=wt, clip_on=False)
+        ax.text(x_n, y, f"{int(r['stops']):,}", transform=tr, ha="right", va="center",
+                fontsize=journal.BASE, fontweight=wt, clip_on=False)
+
+        values.append({
+            "class": r["class"],
+            "total_stops": int(r["stops"]),
+            "target_stops": int(r[t_col]),
+            "target_share": tv / 100,
+            "drug_stops": int(r[d_col]),
+            "drug_share": dv / 100,
+            "safety_stops": int(r[s_col]),
+            "safety_share": sv / 100,
+        })
+        y -= 0.96
+
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(0, 21)
+    ax.set_ylim(y + 0.35, 0.72)
+    ax.set_xticks([0, 5, 10, 15, 20])
+    ax.tick_params(axis="x", labelsize=journal.BASE)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.set_xlabel("Share of each class's Phase 2 and 3 stops", fontsize=journal.BASE + 0.3)
+
+    handles = [
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=5.8, markerfacecolor=journal.EFFICACY[0],
+                                markeredgecolor=journal.INK, markeredgewidth=0.7, label="Clinically unvalidated target"),
+        matplotlib.lines.Line2D([], [], marker="s", linestyle="", markersize=5.0, markerfacecolor=journal.ORANGE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.65, label="Inadequate engagement or potency"),
+        matplotlib.lines.Line2D([], [], marker="^", linestyle="", markersize=5.6, markerfacecolor=journal.PURPLE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.65, label="Safety"),
+    ]
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(x_l0, 1.04), ncol=3,
+              fontsize=journal.BASE, handletextpad=0.35, columnspacing=1.0, borderaxespad=0.0)
+    return pd.DataFrame(values)
+
+
 @styled
 def fig1():
-    """Why programs fail: (a) every stop of each phase by cause (phase_stops_panel), then the Phase 2 and 3 stop
-    drill-down (figures.drill_panel), its scientific causes also given as shares of all stops (OF_ALL); (b) every
-    stop of each disease class by failure mode (stops_panel)."""
-    fig = main_figure(170)
-    top = place(fig, 12, 4, 161, 15)
-    drill = place(fig, 12, 30, 163, 80)
-    b = place(fig, 40, 118, 82, 42)
-    parts = {"a": pd.concat([phase_stops_panel(top).assign(bar="by_phase"),
-                             figures.drill_panel(drill, OF_ALL, gap=1.75)], ignore_index=True),
-             "b": stops_panel(b, legend_beside=True)}
-    legend_below(top, 8)
-    journal.letters(fig, {"a": [top, drill], "b": b})
+    """Why late-stage drug programs stop: (a) all 5,303 Phase 2 and 3 stops on one denominator, separating resolved
+    scientific failures from unresolved and non-scientific stops; (b) two-bar engagement cascade for efficacy stops
+    with measured human pharmacodynamics; (c) resolved scientific failures across disease classes."""
+    overall, drill, cls_df = _load_fig1_data()
+    fig = main_figure(168)
+    a = place(fig, 58, 11, 37, 71)
+    b = place(fig, 132, 11, 49, 71)
+    c = place(fig, 58, 105, 72, 52)
+    parts = {
+        "a": fig1_causes_panel(a, overall),
+        "b": fig1_engagement_panel(b, drill),
+        "c": fig1_classes_panel(c, cls_df),
+    }
+    w, h = fig.get_size_inches() / journal.MM
+    for letter, x_mm, y_mm in (("a", 2.0, 2.5), ("b", 121.0, 2.5), ("c", 2.0, 95.0)):
+        fig.text(x_mm / w, 1 - y_mm / h, letter, fontsize=journal.PANEL, fontweight="bold",
+                 ha="left", va="top", color=journal.INK)
     save(fig, 1, parts)
 
 
