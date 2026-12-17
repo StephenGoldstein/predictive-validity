@@ -1,0 +1,52 @@
+group,evidence,period,targets,share
+Tests causation in people,Human genetics,2008-11,31,0.04095112285336856
+Tests causation in people,Human genetics,2012-15,48,0.06391478029294274
+Tests causation in people,Human genetics,2016-19,67,0.06686626746506986
+Tests causation in people,Tumour genetics,2008-11,6,0.007926023778071334
+Tests causation in people,Tumour genetics,2012-15,23,0.03062583222370173
+Tests causation in people,Tumour genetics,2016-19,25,0.0249500998003992
+Tests causation in people,Clinical observation,2008-11,57,0.07529722589167767
+Tests causation in people,Clinical observation,2012-15,43,0.05725699067909454
+Tests causation in people,Clinical observation,2016-19,65,0.06487025948103792
+Tests causation in people,All in the group,2008-11,94,0.12417437252311757
+Tests causation in people,All in the group,2012-15,114,0.151797603195739
+Tests causation in people,All in the group,2016-19,157,0.156686626746507
+Shows association in patients,Diseased tissue,2008-11,188,0.24834874504623514
+Shows association in patients,Diseased tissue,2012-15,166,0.2210386151797603
+Shows association in patients,Diseased tissue,2016-19,244,0.2435129740518962
+Shows association in patients,Blood or imaging marker,2008-11,57,0.07529722589167767
+Shows association in patients,Blood or imaging marker,2012-15,50,0.06657789613848203
+Shows association in patients,Blood or imaging marker,2016-19,65,0.06487025948103792
+Shows association in patients,All in the group,2008-11,245,0.3236459709379128
+Shows association in patients,All in the group,2012-15,216,0.28761651131824234
+Shows association in patients,All in the group,2016-19,309,0.3083832335329341
+Perturbs the target outside the patient,Primary human cells,2008-11,51,0.06737120211360634
+Perturbs the target outside the patient,Primary human cells,2012-15,54,0.07190412782956059
+Perturbs the target outside the patient,Primary human cells,2016-19,63,0.06287425149700598
+Perturbs the target outside the patient,Cell lines,2008-11,46,0.0607661822985469
+Perturbs the target outside the patient,Cell lines,2012-15,36,0.047936085219707054
+Perturbs the target outside the patient,Cell lines,2016-19,44,0.043912175648702596
+Perturbs the target outside the patient,All in the group,2008-11,97,0.12813738441215325
+Perturbs the target outside the patient,All in the group,2012-15,90,0.11984021304926765
+Perturbs the target outside the patient,All in the group,2016-19,107,0.10678642714570859
+Tests it in another species,Mouse genetics,2008-11,44,0.05812417437252312
+Tests it in another species,Mouse genetics,2012-15,53,0.07057256990679095
+Tests it in another species,Mouse genetics,2016-19,65,0.06487025948103792
+Tests it in another species,Animal-model pharmacology,2008-11,178,0.23513870541611626
+Tests it in another species,Animal-model pharmacology,2012-15,167,0.22237017310252996
+Tests it in another species,Animal-model pharmacology,2016-19,236,0.23552894211576847
+Tests it in another species,All in the group,2008-11,222,0.29326287978863935
+Tests it in another species,All in the group,2012-15,220,0.2929427430093209
+Tests it in another species,All in the group,2016-19,301,0.3003992015968064
+Borrows a drug from another disease,Approved for another disease,2008-11,84,0.11096433289299867
+Borrows a drug from another disease,Approved for another disease,2012-15,100,0.13315579227696406
+Borrows a drug from another disease,Approved for another disease,2016-19,107,0.10678642714570859
+No target hypothesis,Molecule found first,2008-11,13,0.017173051519154558
+No target hypothesis,Molecule found first,2012-15,10,0.013315579227696404
+No target hypothesis,Molecule found first,2016-19,19,0.018962075848303395
+Pathway database,Pathway database,2008-11,2,0.002642007926023778
+Pathway database,Pathway database,2012-15,1,0.0013315579227696406
+Pathway database,Pathway database,2016-19,2,0.001996007984031936
+All new targets,,2008-11,757,1.0
+All new targets,,2012-15,751,1.0
+All new targets,,2016-19,1002,1.0

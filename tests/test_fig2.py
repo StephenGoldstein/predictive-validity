@@ -48,3 +48,23 @@ def test_fig2_is_not_drawn_without_the_route_contrasts(paths):
     with pytest.raises(FileNotFoundError):
         pf.fig2()
     assert not (paths / "paper").exists() or not list((paths / "paper").iterdir())
+
+
+def test_supplementary_table8_gives_each_period_its_counts_and_shares(paths):
+    out = paths / "out" / "target_origin"
+    out.mkdir(parents=True)
+    (paths / "paper").mkdir()
+    pd.DataFrame([{"period": period, "origin": origin, "targets": n}
+                  for period in ("2008-11", "2012-15", "2016-19", "all")
+                  for origin, n in (("human_genetics", 10), ("tumour_genetics", 30), ("diseased_tissue", 60))]
+                 ).to_csv(out / "origin_trend.csv", index=False)
+    pf.supplementary_table8()
+    v = pd.read_csv(paths / "paper" / "supplementary_table8.csv")
+    assert set(v.period) == {"2008-11", "2012-15", "2016-19"}  # the pooled period is left out
+    causal = pf.ORIGIN_ROWS[0][0]
+    v = v.set_index(["group", "evidence", "period"]).sort_index()
+    assert v.loc[(causal, "Human genetics", "2008-11"), "targets"] == 10
+    assert v.loc[(causal, "Human genetics", "2008-11"), "share"] == pytest.approx(0.10)
+    assert v.loc[(causal, "All in the group", "2016-19"), "targets"] == 40
+    assert v.loc[(causal, "All in the group", "2016-19"), "share"] == pytest.approx(0.40)
+    assert "| Human genetics | 10 (10.0%) |" in (paths / "paper" / "supplementary_table8.md").read_text()

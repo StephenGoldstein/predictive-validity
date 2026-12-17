@@ -1353,6 +1353,39 @@ def supplementary_table6() -> None:
                 numbers[[*lead, *numbers.columns.drop(lead)]], pd.concat(cells, ignore_index=True))
 
 
+PERIOD_NAMES = {"2008-11": "2008–2011", "2012-15": "2012–2015", "2016-19": "2016–2019"}
+
+
+def supplementary_table8() -> None:
+    """Supplementary Table 8: the new targets first tested in each period by the evidence that first proposed them,
+    with their share of the period's new targets (report.target_origin origin_trend), under the headings of Fig. 2
+    with each heading's total, pathway databases last."""
+    t = pd.read_csv(os.path.join(OUT, "target_origin", "origin_trend.csv"))
+    t = t[t.period.isin(PERIOD_NAMES)]
+    n = t.pivot(index="origin", columns="period", values="targets").reindex(columns=list(PERIOD_NAMES)).fillna(0)
+    total = n.sum()
+    numbers, cells = [], []
+
+    def add(group: str, evidence: str, origins) -> None:
+        k = n.reindex(list(origins)).fillna(0).sum().astype(int)
+        cells.append({"Group": group, "Evidence that first proposed the target": evidence,
+                      **{PERIOD_NAMES[q]: f"{k[q]:,} ({k[q] / total[q]:.1%})" for q in PERIOD_NAMES}})
+        numbers.extend({"group": group, "evidence": evidence, "period": q, "targets": k[q],
+                        "share": k[q] / total[q]} for q in PERIOD_NAMES)
+
+    for group, origins in [*ORIGIN_ROWS, ("Pathway database", ("curated_pathway",))]:
+        for origin in origins:
+            add(group, {**ROW_NAMES, "curated_pathway": "Pathway database"}.get(origin, origin), (origin,))
+        if len(origins) > 1:
+            add(group, "All in the group", origins)
+    add("All new targets", "", n.index)
+    write_table("supplementary_table8", "**Supplementary Table 8 | Where new targets came from, by period of first "
+                "entry.** Targets with no drug yet approved for the disease when first tested in a Phase 2 or 3 trial "
+                "from 2008 to 2019, by the evidence that first proposed them and the period of that first entry. Cells "
+                "give the number of targets and their share of the period's new targets.",
+                pd.DataFrame(numbers), pd.DataFrame(cells))
+
+
 # How Supplementary Data 1 names an origin that is not settled (report.target_origin UNSETTLED)
 UNSETTLED_NAMES = {"unclear": "Unclear", "disputed": "Unclear (the check of the source was disputed)",
                    "not_reached": "Unclear (the source could not be retrieved)"}
@@ -1382,7 +1415,7 @@ def main():
     for draw in (fig1, fig2, fig3, fig4, fig5, table1, extended_data_fig1, extended_data_fig2, extended_data_fig3,
                  extended_data_fig4, extended_data_fig5, extended_data_fig6, extended_data_fig7, extended_data_fig8,
                  extended_data_fig9, extended_data_fig10, supplementary_table5, supplementary_table6,
-                 supplementary_data1):
+                 supplementary_table8, supplementary_data1):
         draw()
 
 
