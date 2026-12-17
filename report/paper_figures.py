@@ -461,16 +461,457 @@ def picked_panel(ax) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+FIG2_HEAD, FIG2_BODY, FIG2_NUM, FIG2_NOTE, FIG2_PANEL = 8.5, 8.2, 7.8, 7.3, 10.0
+
+# Formal Nature group headings and ordering for Fig. 2a-b (2008-2019 earliest target origin)
+FIG2_ORIGIN_SECTIONS = [
+    ("Causal evidence in humans", journal.BLACK, [
+        ("human_genetics", "Human genetics"),
+        ("tumour_genetics", "Tumour genetics"),
+        ("clinical_observation", "Clinical observation"),
+    ]),
+    ("Association in patients", journal.ORANGE, [
+        ("diseased_tissue", "Diseased tissue"),
+        ("observational_biomarker", "Blood or imaging marker"),
+    ]),
+    ("Perturbation in human cells", journal.BLUE, [
+        ("human_cell_perturbation", "Primary human cells"),
+        ("cell_line_perturbation", "Cell lines"),
+    ]),
+    ("Animal studies", journal.GREEN, [
+        ("mouse_genetics", "Mouse genetics"),
+        ("animal_model_pharmacology", "Animal-model pharmacology"),
+    ]),
+    ("Repurposing and phenotypic", journal.PURPLE, [
+        ("earlier_drug_other_disease", "Approved for another disease"),
+        ("phenotypic_screen", "Phenotypic screen"),
+    ]),
+]
+
+# Newer target-selection methods and benchmarks (Table 1 / report/new_tools.py)
+FIG2_NEW_TOOLS_SECTIONS = [
+    ("Newer methods (any pre-entry evidence, 2020–2025)", [
+        ("pqtl", "Protein genetics (cis-pQTL)", journal.BLACK),
+        ("gene_burden", "Biobank gene-burden tests", journal.BLACK),
+        ("knockout_screen", "Cancer knockout screens", journal.BLUE),
+        ("primary_cells", "Primary human cell perturbation", journal.BLUE),
+    ]),
+    ("Benchmarks (same 2020–2025 cohort)", [
+        ("human_genetics", "Human genetics", journal.BLACK),
+        ("animal_pharmacology", "Animal-model pharmacology", journal.GREEN),
+    ]),
+]
+
+# Verified Table 1 snapshot from report/new_tools.py (used only when live report/output/new_tools/ and
+# redesigned fig2.values.csv rows are absent in an offline checkout)
+FIG2_NEW_TOOLS_SNAPSHOT = {
+    "pqtl": {"p1": 6, "p2": 14, "p3": 9, "approved": 0, "p2_entries": 2,
+             "share_with": float("nan"), "lo": float("nan"), "hi": float("nan"),
+             "share_without": float("nan"), "too_few": True},
+    "gene_burden": {"p1": 13, "p2": 32, "p3": 16, "approved": 1, "p2_entries": 6,
+                    "share_with": float("nan"), "lo": float("nan"), "hi": float("nan"),
+                    "share_without": float("nan"), "too_few": True},
+    "knockout_screen": {"p1": 50, "p2": 124, "p3": 120, "approved": 18, "p2_entries": 69,
+                        "share_with": 0.26, "lo": 0.17, "hi": 0.37, "share_without": 0.18, "too_few": False},
+    "primary_cells": {"p1": 72, "p2": 479, "p3": 248, "approved": 53, "p2_entries": 374,
+                      "share_with": 0.24, "lo": 0.21, "hi": 0.27, "share_without": 0.13, "too_few": False},
+    "human_genetics": {"p1": 176, "p2": 609, "p3": 451, "approved": 65, "p2_entries": 287,
+                       "share_with": 0.30, "lo": 0.25, "hi": 0.35, "share_without": 0.15, "too_few": False},
+    "animal_pharmacology": {"p1": 116, "p2": 617, "p3": 608, "approved": 80, "p2_entries": 388,
+                            "share_with": 0.14, "lo": 0.11, "hi": 0.18, "share_without": 0.15, "too_few": False},
+}
+
+
+def _load_fig2_data() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Load Fig. 2a-b origin counts/RRs and Fig. 2c-d 2020-2025 newer-methods data.
+    Reads live from report/output/{target_origin,new_tools}/ when present; falls back cleanly to committed
+    fig2.values.csv (and FIG2_NEW_TOOLS_SNAPSHOT on first migration) for DB-free offline reproduction."""
+    # 1. Earliest target origins (panels a-b)
+    cnt_path = os.path.join(OUT, "target_origin", "origin_counts.csv")
+    num_path = os.path.join(OUT, "target_origin", "numbers.json")
+    rr_path = route_file("route_contrasts")
+    csv_path = os.path.join(PAPER, "fig2.values.csv")
+
+    if os.path.exists(cnt_path) and os.path.exists(num_path) and os.path.exists(rr_path):
+        counts = pd.read_csv(cnt_path).set_index("origin")
+        settled = json.load(open(num_path))["origins"]["settled"]
+        rr = pd.read_csv(rr_path)
+        rr = rr[rr.outcome.eq("approved")].set_index("route")
+        orig_rows = []
+        for _, _, items in FIG2_ORIGIN_SECTIONS:
+            for key, _ in items:
+                k = int(counts.targets.get(key, 0))
+                rec = {"origin": key, "targets": k, "share": k / settled,
+                       "origin_rr": float("nan"), "origin_lo": float("nan"), "origin_hi": float("nan")}
+                if key in rr.index:
+                    r = rr.loc[key]
+                    rec.update(origin_rr=float(r.rr), origin_lo=float(r.lo), origin_hi=float(r.hi))
+                orig_rows.append(rec)
+        origins_df = pd.DataFrame(orig_rows).set_index("origin")
+    else:
+        df = pd.read_csv(csv_path)
+        ab = df[df["panel"].eq("a-b")].copy()
+        ab["targets"] = ab["targets"].astype(int)
+        origins_df = ab.set_index("origin")[["targets", "share", "origin_rr", "origin_lo", "origin_hi"]]
+
+    # 2. Newer target-selection methods (2020-2025 pipeline + 4-yr Phase 2->3 advance)
+    nt_cnt_path = os.path.join(OUT, "new_tools", "counts.csv")
+    nt_p2_path = os.path.join(OUT, "new_tools", "phase2.csv")
+    if os.path.exists(nt_cnt_path) and os.path.exists(nt_p2_path):
+        nt_cnt = pd.read_csv(nt_cnt_path)
+        nt_cnt = nt_cnt[nt_cnt["period"].eq("2020-2025")]
+        nt_p2 = pd.read_csv(nt_p2_path)
+        nt_rows = []
+        for _, items in FIG2_NEW_TOOLS_SECTIONS:
+            for key, _, _ in items:
+                sub = nt_cnt[nt_cnt["method"].eq(key)].set_index("reached")["programs"]
+                p1, p2, p3, app = (int(sub.get(ph, 0)) for ph in ("1", "2", "3", "approved"))
+                p2_m = nt_p2[nt_p2["method"].eq(key)]
+                with_r = p2_m[p2_m["has_evidence"].astype(bool)].iloc[0]
+                wo_r = p2_m[~p2_m["has_evidence"].astype(bool)].iloc[0]
+                too_few = bool(with_r["too_few"])
+                nt_rows.append({
+                    "method": key, "p1": p1, "p2": p2, "p3": p3, "approved": app,
+                    "p2_entries": int(with_r["entries"]),
+                    "share_with": float("nan") if too_few else float(with_r["share"]),
+                    "lo": float("nan") if too_few else float(with_r["lo"]),
+                    "hi": float("nan") if too_few else float(with_r["hi"]),
+                    "share_without": float("nan") if too_few else float(wo_r["share"]),
+                    "too_few": too_few,
+                })
+        new_tools_df = pd.DataFrame(nt_rows).set_index("method")
+    elif os.path.exists(csv_path):
+        df = pd.read_csv(csv_path)
+        nt = df[df["panel"].isin(["c-d", "c_new_tools"])].copy()
+        if not nt.empty and "method" in nt.columns:
+            for c in ("p1", "p2", "p3", "approved", "p2_entries"):
+                nt[c] = nt[c].astype(int)
+            nt["too_few"] = nt["too_few"].astype(bool)
+            new_tools_df = nt.set_index("method")[
+                ["p1", "p2", "p3", "approved", "p2_entries", "share_with", "lo", "hi", "share_without", "too_few"]
+            ]
+        else:
+            new_tools_df = pd.DataFrame.from_dict(FIG2_NEW_TOOLS_SNAPSHOT, orient="index")
+            new_tools_df.index.name = "method"
+    else:
+        new_tools_df = pd.DataFrame.from_dict(FIG2_NEW_TOOLS_SNAPSHOT, orient="index")
+        new_tools_df.index.name = "method"
+
+    return origins_df, new_tools_df
+
+
+def _fig2_draw_top_ab(fig, origins_df: pd.DataFrame) -> pd.DataFrame:
+    """Shared upgraded top half of Fig. 2: (a) 2008-2019 targets first proposed by evidence route;
+    (b) unadjusted FDA approval risk ratio (log2 forest + right-aligned RR (95% CI) tabular column)."""
+    a = place(fig, 56.0, 11.0, 41.0, 79.0)
+    b = place(fig, 105.0, 11.0, 45.0, 79.0)
+
+    tr_a, tr_b = a.get_yaxis_transform(), b.get_yaxis_transform()
+    ax_a_x = lambda mm: (mm - 56.0) / 41.0
+    ax_b_x = lambda mm: (mm - 105.0) / 45.0
+    x_l0, x_l1 = ax_a_x(4.0), ax_a_x(7.0)
+    x_rr = ax_b_x(180.5)
+
+    for vx in (0.5, 2.0):
+        b.axvline(np.log2(vx), color="#efefef", linewidth=0.55, zorder=0)
+    b.axvline(0.0, color="#555555", linewidth=0.75, linestyle=(0, (3, 2.5)), zorder=1)
+
+    b.text(x_rr, 0.92, "RR (95% CI)", transform=tr_b, ha="right", va="bottom",
+           fontsize=FIG2_NUM, fontweight="bold", clip_on=False)
+    b.plot([ax_b_x(154.5), x_rr], [0.64, 0.64], transform=tr_b, color=journal.INK, linewidth=0.5, clip_on=False)
+
+    values, y = [], 0.0
+    for s_idx, (heading, grp_col, rows) in enumerate(FIG2_ORIGIN_SECTIONS):
+        if s_idx:
+            a.plot([x_l0, ax_a_x(180.5)], [y + 0.44, y + 0.44], transform=tr_a,
+                   color=journal.LIGHT, linewidth=0.55, clip_on=False, zorder=0)
+            y -= 0.28
+        a.text(x_l0, y, heading, transform=tr_a, ha="left", va="center",
+               fontsize=FIG2_HEAD, fontweight="bold", clip_on=False)
+        y -= 0.94
+        for key, label in rows:
+            r = origins_df.loc[key]
+            k = int(r["targets"])
+            rr, lo, hi = float(r["origin_rr"]), float(r["origin_lo"]), float(r["origin_hi"])
+            col = journal.NEUTRAL if key == "phenotypic_screen" else grp_col
+            is_lead = key == "human_genetics"
+            if is_lead:
+                a.add_patch(matplotlib.patches.Rectangle(
+                    (x_l0 - 0.02, y - 0.44), (ax_a_x(180.5) - x_l0) + 0.04, 0.88,
+                    transform=tr_a, facecolor="#f4f5f7", edgecolor="none", clip_on=False, zorder=0))
+            wt = "bold" if is_lead else "normal"
+            a.text(x_l1, y, label, transform=tr_a, ha="left", va="center",
+                   fontsize=FIG2_BODY, fontweight=wt, clip_on=False)
+            a.barh(y, k, height=0.62, color=col, edgecolor=col if col != journal.NEUTRAL else journal.MID,
+                   linewidth=0.45, zorder=2)
+            a.text(k + 16, y, f"{k:,}", ha="left", va="center", fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
+
+            if not np.isnan(rr):
+                clear = lo > 1.0 or hi < 1.0
+                b.plot([np.log2(max(lo, 0.25)), np.log2(min(hi, 4.0))], [y, y],
+                       color=col, linewidth=1.3, zorder=3)
+                b.plot(np.log2(rr), y, "o", markersize=5.0, color=col,
+                       markerfacecolor=col if clear else "#ffffff",
+                       markeredgecolor=col, markeredgewidth=0.95, zorder=4, clip_on=False)
+                b.text(x_rr, y, f"{rr:.2f} ({lo:.2f}–{hi:.2f})", transform=tr_b, ha="right", va="center",
+                       fontsize=FIG2_NUM, fontweight="bold" if clear else "normal", clip_on=False)
+            else:
+                b.text(x_rr, y, "—", transform=tr_b, ha="right", va="center", fontsize=FIG2_NUM, clip_on=False)
+            values.append({"origin": key, "targets": k, "share": float(r["share"]),
+                           "origin_rr": rr, "origin_lo": lo, "origin_hi": hi})
+            y -= 0.90
+        y -= 0.14
+
+    ylim = (y + 0.36, 0.62)
+    a.set_xlim(0, 760)
+    a.spines["bottom"].set_bounds(0, 600)
+    a.set_xticks([0, 300, 600])
+    a.set_xlabel("Targets first proposed (2008–2019)", fontsize=FIG2_BODY)
+
+    xt = [0.25, 0.5, 1, 2, 4]
+    b.set_xlim(np.log2(0.25), np.log2(4.0))
+    b.set_xticks(np.log2(xt), ["0.25×", "0.5×", "1×", "2×", "4×"])
+    b.set_xlabel("FDA approval risk ratio (95% CI)", fontsize=FIG2_BODY)
+
+    handles_b = [
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.8,
+                                color=journal.INK, markerfacecolor=journal.INK, label="95% CI excludes 1"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.8,
+                                color=journal.INK, markerfacecolor="#ffffff", markeredgewidth=0.95,
+                                label="95% CI spans 1"),
+    ]
+    b.legend(handles=handles_b, loc="lower left", bbox_to_anchor=(-0.08, 1.015), ncol=2,
+             fontsize=FIG2_NOTE, handletextpad=0.25, columnspacing=0.65, borderaxespad=0.0)
+
+    for ax in (a, b):
+        ax.set_facecolor("none")
+        ax.set_ylim(*ylim)
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="x", labelsize=FIG2_NUM)
+    return pd.DataFrame(values)
+
+
+def _fig2_draw_paired_p2_row(ax, y: float, p_w: float, lo: float, hi: float, p_wo: float, col: str) -> None:
+    """Paired horizontal bars: solid coloured bar + 95% Wilson CI (with evidence) over a slim grey baseline bar."""
+    fill = "#4c99c8" if col == journal.BLUE else ("#6e6e6e" if col == journal.BLACK else "#4ca98c")
+    ax.barh(y + 0.14, p_w, height=0.40, color=fill, edgecolor=col, linewidth=0.55, zorder=3)
+    eb = ax.errorbar(p_w, y + 0.14, xerr=[[p_w - lo], [hi - p_w]], fmt="none",
+                     ecolor=journal.INK, elinewidth=0.9, capsize=1.7, capthick=0.8, zorder=4)
+    for artist in (*eb[1], *eb[2]):
+        artist.set_clip_on(False)
+    ax.barh(y - 0.21, p_wo, height=0.24, color="#d8d8d8", edgecolor="#969696", linewidth=0.45, zorder=2)
+
+
+def _fig2_new_tools_record(key: str, r) -> dict:
+    p1, p2, p3, app = int(r["p1"]), int(r["p2"]), int(r["p3"]), int(r["approved"])
+    return {
+        "method": key, "p1": p1, "p2": p2, "p3": p3, "approved": app,
+        "total_2020_25": p1 + p2 + p3 + app, "p2_entries": int(r["p2_entries"]),
+        "share_with": float(r["share_with"]), "lo": float(r["lo"]), "hi": float(r["hi"]),
+        "share_without": float(r["share_without"]), "too_few": bool(r["too_few"]),
+    }
+
+
 @styled
 def fig2():
-    """Where targets came from and how they fared: (a, b) one row per origin across aligned columns (origin_columns),
-    (c) cumulative new targets by year (cumulative_panel)."""
-    fig = main_figure(143)
-    a, b = (place(fig, left, 4, width, 63) for left, width in ((49, 49), (113, 60)))
-    c = place(fig, 15, 85, 106, 48)
-    parts = {"a-b": origin_columns(a, b), "c": cumulative_panel(c)}
-    journal.letters(fig, {"a": a, "b": b, "c": c})
-    save(fig, 2, parts)
+    """Fig. 2 (Option A, 4-panel a-d): (a-b) 2008-2019 earliest target origins and FDA approval risk ratios;
+    (c) 2020-2025 pipeline scale by furthest phase for newer target-selection methods and benchmarks;
+    (d) paired-bar 4-year Phase 2->3 advancement (with evidence + 95% Wilson CI over matched without-evidence bar)."""
+    origins_df, nt_df = _load_fig2_data()
+    fig = main_figure(170)
+    ab_vals = _fig2_draw_top_ab(fig, origins_df)
+
+    c = place(fig, 56.0, 114.5, 44.0, 44.0)
+    d = place(fig, 112.0, 114.5, 41.0, 44.0)
+    tr_c, tr_d = c.get_yaxis_transform(), d.get_yaxis_transform()
+    ax_c_x = lambda mm: (mm - 56.0) / 44.0
+    ax_d_x = lambda mm: (mm - 112.0) / 41.0
+    x_l0, x_l1 = ax_c_x(4.0), ax_c_x(7.0)
+    x_val = ax_d_x(180.5)
+
+    phase_cols = ["#dfe3e8", "#8cc5e3", journal.BLUE, "#1a1a1a"]
+    phase_names = ["Phase 1", "Phase 2", "Phase 3", "Approved"]
+
+    for gx in (10, 20, 30, 40):
+        d.axvline(gx, color="#efefef", linewidth=0.55, zorder=0)
+
+    d.text(x_val, 0.94, "With / without", transform=tr_d, ha="right", va="bottom",
+           fontsize=FIG2_NUM, fontweight="bold", clip_on=False)
+    d.plot([ax_d_x(157.5), x_val], [0.66, 0.66], transform=tr_d, color=journal.INK, linewidth=0.5, clip_on=False)
+
+    nt_vals, y = [], 0.0
+    for s_idx, (heading, rows) in enumerate(FIG2_NEW_TOOLS_SECTIONS):
+        if s_idx:
+            c.plot([x_l0, ax_c_x(180.5)], [y + 0.44, y + 0.44], transform=tr_c,
+                   color=journal.LIGHT, linewidth=0.55, clip_on=False, zorder=0)
+            y -= 0.34
+        c.text(x_l0, y, heading, transform=tr_c, ha="left", va="center",
+               fontsize=FIG2_HEAD, fontweight="bold", clip_on=False)
+        y -= 0.98
+        for key, label, col in rows:
+            r = nt_df.loc[key]
+            rec = _fig2_new_tools_record(key, r)
+            nt_vals.append(rec)
+            phases = (rec["p1"], rec["p2"], rec["p3"], rec["approved"])
+            n_tot = rec["total_2020_25"]
+            is_bench_hg = key == "human_genetics"
+            if is_bench_hg:
+                c.add_patch(matplotlib.patches.Rectangle(
+                    (x_l0 - 0.02, y - 0.44), (ax_c_x(180.5) - x_l0) + 0.04, 0.88,
+                    transform=tr_c, facecolor="#f4f5f7", edgecolor="none", clip_on=False, zorder=0))
+            wt = "bold" if is_bench_hg else "normal"
+            c.text(x_l1, y, label, transform=tr_c, ha="left", va="center",
+                   fontsize=FIG2_BODY, fontweight=wt, clip_on=False)
+
+            left = 0.0
+            for cnt, pcol in zip(phases, phase_cols):
+                if cnt > 0:
+                    c.barh(y, cnt, left=left, height=0.62, color=pcol, edgecolor="white", linewidth=0.4, zorder=2)
+                left += cnt
+            c.text(n_tot + 38, y, f"{n_tot:,}", ha="left", va="center", fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
+
+            if not rec["too_few"]:
+                pw, lo, hi, pwo = rec["share_with"] * 100, rec["lo"] * 100, rec["hi"] * 100, rec["share_without"] * 100
+                _fig2_draw_paired_p2_row(d, y, pw, lo, hi, pwo, col)
+                d.text(x_val, y, f"{pw:.0f}% / {pwo:.0f}%", transform=tr_d, ha="right", va="center",
+                       fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
+            else:
+                d.text(1.0, y, f"Too few Phase 2 entries (n = {rec['p2_entries']})", ha="left", va="center",
+                       fontsize=FIG2_NOTE, fontstyle="italic", color=journal.INK,
+                       bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.3}, zorder=5, clip_on=False)
+                d.text(x_val, y, "—", transform=tr_d, ha="right", va="center", fontsize=FIG2_NUM, clip_on=False)
+            y -= 0.98
+        y -= 0.14
+
+    ylim = (y + 0.36, 0.64)
+    c.set_xlim(0, 1850)
+    c.spines["bottom"].set_bounds(0, 1500)
+    c.set_xticks([0, 500, 1000, 1500])
+    c.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{int(v):,}"))
+    c.set_xlabel("2020–2025 programs by furthest phase", fontsize=FIG2_BODY)
+
+    d.set_xlim(0, 42)
+    d.spines["bottom"].set_bounds(0, 40)
+    d.set_xticks([0, 10, 20, 30, 40])
+    d.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    d.set_xlabel("4-yr Phase 2→3 advance (95% CI)", fontsize=FIG2_BODY)
+
+    handles_c = [matplotlib.patches.Patch(facecolor=pc, edgecolor="#b8b8b8" if i == 0 else "none",
+                                          linewidth=0.4, label=pn)
+                 for i, (pc, pn) in enumerate(zip(phase_cols, phase_names))]
+    c.legend(handles=handles_c, loc="lower left", bbox_to_anchor=(x_l0, 1.03), ncol=4,
+             fontsize=FIG2_NOTE, handlelength=0.9, handletextpad=0.3, columnspacing=0.8, borderaxespad=0.0)
+
+    handles_d = [
+        matplotlib.patches.Patch(facecolor="#6e6e6e", edgecolor=journal.INK, linewidth=0.5,
+                                 label="With (by route)"),
+        matplotlib.patches.Patch(facecolor="#d8d8d8", edgecolor="#969696", linewidth=0.5, label="Without"),
+    ]
+    d.legend(handles=handles_d, loc="lower left", bbox_to_anchor=(-0.04, 1.03), ncol=2,
+             fontsize=FIG2_NOTE, handlelength=0.9, handletextpad=0.3, columnspacing=0.7, borderaxespad=0.0)
+
+    for ax in (c, d):
+        ax.set_facecolor("none")
+        ax.set_ylim(*ylim)
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="x", labelsize=FIG2_NUM)
+
+    w, h = fig.get_size_inches() / journal.MM
+    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 101.0, 2.0), ("c", 1.5, 102.0), ("d", 107.0, 102.0)):
+        fig.text(xm / w, 1 - ym / h, letter, fontsize=FIG2_PANEL, fontweight="bold",
+                 ha="left", va="top", color=journal.INK)
+    save(fig, 2, {"a-b": ab_vals, "c-d": pd.DataFrame(nt_vals)})
+
+
+@styled
+def fig2_option_b():
+    """Fig. 2 (Option B, 3-panel a-c): (a-b) 2008-2019 earliest target origins and FDA approval risk ratios;
+    (c) spacious paired-bar 4-year Phase 2->3 advance plot with tabular 2020-2025 program and P3/Approved columns."""
+    origins_df, nt_df = _load_fig2_data()
+    fig = main_figure(170)
+    ab_vals = _fig2_draw_top_ab(fig, origins_df)
+
+    c = place(fig, 56.0, 114.5, 62.0, 44.0)
+    tr = c.get_yaxis_transform()
+    ax_x = lambda mm: (mm - 56.0) / 62.0
+    x_l0, x_l1 = ax_x(4.0), ax_x(7.0)
+    x_n, x_p3, x_adv = ax_x(135.5), ax_x(154.5), ax_x(180.5)
+
+    for gx in (10, 20, 30, 40):
+        c.axvline(gx, color="#efefef", linewidth=0.55, zorder=0)
+
+    for xp, txt in ((x_n, "2020–25"), (x_p3, "P3 / App."), (x_adv, "With / without")):
+        c.text(xp, 0.94, txt, transform=tr, ha="right", va="bottom",
+               fontsize=FIG2_NUM, fontweight="bold", clip_on=False)
+    c.plot([ax_x(122.0), x_adv], [0.66, 0.66], transform=tr, color=journal.INK, linewidth=0.5, clip_on=False)
+
+    nt_vals, y = [], 0.0
+    for s_idx, (heading, rows) in enumerate(FIG2_NEW_TOOLS_SECTIONS):
+        if s_idx:
+            c.plot([x_l0, x_adv], [y + 0.44, y + 0.44], transform=tr,
+                   color=journal.LIGHT, linewidth=0.55, clip_on=False, zorder=0)
+            y -= 0.34
+        c.text(x_l0, y, heading, transform=tr, ha="left", va="center",
+               fontsize=FIG2_HEAD, fontweight="bold", clip_on=False)
+        y -= 0.98
+        for key, label, col in rows:
+            r = nt_df.loc[key]
+            rec = _fig2_new_tools_record(key, r)
+            nt_vals.append(rec)
+            is_bench_hg = key == "human_genetics"
+            if is_bench_hg:
+                c.add_patch(matplotlib.patches.Rectangle(
+                    (x_l0 - 0.015, y - 0.44), (x_adv - x_l0) + 0.03, 0.88,
+                    transform=tr, facecolor="#f4f5f7", edgecolor="none", clip_on=False, zorder=0))
+            wt = "bold" if is_bench_hg else "normal"
+            c.text(x_l1, y, label, transform=tr, ha="left", va="center",
+                   fontsize=FIG2_BODY, fontweight=wt, clip_on=False)
+            c.text(x_n, y, f"{rec['total_2020_25']:,}", transform=tr, ha="right", va="center",
+                   fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
+            c.text(x_p3, y, f"{rec['p3']} / {rec['approved']}", transform=tr, ha="right", va="center",
+                   fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
+            if not rec["too_few"]:
+                pw, lo, hi, pwo = rec["share_with"] * 100, rec["lo"] * 100, rec["hi"] * 100, rec["share_without"] * 100
+                _fig2_draw_paired_p2_row(c, y, pw, lo, hi, pwo, col)
+                c.text(x_adv, y, f"{pw:.0f}% / {pwo:.0f}%", transform=tr, ha="right", va="center",
+                       fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
+            else:
+                c.text(1.0, y, f"Too few Phase 2 entries (n = {rec['p2_entries']})", ha="left", va="center",
+                       fontsize=FIG2_NOTE, fontstyle="italic", color=journal.INK,
+                       bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.3}, zorder=5, clip_on=False)
+                c.text(x_adv, y, "—", transform=tr, ha="right", va="center", fontsize=FIG2_NUM, clip_on=False)
+            y -= 0.98
+        y -= 0.14
+
+    c.set_facecolor("none")
+    c.set_ylim(y + 0.36, 0.64)
+    c.set_xlim(0, 42)
+    c.spines["bottom"].set_bounds(0, 40)
+    c.set_xticks([0, 10, 20, 30, 40])
+    c.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    c.set_yticks([])
+    c.spines["left"].set_visible(False)
+    c.tick_params(axis="x", labelsize=FIG2_NUM)
+    c.set_xlabel("Phase 2 entries (2020–2022) advancing to Phase 3 within 4 years (95% CI)", fontsize=FIG2_BODY)
+
+    handles = [
+        matplotlib.patches.Patch(facecolor="#6e6e6e", edgecolor=journal.INK, linewidth=0.5,
+                                 label="With evidence (by route, 95% Wilson CI)"),
+        matplotlib.patches.Patch(facecolor="#d8d8d8", edgecolor="#969696", linewidth=0.5,
+                                 label="Without that evidence"),
+    ]
+    c.legend(handles=handles, loc="lower left", bbox_to_anchor=(x_l0, 1.03), ncol=2,
+             fontsize=FIG2_NOTE, handlelength=0.95, handletextpad=0.35, columnspacing=1.0, borderaxespad=0.0)
+
+    w, h = fig.get_size_inches() / journal.MM
+    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 101.0, 2.0), ("c", 1.5, 102.0)):
+        fig.text(xm / w, 1 - ym / h, letter, fontsize=FIG2_PANEL, fontweight="bold",
+                 ha="left", va="top", color=journal.INK)
+    journal.save(fig, os.path.join(PAPER, "fig2_option_b"),
+                 pd.concat([ab_vals.assign(panel="a-b"), pd.DataFrame(nt_vals).assign(panel="c_new_tools")],
+                           ignore_index=True))
 
 
 # Fig. 3 ------------------------------------------------------------------------------------------------------------
