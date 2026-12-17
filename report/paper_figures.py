@@ -511,13 +511,13 @@ FIG2_NEW_TOOLS_SNAPSHOT = {
     "gene_burden": {"p1": 13, "p2": 32, "p3": 16, "approved": 1, "p2_entries": 6,
                     "share_with": float("nan"), "lo": float("nan"), "hi": float("nan"),
                     "share_without": float("nan"), "too_few": True},
-    "knockout_screen": {"p1": 50, "p2": 124, "p3": 120, "approved": 18, "p2_entries": 69,
+    "knockout_screen": {"p1": 50, "p2": 124, "p3": 120, "approved": 18, "p2_entries": float("nan"),
                         "share_with": 0.26, "lo": 0.17, "hi": 0.37, "share_without": 0.18, "too_few": False},
-    "primary_cells": {"p1": 72, "p2": 479, "p3": 248, "approved": 53, "p2_entries": 374,
+    "primary_cells": {"p1": 72, "p2": 479, "p3": 248, "approved": 53, "p2_entries": float("nan"),
                       "share_with": 0.24, "lo": 0.21, "hi": 0.27, "share_without": 0.13, "too_few": False},
-    "human_genetics": {"p1": 176, "p2": 609, "p3": 451, "approved": 65, "p2_entries": 287,
+    "human_genetics": {"p1": 176, "p2": 609, "p3": 451, "approved": 65, "p2_entries": float("nan"),
                        "share_with": 0.30, "lo": 0.25, "hi": 0.35, "share_without": 0.15, "too_few": False},
-    "animal_pharmacology": {"p1": 116, "p2": 617, "p3": 608, "approved": 80, "p2_entries": 388,
+    "animal_pharmacology": {"p1": 116, "p2": 617, "p3": 608, "approved": 80, "p2_entries": float("nan"),
                             "share_with": 0.14, "lo": 0.11, "hi": 0.18, "share_without": 0.15, "too_few": False},
 }
 
@@ -584,7 +584,7 @@ def _load_fig2_data() -> tuple[pd.DataFrame, pd.DataFrame]:
         df = pd.read_csv(csv_path)
         nt = df[df["panel"].isin(["c-d", "c_new_tools"])].copy()
         if not nt.empty and "method" in nt.columns:
-            for c in ("p1", "p2", "p3", "approved", "p2_entries"):
+            for c in ("p1", "p2", "p3", "approved"):
                 nt[c] = nt[c].astype(int)
             nt["too_few"] = nt["too_few"].astype(bool)
             new_tools_df = nt.set_index("method")[
@@ -705,9 +705,11 @@ def _fig2_draw_p2_bar(ax, y: float, p_w: float, lo: float, hi: float, p_wo: floa
 
 def _fig2_new_tools_record(key: str, r) -> dict:
     p1, p2, p3, app = int(r["p1"]), int(r["p2"]), int(r["p3"]), int(r["approved"])
+    raw_p2 = r["p2_entries"]
+    p2_entries = float("nan") if pd.isna(raw_p2) else int(raw_p2)
     return {
         "method": key, "p1": p1, "p2": p2, "p3": p3, "approved": app,
-        "total_2020_25": p1 + p2 + p3 + app, "p2_entries": int(r["p2_entries"]),
+        "total_2020_25": p1 + p2 + p3 + app, "p2_entries": p2_entries,
         "share_with": float(r["share_with"]), "lo": float(r["lo"]), "hi": float(r["hi"]),
         "share_without": float(r["share_without"]), "too_few": bool(r["too_few"]),
     }
@@ -777,7 +779,7 @@ def fig2():
                 d.text(x_val, y, f"{pw:.0f}% ({lo:.0f}–{hi:.0f})", transform=tr_d, ha="right", va="center",
                        fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
             else:
-                d.text(1.0, y, f"Too few Phase 2 entries (n = {rec['p2_entries']})", ha="left", va="center",
+                d.text(1.0, y, f"Too few Phase 2 entries (n = {int(rec['p2_entries'])})", ha="left", va="center",
                        fontsize=FIG2_NOTE, fontstyle="italic", color=journal.INK,
                        bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.35}, zorder=5, clip_on=False)
                 d.text(x_val, y, "—", transform=tr_d, ha="right", va="center", fontsize=FIG2_NUM, clip_on=False)
@@ -878,7 +880,7 @@ def fig2_option_b():
                 c.text(x_adv, y, f"{pw:.0f}% ({lo:.0f}–{hi:.0f})", transform=tr, ha="right", va="center",
                        fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
             else:
-                c.text(1.0, y, f"Too few Phase 2 entries (n = {rec['p2_entries']})", ha="left", va="center",
+                c.text(1.0, y, f"Too few Phase 2 entries (n = {int(rec['p2_entries'])})", ha="left", va="center",
                        fontsize=FIG2_NOTE, fontstyle="italic", color=journal.INK,
                        bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.35}, zorder=5, clip_on=False)
                 c.text(x_adv, y, "—", transform=tr, ha="right", va="center", fontsize=FIG2_NUM, clip_on=False)
