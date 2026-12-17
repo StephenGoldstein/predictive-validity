@@ -712,7 +712,6 @@ def carries_dumbbells(ax) -> pd.DataFrame:
     return pd.DataFrame(values)
 
 
-FIDELITY_NUMBERS = os.path.join(OUT, "model_fidelity", "numbers.json")
 MARKERS_VALUES = os.path.join(PAPER, "extended_model_markers.values.csv")
 FIG3_FAMILY_NAMES = {
     "target_lof_genetics": "Human loss-of-function genetics",
@@ -730,11 +729,11 @@ FIG3_FAMILY_NAMES = {
 }
 
 # Shared Swiss-grid horizontal rails in mm across the 183 mm double-column Nature width
-FIG3_L0 = 6.0      # left-aligned row labels & section headings
-FIG3_X0 = 68.0     # 0% axis left edge (shared pixel-for-pixel across panels a and b)
-FIG3_W = 64.0      # 0% to 100% plot width (ends at 132.0 mm)
-FIG3_C1 = 155.0    # right-aligned tabular column 1
-FIG3_C2 = 180.0    # right-aligned tabular column 2
+FIG3_L0 = 5.5      # left-aligned row labels & section headings
+FIG3_X0 = 70.0     # 0% axis left edge (shared pixel-for-pixel across panels a and b)
+FIG3_W = 60.0      # 0% to 100% plot width (ends at 130.0 mm)
+FIG3_C1 = 154.0    # right-aligned tabular column 1
+FIG3_C2 = 180.5    # right-aligned tabular column 2
 
 # Panel a rows: (section, column in extended_model_markers.values.csv, formal Nature label, primary?)
 FIG3_MARKER_SPEC = [
@@ -774,9 +773,9 @@ def fig3_markers_panel(ax) -> pd.DataFrame:
 
     # Column headers over right tabular rails
     ax.text(x_c1, 0.96, "With / without", transform=tr, ha="right", va="bottom",
-            fontsize=journal.BASE - 0.5, fontweight="bold")
+            fontsize=journal.BASE, fontweight="bold")
     ax.text(x_c2, 0.96, "Diff. (95% CI)", transform=tr, ha="right", va="bottom",
-            fontsize=journal.BASE - 0.5, fontweight="bold")
+            fontsize=journal.BASE, fontweight="bold")
     ax.plot([_fig3_ax_x(FIG3_X0 + FIG3_W + 3.0), x_c2], [0.76, 0.76], transform=tr,
             color=journal.INK, linewidth=0.45, clip_on=False)
 
@@ -785,57 +784,57 @@ def fig3_markers_panel(ax) -> pd.DataFrame:
         if s_idx:
             ax.plot([x_l0, x_c2], [y + 0.42, y + 0.42], transform=tr, color=journal.LIGHT,
                     linewidth=0.55, clip_on=False, zorder=0)
-            y -= 0.35
+            y -= 0.36
         ax.text(x_l0, y, heading, transform=tr, ha="left", va="center",
-                fontsize=journal.BASE, fontweight="bold")
-        y -= 0.98
+                fontsize=journal.BASE + 0.5, fontweight="bold")
+        y -= 1.00
         for col, label, is_primary in rows:
             r = m.loc[col]
             pw = r.held_with / r.n_with * 100
             po = r.held_without / r.n_without * 100
             if is_primary:
                 ax.add_patch(matplotlib.patches.Rectangle(
-                    (x_l0 - 0.015, y - 0.44), (x_c2 - x_l0) + 0.03, 0.88,
+                    (x_l0 - 0.015, y - 0.45), (x_c2 - x_l0) + 0.03, 0.90,
                     transform=tr, facecolor="#f4f4f4", edgecolor="none", clip_on=False, zorder=0))
-            ax.plot([po, pw], [y, y], color=journal.MID, linewidth=1.35, zorder=2)
-            ax.plot(po, y, "o", markersize=4.8, markerfacecolor="#ffffff", markeredgecolor=journal.INK,
+            ax.plot([po, pw], [y, y], color=journal.MID, linewidth=1.4, zorder=2)
+            ax.plot(po, y, "o", markersize=5.0, markerfacecolor="#ffffff", markeredgecolor=journal.INK,
                     markeredgewidth=0.9, zorder=3, clip_on=False)
-            ax.plot(pw, y, "o", markersize=5.0, markerfacecolor=journal.BLUE,
+            ax.plot(pw, y, "o", markersize=5.2, markerfacecolor=journal.BLUE,
                     markeredgecolor=journal.INK, markeredgewidth=0.75, zorder=4, clip_on=False)
             wt = "bold" if is_primary else "normal"
             ax.text(x_l0 + 0.03, y, label, transform=tr, ha="left", va="center",
-                    fontsize=journal.BASE, fontweight=wt)
+                    fontsize=journal.BASE + 0.3, fontweight=wt)
             ax.text(x_c1, y, f"{int(r.held_with)}/{int(r.n_with)} · {int(r.held_without)}/{int(r.n_without)}",
-                    transform=tr, ha="right", va="center", fontsize=journal.BASE - 0.5, fontweight=wt, clip_on=False)
+                    transform=tr, ha="right", va="center", fontsize=journal.BASE, fontweight=wt, clip_on=False)
             ax.text(x_c2, y, _fmt_diff(r.difference, r.lo, r.hi), transform=tr, ha="right", va="center",
-                    fontsize=journal.BASE - 0.5, fontweight=wt, clip_on=False)
+                    fontsize=journal.BASE, fontweight=wt, clip_on=False)
             values.append({"section": heading, "column": col, "label": label, "scope": r.scope,
                            "held_with": int(r.held_with), "n_with": int(r.n_with),
                            "held_without": int(r.held_without), "n_without": int(r.n_without),
                            "difference": float(r.difference), "lo": float(r.lo), "hi": float(r.hi)})
-            y -= 0.96
+            y -= 0.98
         y -= 0.22
 
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_xlim(0, 100)
-    ax.set_ylim(y + 0.05, 0.72)
+    ax.set_ylim(y + 0.02, 0.72)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.tick_params(axis="x", labelsize=journal.BASE)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax.set_xlabel("Preclinical efficacy predictions confirmed in patients", fontsize=journal.BASE)
-    ax.text(x_l0, y + 0.30, "†Among causal models; ‡among induced models", transform=tr,
-            ha="left", va="center", fontsize=journal.FLOOR, fontstyle="italic")
+    ax.set_xlabel("Preclinical efficacy predictions confirmed in patients", fontsize=journal.BASE + 0.3)
+    ax.text(x_l0, y + 0.28, "†Among causal models; ‡among induced models", transform=tr,
+            ha="left", va="center", fontsize=journal.BASE - 0.5, fontstyle="italic")
     handles = [
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=5.0,
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=5.2,
                                 markerfacecolor=journal.BLUE, markeredgecolor=journal.INK, markeredgewidth=0.75,
                                 label="With feature"),
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.8,
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=5.0,
                                 markerfacecolor="#ffffff", markeredgecolor=journal.INK, markeredgewidth=0.9,
                                 label="Without feature"),
     ]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(x_l0, 1.03), ncol=2,
-              fontsize=journal.BASE - 0.5, handletextpad=0.35, columnspacing=1.2, borderaxespad=0.0)
+              fontsize=journal.BASE, handletextpad=0.35, columnspacing=1.2, borderaxespad=0.0)
     return pd.DataFrame(values)
 
 
@@ -876,9 +875,9 @@ def fig3_ranked_models_panel(ax) -> pd.DataFrame:
 
     # Column headers aligned pixel-for-pixel with Panel a
     ax.text(x_c1, 0.96, "Confirmed", transform=tr, ha="right", va="bottom",
-            fontsize=journal.BASE - 0.5, fontweight="bold")
+            fontsize=journal.BASE, fontweight="bold")
     ax.text(x_c2, 0.96, "n / N", transform=tr, ha="right", va="bottom",
-            fontsize=journal.BASE - 0.5, fontweight="bold")
+            fontsize=journal.BASE, fontweight="bold")
     ax.plot([_fig3_ax_x(FIG3_X0 + FIG3_W + 3.0), x_c2], [0.76, 0.76], transform=tr,
             color=journal.INK, linewidth=0.45, clip_on=False)
 
@@ -896,58 +895,55 @@ def fig3_ranked_models_panel(ax) -> pd.DataFrame:
             ax.barh(y, pct, height=0.64, color=fill, edgecolor=edge, linewidth=0.5, zorder=2)
         else:
             # Tiny colour-coded stub at 0% so causal vs induced classification remains visible
-            ax.barh(y, 1.5, height=0.64, color=fill, edgecolor=edge, linewidth=0.5, zorder=2)
+            ax.barh(y, 1.6, height=0.64, color=fill, edgecolor=edge, linewidth=0.5, zorder=2)
         if r["family"] in inline_notes:
             note_x = (pct + 2.5) if pct > 0 else 4.0
             ax.text(note_x, y, inline_notes[r["family"]], va="center", ha="left",
-                    fontsize=journal.FLOOR + 0.5, fontstyle="italic",
+                    fontsize=journal.BASE - 0.3, fontstyle="italic",
                     bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.5}, zorder=4)
-        ax.text(x_l0, y, r["label"], transform=tr, ha="left", va="center", fontsize=journal.BASE)
+        ax.text(x_l0, y, r["label"], transform=tr, ha="left", va="center", fontsize=journal.BASE + 0.3)
         ax.text(x_c1, y, f"{pct:.0f}%", transform=tr, ha="right", va="center",
-                fontsize=journal.BASE - 0.5, clip_on=False)
+                fontsize=journal.BASE, clip_on=False)
         ax.text(x_c2, y, f"{r['held']}/{r['predictions']}", transform=tr, ha="right", va="center",
-                fontsize=journal.BASE - 0.5, clip_on=False)
+                fontsize=journal.BASE, clip_on=False)
         y -= 0.98
 
     # Subtle mean labels pinned neatly at bottom of the dashed reference lines
-    ax.text(trigger_mean + 1.5, y + 0.45, f"Induced ({trigger_mean:.0f}%)",
-            ha="left", va="bottom", fontsize=journal.FLOOR, fontstyle="italic")
-    ax.text(carries_mean + 1.5, y + 0.45, f"Causal ({carries_mean:.0f}%)",
-            ha="left", va="bottom", fontsize=journal.FLOOR, fontstyle="italic")
+    ax.text(trigger_mean + 1.4, y + 0.44, f"Induced {trigger_mean:.0f}%",
+            ha="left", va="bottom", fontsize=journal.FLOOR, fontstyle="italic",
+            bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.4}, zorder=4)
+    ax.text(carries_mean + 1.4, y + 0.44, f"Causal {carries_mean:.0f}%",
+            ha="left", va="bottom", fontsize=journal.FLOOR, fontstyle="italic",
+            bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.4}, zorder=4)
 
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_xlim(0, 100)
-    ax.set_ylim(y + 0.15, 0.72)
+    ax.set_ylim(y + 0.12, 0.72)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.tick_params(axis="x", labelsize=journal.BASE)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax.set_xlabel("Preclinical efficacy predictions confirmed in patients", fontsize=journal.BASE)
+    ax.set_xlabel("Preclinical efficacy predictions confirmed in patients", fontsize=journal.BASE + 0.3)
     handles = [
         matplotlib.patches.Patch(facecolor=journal.BLUE, edgecolor=journal.BLUE, label="Human disease or causal driver"),
         matplotlib.patches.Patch(facecolor=journal.NEUTRAL, edgecolor=journal.MID, label="Artificially induced disease model"),
     ]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(x_l0, 1.03), ncol=2,
-              fontsize=journal.BASE - 0.5, handlelength=1.0, handletextpad=0.4, columnspacing=1.2, borderaxespad=0.0)
+              fontsize=journal.BASE, handlelength=1.0, handletextpad=0.4, columnspacing=1.2, borderaxespad=0.0)
     return pd.DataFrame(rows)
-
-
-def content_family_panel(ax) -> pd.DataFrame:
-    """Legacy single-panel layout retained for reference; Fig. 3 now uses panels a–b."""
-    return fig3_ranked_models_panel(ax)
 
 
 @styled
 def fig3():
     """What model systems predicted: (a) model features that separate predictive from non-predictive preclinical
-    efficacy results (#276); (b) clinical hit rate across all 12 individual model systems with at least 8 predictions,
-    ranked high to low and coloured by whether the model carries the disease's cause."""
-    fig = main_figure(164)
-    a = place(fig, FIG3_X0, 11, FIG3_W, 53)
-    b = place(fig, FIG3_X0, 86, FIG3_W, 66)
+    efficacy results (#276); (b) clinical confirmation rate across all 12 individual model systems with at least
+    8 predictions, ranked high to low and coloured by whether the model shares the human disease or its cause."""
+    fig = main_figure(168)
+    a = place(fig, FIG3_X0, 11, FIG3_W, 55)
+    b = place(fig, FIG3_X0, 88, FIG3_W, 68)
     parts = {"a": fig3_markers_panel(a), "b": fig3_ranked_models_panel(b)}
     w, h = fig.get_size_inches() / journal.MM
-    for letter, x_mm, y_mm in (("a", 2.0, 2.5), ("b", 2.0, 77.5)):
+    for letter, x_mm, y_mm in (("a", 2.0, 2.5), ("b", 2.0, 79.0)):
         fig.text(x_mm / w, 1 - y_mm / h, letter, fontsize=journal.PANEL, fontweight="bold",
                  ha="left", va="top", color=journal.INK)
     save(fig, 3, parts)
