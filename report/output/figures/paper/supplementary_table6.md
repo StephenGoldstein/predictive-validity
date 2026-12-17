@@ -55,16 +55,16 @@
 | Disease class | Complex, rare monogenic forms | 1,514 | FDA approval | Blood or imaging marker | 11 of 42 | 65 of 489 | 1.97 (0.71–5.49) | 0.195 |
 | Disease class | Complex, rare monogenic forms | 1,514 | FDA approval | Clinical observation | 8 of 35 | 68 of 496 | 1.67 (0.75–3.68) | 0.206 |
 | Disease class | Complex, rare monogenic forms | 1,514 | FDA approval | Approved for another disease | 8 of 46 | 68 of 485 | 1.24 (0.45–3.42) | 0.677 |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Genetics, human or tumour | 7 of 49 | 85 of 436 | 0.73 (0.30–1.82) | 0.502 |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Human genetics | 7 of 49 | 85 of 436 | 0.73 (0.30–1.82) | 0.502 |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Tumour genetics | 0 of 0 | 92 of 485 | not estimated |  |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Diseased tissue | 31 of 125 | 61 of 360 | 1.46 (0.90–2.39) | 0.127 |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Primary human cells | 5 of 29 | 87 of 456 | 0.90 (0.43–1.89) | 0.788 |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Cell lines | 1 of 6 | 91 of 479 | not estimated |  |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Mouse genetics | 9 of 58 | 83 of 427 | 0.80 (0.43–1.47) | 0.471 |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Animal-model pharmacology | 25 of 138 | 67 of 347 | 0.94 (0.58–1.51) | 0.794 |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Blood or imaging marker | 10 of 42 | 82 of 443 | 1.29 (0.68–2.45) | 0.443 |
-| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Clinical observation | 4 of 35 | 88 of 450 | 0.58 (0.23–1.47) | 0.253 |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Genetics, human or tumour | 7 of 49 | 87 of 436 | 0.72 (0.29–1.77) | 0.470 |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Human genetics | 7 of 49 | 87 of 436 | 0.72 (0.29–1.77) | 0.470 |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Tumour genetics | 0 of 0 | 94 of 485 | not estimated |  |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Diseased tissue | 31 of 125 | 63 of 360 | 1.42 (0.87–2.32) | 0.164 |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Primary human cells | 7 of 29 | 87 of 456 | 1.27 (0.59–2.73) | 0.550 |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Cell lines | 1 of 6 | 93 of 479 | not estimated |  |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Mouse genetics | 9 of 58 | 85 of 427 | 0.78 (0.42–1.44) | 0.426 |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Animal-model pharmacology | 25 of 138 | 69 of 347 | 0.91 (0.56–1.47) | 0.703 |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Blood or imaging marker | 10 of 42 | 84 of 443 | 1.26 (0.66–2.39) | 0.488 |
+| Disease class | Complex, rare monogenic forms | 1,514 | Stop, target never validated in the disease | Clinical observation | 4 of 35 | 90 of 450 | 0.57 (0.23–1.44) | 0.234 |
 | Disease class | Complex | 1,647 | FDA approval | Genetics, human or tumour | 13 of 32 | 52 of 609 | not estimated |  |
 | Disease class | Complex | 1,647 | FDA approval | Human genetics | 13 of 32 | 52 of 609 | not estimated |  |
 | Disease class | Complex | 1,647 | FDA approval | Tumour genetics | 0 of 0 | 65 of 641 | not estimated |  |
@@ -202,16 +202,16 @@
 | Disease area | Neurology | 826 | FDA approval | Blood or imaging marker | 8 of 21 | 34 of 293 | not estimated |  |
 | Disease area | Neurology | 826 | FDA approval | Clinical observation | 8 of 29 | 34 of 285 | 2.31 (0.76–7.05) | 0.141 |
 | Disease area | Neurology | 826 | FDA approval | Approved for another disease | 7 of 35 | 35 of 279 | 1.59 (0.51–4.97) | 0.421 |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Genetics, human or tumour | 2 of 38 | 45 of 241 | 0.28 (0.07–1.18) | 0.083 |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Human genetics | 2 of 38 | 45 of 241 | 0.28 (0.07–1.18) | 0.083 |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Tumour genetics | 0 of 0 | 47 of 279 | not estimated |  |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Diseased tissue | 11 of 39 | 36 of 240 | 1.88 (0.81–4.37) | 0.142 |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Primary human cells | 4 of 16 | 43 of 263 | not estimated |  |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Cell lines | 1 of 1 | 46 of 278 | not estimated |  |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Mouse genetics | 6 of 22 | 41 of 257 | 1.71 (0.79–3.72) | 0.176 |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Animal-model pharmacology | 21 of 106 | 26 of 173 | 1.32 (0.67–2.61) | 0.429 |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Blood or imaging marker | 0 of 21 | 47 of 258 | not estimated |  |
-| Disease area | Neurology | 826 | Stop, target never validated in the disease | Clinical observation | 2 of 29 | 45 of 250 | 0.38 (0.09–1.65) | 0.198 |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Genetics, human or tumour | 2 of 38 | 47 of 241 | 0.27 (0.06–1.13) | 0.073 |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Human genetics | 2 of 38 | 47 of 241 | 0.27 (0.06–1.13) | 0.073 |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Tumour genetics | 0 of 0 | 49 of 279 | not estimated |  |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Diseased tissue | 11 of 39 | 38 of 240 | 1.78 (0.76–4.16) | 0.182 |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Primary human cells | 6 of 16 | 43 of 263 | not estimated |  |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Cell lines | 1 of 1 | 48 of 278 | not estimated |  |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Mouse genetics | 6 of 22 | 43 of 257 | 1.63 (0.75–3.54) | 0.217 |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Animal-model pharmacology | 21 of 106 | 28 of 173 | 1.22 (0.62–2.41) | 0.559 |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Blood or imaging marker | 0 of 21 | 49 of 258 | not estimated |  |
+| Disease area | Neurology | 826 | Stop, target never validated in the disease | Clinical observation | 2 of 29 | 47 of 250 | 0.37 (0.09–1.58) | 0.179 |
 | Disease area | Other | 778 | FDA approval | Genetics, human or tumour | 6 of 25 | 33 of 241 | not estimated |  |
 | Disease area | Other | 778 | FDA approval | Human genetics | 6 of 25 | 33 of 241 | not estimated |  |
 | Disease area | Other | 778 | FDA approval | Tumour genetics | 0 of 0 | 39 of 266 | not estimated |  |

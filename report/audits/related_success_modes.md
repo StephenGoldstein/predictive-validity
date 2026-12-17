@@ -19,6 +19,12 @@
   (tesidolumab in wet macular degeneration, where C5 inhibition worked in dry macular degeneration; the reader flagged
   it as a close call, since dry is a sibling form of wet rather than a subset). The four rows of the first reading no
   longer in the export stay in the CSV; they are looked up by key and match no current stop.
+- **Addition, 2026-12-17:** one headline stop entered `worked_related` when successes carried by a combination
+  partner stopped counting for the target (`report.engaged_modes.counted_fates`; `related_success_pairs.csv`
+  re-exported on the counted fates: 133 rows): ENMD-2076 in triple-negative breast carcinoma. It was read the same way
+  (one Opus subagent, the prompt below with the one-row file, no web access): `wrong_patients`, the target having
+  worked in breast cancer in a biomarker-selected trial of alisertib. The reader flagged it as a close call, since the
+  successes are listed under the parent term.
 
 ## Prompt
 

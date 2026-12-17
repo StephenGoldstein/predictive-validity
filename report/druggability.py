@@ -55,14 +55,14 @@ OUT = os.path.join(frame.REPO, "report", "output", "druggability")
 # causes of pipeline.disease_burden GHE_FILE: from daly_wbincome_2026-09-30.xlsx (sheets LI, LMI, UMI, HI 2023,
 # column "Both sexes, Total (all ages)"), downloaded 2026-12-13; each income group sums to its all-cause DALYs
 INCOME_FILE = os.path.join(frame.REPO, "pipeline", "data", "ghe2023_daly_income.csv")
-# Orphanet's prevalence estimates (Orphadata product 9), each disorder's validated estimates
+# Orphanet's prevalence estimates (Orphadata product 9), every estimate that gives a prevalence class
 ORPHA_PREV_URL = "https://www.orphadata.com/data/xml/en_product9_prev.xml"
-# Orphanet prevalence classes, rarest first; a disorder known only from cases or families counts in the rarest
+# Orphanet prevalence classes, rarest first; an estimate that counts cases or families (CASE_TYPES) is the rarest
 PREVALENCE = ["<1 / 1 000 000", "1-9 / 1 000 000", "1-9 / 100 000", "1-5 / 10 000", "6-9 / 10 000", ">1 / 1000"]
 # Which of a disorder's estimates to take: point prevalence before birth prevalence, incidence and the rest, and
 # worldwide before European before any other region
-PREVALENCE_TYPES = ["Point prevalence", "Birth prevalence", "Annual incidence", "Lifetime Prevalence",
-                    "Cases/families"]
+PREVALENCE_TYPES = ["Point prevalence", "Prevalence at birth", "Annual incidence", "Lifetime Prevalence"]
+CASE_TYPES = ("Case(s)", "Family(ies)")
 ORPHA_XREFS_SQL = """SELECT term_id AS mondo_id, xref_id FROM preclin.ontology_xref
                      WHERE ontology = 'MONDO' AND equivalent AND xref_id LIKE 'Orphanet:%%'"""
 FIRST_INDUSTRY_SQL = """SELECT mondo_id, min(first_industry_start) AS first_industry FROM preclin.dev_program
@@ -257,24 +257,25 @@ def disease_need(mechanism: str, secreted: bool) -> str:
 
 
 def orphanet_prevalence(xml: str) -> pd.DataFrame:
-    """Each Orphanet disorder's prevalence class (PREVALENCE) from its validated estimates, the first by
-    PREVALENCE_TYPES and then worldwide, European, other: xref_id (Orphanet:<code>), prevalence."""
+    """Each Orphanet disorder's prevalence class (PREVALENCE) from its estimates, the first by PREVALENCE_TYPES, with
+    counts of cases or families after them, and then worldwide, European, other: xref_id (Orphanet:<code>),
+    prevalence."""
     rows = []
     for d in ET.fromstring(xml).iter("Disorder"):
         best = None
         for p in d.iter("Prevalence"):
             kind = p.findtext("PrevalenceType/Name")
-            cls = PREVALENCE[0] if kind == "Cases/families" else p.findtext("PrevalenceClass/Name")
-            if p.findtext("PrevalenceValidationStatus/Name") != "Validated" or cls not in PREVALENCE:
+            cls = PREVALENCE[0] if kind in CASE_TYPES else p.findtext("PrevalenceClass/Name")
+            if cls not in PREVALENCE:
                 continue
-            geo = p.findtext("PrevalenceGeographic/Name")
+            geo = p.findtext("PrevalenceContinent/Name")
             key = (PREVALENCE_TYPES.index(kind) if kind in PREVALENCE_TYPES else len(PREVALENCE_TYPES),
                    0 if geo == "Worldwide" else 1 if geo == "Europe" else 2)
             if best is None or key < best[0]:
                 best = (key, cls)
         if best:
             rows.append({"xref_id": f"Orphanet:{d.findtext('OrphaCode')}", "prevalence": best[1]})
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=["xref_id", "prevalence"])
 
 
 def burden(tb: pd.DataFrame) -> pd.DataFrame:

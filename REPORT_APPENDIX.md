@@ -122,57 +122,57 @@ Cause of each Phase 2 and 3 stop as registered and after tracing.
 
 ### Why drugs that engaged their target failed, by disease
 
-A stop where the drug engaged its target without benefit takes one failure mode, decided in order, and each mode falls under one of three groups: the target is not causal; the target is causal but the drug fell short, or the trial treated the wrong patients or at the wrong time; or it is unclear, because the trial could not answer or nothing settles it. The target is not causal when no drug on the target has worked in the disease while drugs on it worked elsewhere or were tried again, or when the program's sources judge the only attempt not causal. Next, a drug the program's sources judge inadequate fell short; this comes before wrong patients or wrong time, so each stop has one primary reason. When a drug on the target worked only in a disease the ontology rates as related, a reading of the two diseases decides whether the success was in a subgroup of this one (wrong patients), a stage of it (wrong time) or a different disease (not causal); of the headline stops it read, nearly all were a different disease. A success in this disease only in biomarker-selected trials, when this program did not select, is wrong patients. Where another drug on the target worked in this disease and the program's sources judge the target not causal or cannot tell, a reading compares that success with the program: when it was in a different disease than the ontology suggests, or does not show the target works (the other drug acted through another target, a combination partner carried it, or later trials contradicted it), the program's own verdict stands; otherwise the comparison gives wrong patients, wrong time, a drug that fell short or a trial that could not answer. A drug with no single molecular target takes the verdict on its mechanism. Otherwise the verdict read from the program's sources decides: wrong patients, wrong stage or timing, or trial inadequate. Everything else is unresolved. A not-causal call rests on the stop's own evidence when its sources judge the target not causal, and otherwise on the target's later record alone.
+A stop where the drug engaged its target without benefit takes one failure mode, decided in order, and each mode falls under one of three groups: the target is not causal; the target is causal but the drug fell short, or the trial treated the wrong patients or at the wrong time; or it is unclear, because the trial could not answer or nothing settles it. The target is not causal when no drug on the target has worked in the disease while drugs on it worked elsewhere or were tried again, or when the program's sources judge the only attempt not causal. A success in the disease does not count for the target when every one was a trial that gave the drug only together with a partner that works on its own there, and none is an FDA approval. Next, a drug the program's sources judge inadequate fell short; this comes before wrong patients or wrong time, so each stop has one primary reason. When a drug on the target worked only in a disease the ontology rates as related, a reading of the two diseases decides whether the success was in a subgroup or a stage of this one (wrong patients or wrong time) or a different disease (not causal); of the headline stops it read, nearly all were a different disease. A success in this disease only in biomarker-selected trials, when this program did not select, is wrong patients or wrong time. Where another drug on the target worked in this disease and the program's sources judge the target not causal or cannot tell, a reading compares that success with the program: when it was in a different disease than the ontology suggests, or does not show the target works (the other drug acted through another target, a combination partner carried it, or later trials contradicted it), the program's own verdict stands; otherwise the comparison gives wrong patients or wrong time, a drug that fell short or a trial that could not answer. A drug with no single molecular target takes the verdict on its mechanism. Otherwise the verdict read from the program's sources decides: wrong patients or wrong time, or trial inadequate. Everything else is unresolved. A not-causal call rests on the stop's own evidence when its sources judge the target not causal, and otherwise on the target's later record alone.
 
 By disease area, each failure mode as a share of the area's stops.
 
-| Disease area | Stops | Target not causal | Causal: drug fell short | Causal: wrong patients | Causal: wrong time | Unclear: trial couldn't answer | Unclear: unresolved |
-| :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| All areas | 1,148 | 74% | 7% | 6% | 1% | 8% | 3% |
-| Oncology | 350 | 69% | 9% | 12% | 1% | 4% | 3% |
-| Autoimmune | 132 | 79% | 5% | 5% | 0% | 10% | 2% |
-| Neurology | 129 | 78% | 5% | 6% | 2% | 6% | 3% |
-| Other | 129 | 87% | 1% | 1% | 0% | 7% | 5% |
-| Respiratory | 81 | 79% | 2% | 4% | 0% | 12% | 2% |
-| Psychiatry | 63 | 75% | 3% | 2% | 0% | 17% | 3% |
-| Cardiovascular | 58 | 72% | 3% | 5% | 3% | 10% | 5% |
-| Infectious disease | 46 | 37% | 22% | 2% | 13% | 20% | 7% |
-| Gastroenterology | 38 | 76% | 5% | 3% | 3% | 11% | 3% |
-| Ophthalmology | 38 | 76% | 5% | 3% | 3% | 11% | 3% |
-| Endocrine | 29 | 52% | 28% | 7% | 0% | 10% | 3% |
-| Metabolic | 20 | 80% | 0% | 10% | 0% | 10% | 0% |
-| Allergy | 14 | 86% | 7% | 0% | 0% | 0% | 7% |
-| Urology | 11 | 82% | 0% | 9% | 0% | 9% | 0% |
-| Hematology | 10 | 60% | 20% | 0% | 0% | 0% | 20% |
+| Disease area | Stops | Target not causal | Causal: drug fell short | Causal: wrong patients or time | Unclear: trial couldn't answer | Unclear: unresolved |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| All areas | 1,148 | 74% | 7% | 8% | 8% | 3% |
+| Oncology | 350 | 69% | 9% | 14% | 4% | 3% |
+| Autoimmune | 132 | 79% | 5% | 5% | 10% | 2% |
+| Neurology | 129 | 80% | 5% | 6% | 6% | 3% |
+| Other | 129 | 87% | 1% | 1% | 7% | 5% |
+| Respiratory | 81 | 79% | 2% | 4% | 12% | 2% |
+| Psychiatry | 63 | 76% | 3% | 2% | 17% | 2% |
+| Cardiovascular | 58 | 72% | 3% | 9% | 10% | 5% |
+| Infectious disease | 46 | 37% | 22% | 15% | 20% | 7% |
+| Gastroenterology | 38 | 76% | 5% | 5% | 11% | 3% |
+| Ophthalmology | 38 | 76% | 5% | 5% | 11% | 3% |
+| Endocrine | 29 | 52% | 28% | 7% | 10% | 3% |
+| Metabolic | 20 | 80% | 0% | 10% | 10% | 0% |
+| Allergy | 14 | 86% | 7% | 0% | 0% | 7% |
+| Urology | 11 | 82% | 0% | 9% | 9% | 0% |
+| Hematology | 10 | 60% | 20% | 0% | 0% | 20% |
 
 Every disease with at least ten such stops, by group and then by failure mode.
 
-| Disease | Area | Stops | Target not causal | Target causal | Unclear | Causal: drug fell short | Causal: wrong patients | Causal: wrong time | Unclear: trial couldn't answer | Unclear: unresolved |
-| :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| No disease term (symptom or procedure) | Other | 49 | 92% | 0% | 8% | 0% | 0% | 0% | 4% | 4% |
-| Non-small cell lung carcinoma | Oncology | 40 | 75% | 18% | 8% | 2% | 12% | 2% | 5% | 2% |
-| Rheumatoid arthritis | Autoimmune | 32 | 75% | 9% | 16% | 6% | 3% | 0% | 12% | 3% |
-| Asthma | Respiratory | 30 | 83% | 7% | 10% | 3% | 3% | 0% | 7% | 3% |
-| Alzheimer disease | Neurology | 27 | 78% | 15% | 7% | 4% | 11% | 0% | 4% | 4% |
-| Colorectal cancer | Oncology | 24 | 58% | 29% | 12% | 8% | 21% | 0% | 12% | 0% |
-| Ovarian cancer | Oncology | 22 | 64% | 23% | 14% | 14% | 9% | 0% | 5% | 9% |
-| Breast cancer | Oncology | 19 | 68% | 32% | 0% | 5% | 26% | 0% | 0% | 0% |
-| Ulcerative colitis | Autoimmune | 18 | 67% | 17% | 17% | 11% | 6% | 0% | 17% | 0% |
-| Malignant pancreatic neoplasm | Oncology | 17 | 76% | 12% | 12% | 0% | 12% | 0% | 0% | 12% |
-| Hepatocellular carcinoma | Oncology | 17 | 59% | 35% | 6% | 18% | 18% | 0% | 6% | 0% |
-| Atopic eczema | Other | 15 | 93% | 0% | 7% | 0% | 0% | 0% | 0% | 7% |
-| Prostate cancer | Oncology | 15 | 80% | 20% | 0% | 20% | 0% | 0% | 0% | 0% |
-| Schizophrenia | Psychiatry | 14 | 100% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
-| Type 2 diabetes mellitus | Endocrine | 14 | 36% | 36% | 29% | 21% | 14% | 0% | 21% | 7% |
-| Chronic obstructive pulmonary disease | Respiratory | 14 | 86% | 7% | 7% | 0% | 7% | 0% | 7% | 0% |
-| Acute myeloid leukemia | Oncology | 13 | 77% | 15% | 8% | 8% | 8% | 0% | 8% | 0% |
-| Small cell lung carcinoma | Oncology | 13 | 92% | 8% | 0% | 0% | 8% | 0% | 0% | 0% |
-| Systemic lupus erythematosus | Autoimmune | 12 | 58% | 25% | 17% | 0% | 25% | 0% | 17% | 0% |
-| Plasma cell myeloma | Oncology | 12 | 75% | 25% | 0% | 17% | 8% | 0% | 0% | 0% |
-| Major depressive disorder | Psychiatry | 12 | 50% | 17% | 33% | 8% | 8% | 0% | 17% | 17% |
-| Idiopathic pulmonary fibrosis | Respiratory | 11 | 91% | 0% | 9% | 0% | 0% | 0% | 0% | 9% |
-| Crohn disease | Autoimmune | 10 | 70% | 10% | 20% | 10% | 0% | 0% | 20% | 0% |
-| Diffuse large B-cell lymphoma | Oncology | 10 | 70% | 20% | 10% | 20% | 0% | 0% | 10% | 0% |
+| Disease | Area | Stops | Target not causal | Target causal | Unclear | Causal: drug fell short | Causal: wrong patients or time | Unclear: trial couldn't answer | Unclear: unresolved |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| No disease term (symptom or procedure) | Other | 49 | 92% | 0% | 8% | 0% | 0% | 4% | 4% |
+| Non-small cell lung carcinoma | Oncology | 40 | 78% | 15% | 8% | 2% | 12% | 5% | 2% |
+| Rheumatoid arthritis | Autoimmune | 32 | 75% | 9% | 16% | 6% | 3% | 12% | 3% |
+| Asthma | Respiratory | 30 | 83% | 7% | 10% | 3% | 3% | 7% | 3% |
+| Alzheimer disease | Neurology | 27 | 85% | 7% | 7% | 4% | 4% | 4% | 4% |
+| Colorectal cancer | Oncology | 24 | 58% | 29% | 12% | 8% | 21% | 12% | 0% |
+| Ovarian cancer | Oncology | 22 | 64% | 23% | 14% | 14% | 9% | 5% | 9% |
+| Breast cancer | Oncology | 19 | 68% | 32% | 0% | 5% | 26% | 0% | 0% |
+| Ulcerative colitis | Autoimmune | 18 | 67% | 17% | 17% | 11% | 6% | 17% | 0% |
+| Malignant pancreatic neoplasm | Oncology | 17 | 76% | 12% | 12% | 0% | 12% | 0% | 12% |
+| Hepatocellular carcinoma | Oncology | 17 | 59% | 35% | 6% | 18% | 18% | 6% | 0% |
+| Atopic eczema | Other | 15 | 93% | 0% | 7% | 0% | 0% | 0% | 7% |
+| Prostate cancer | Oncology | 15 | 80% | 20% | 0% | 20% | 0% | 0% | 0% |
+| Schizophrenia | Psychiatry | 14 | 100% | 0% | 0% | 0% | 0% | 0% | 0% |
+| Type 2 diabetes mellitus | Endocrine | 14 | 36% | 36% | 29% | 21% | 14% | 21% | 7% |
+| Chronic obstructive pulmonary disease | Respiratory | 14 | 86% | 7% | 7% | 0% | 7% | 7% | 0% |
+| Acute myeloid leukemia | Oncology | 13 | 77% | 15% | 8% | 8% | 8% | 8% | 0% |
+| Small cell lung carcinoma | Oncology | 13 | 92% | 8% | 0% | 0% | 8% | 0% | 0% |
+| Systemic lupus erythematosus | Autoimmune | 12 | 58% | 25% | 17% | 0% | 25% | 17% | 0% |
+| Plasma cell myeloma | Oncology | 12 | 75% | 25% | 0% | 17% | 8% | 0% | 0% |
+| Major depressive disorder | Psychiatry | 12 | 58% | 17% | 25% | 8% | 8% | 17% | 8% |
+| Idiopathic pulmonary fibrosis | Respiratory | 11 | 91% | 0% | 9% | 0% | 0% | 0% | 9% |
+| Crohn disease | Autoimmune | 10 | 70% | 10% | 20% | 10% | 0% | 20% | 0% |
+| Diffuse large B-cell lymphoma | Oncology | 10 | 70% | 20% | 10% | 20% | 0% | 10% | 0% |
 
 ### Why efficacy failed
 

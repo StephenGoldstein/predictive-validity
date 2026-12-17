@@ -13,13 +13,13 @@
 | FDA approval | Blood or imaging marker | 26 of 187 | 461 of 2,819 | 0.85 (0.45–1.61) | 0.618 | 0.69 (0.41–1.18) | 0.176 |
 | FDA approval | Clinical observation | 37 of 157 | 450 of 2,849 | 1.49 (0.92–2.43) | 0.108 | 1.78 (1.14–2.78) | 0.011 |
 | FDA approval | Approved for another disease | 51 of 333 | 436 of 2,673 | 0.94 (0.66–1.34) | 0.728 | 0.99 (0.70–1.40) | 0.974 |
-| Stop, target never validated in the disease | Genetics, human or tumour | 20 of 285 | 383 of 2,388 | 0.44 (0.26–0.74) | 0.002 | 0.61 (0.37–0.99) | 0.048 |
-| Stop, target never validated in the disease | Human genetics | 12 of 208 | 391 of 2,465 | 0.36 (0.19–0.69) | 0.002 | 0.55 (0.30–1.03) | 0.063 |
-| Stop, target never validated in the disease | Tumour genetics | 8 of 77 | 395 of 2,596 | 0.68 (0.33–1.41) | 0.301 | 0.72 (0.35–1.49) | 0.370 |
-| Stop, target never validated in the disease | Diseased tissue | 122 of 845 | 281 of 1,828 | 0.94 (0.72–1.23) | 0.646 | 0.92 (0.72–1.18) | 0.495 |
-| Stop, target never validated in the disease | Primary human cells | 40 of 182 | 363 of 2,491 | 1.51 (1.12–2.03) | 0.006 | 1.39 (1.05–1.85) | 0.021 |
-| Stop, target never validated in the disease | Cell lines | 19 of 120 | 384 of 2,553 | 1.05 (0.65–1.70) | 0.834 | 1.06 (0.68–1.65) | 0.807 |
-| Stop, target never validated in the disease | Mouse genetics | 34 of 203 | 369 of 2,470 | 1.12 (0.79–1.59) | 0.525 | 1.04 (0.74–1.46) | 0.806 |
-| Stop, target never validated in the disease | Animal-model pharmacology | 109 of 657 | 294 of 2,016 | 1.14 (0.90–1.44) | 0.284 | 1.11 (0.88–1.39) | 0.387 |
-| Stop, target never validated in the disease | Blood or imaging marker | 37 of 187 | 366 of 2,486 | 1.34 (0.96–1.89) | 0.088 | 1.13 (0.80–1.60) | 0.474 |
-| Stop, target never validated in the disease | Clinical observation | 20 of 157 | 383 of 2,516 | 0.84 (0.52–1.36) | 0.470 | 0.87 (0.53–1.40) | 0.558 |
+| Stop, target never validated in the disease | Genetics, human or tumour | 20 of 285 | 385 of 2,388 | 0.44 (0.26–0.73) | 0.002 | 0.60 (0.37–0.99) | 0.043 |
+| Stop, target never validated in the disease | Human genetics | 12 of 208 | 393 of 2,465 | 0.36 (0.19–0.69) | 0.002 | 0.55 (0.29–1.02) | 0.058 |
+| Stop, target never validated in the disease | Tumour genetics | 8 of 77 | 397 of 2,596 | 0.68 (0.33–1.40) | 0.295 | 0.71 (0.34–1.48) | 0.361 |
+| Stop, target never validated in the disease | Diseased tissue | 122 of 845 | 283 of 1,828 | 0.93 (0.71–1.22) | 0.609 | 0.91 (0.71–1.17) | 0.479 |
+| Stop, target never validated in the disease | Primary human cells | 42 of 182 | 363 of 2,491 | 1.58 (1.17–2.14) | 0.003 | 1.47 (1.10–1.96) | 0.009 |
+| Stop, target never validated in the disease | Cell lines | 19 of 120 | 386 of 2,553 | 1.05 (0.65–1.69) | 0.850 | 1.06 (0.68–1.65) | 0.804 |
+| Stop, target never validated in the disease | Mouse genetics | 34 of 203 | 371 of 2,470 | 1.12 (0.78–1.59) | 0.545 | 1.04 (0.74–1.45) | 0.832 |
+| Stop, target never validated in the disease | Animal-model pharmacology | 109 of 657 | 296 of 2,016 | 1.13 (0.89–1.43) | 0.311 | 1.09 (0.87–1.38) | 0.438 |
+| Stop, target never validated in the disease | Blood or imaging marker | 37 of 187 | 368 of 2,486 | 1.34 (0.95–1.88) | 0.094 | 1.13 (0.80–1.60) | 0.498 |
+| Stop, target never validated in the disease | Clinical observation | 20 of 157 | 385 of 2,516 | 0.83 (0.51–1.35) | 0.457 | 0.85 (0.53–1.39) | 0.525 |

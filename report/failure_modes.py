@@ -8,7 +8,7 @@ entry's traced stop (report.evidence_analysis.traced_stops) is split into failur
 - never reached: tolerability capped the dose, a PK, dose or formulation reason, or human evidence shows exposure or
   engagement too low (stop_not_reached);
 - and the drug engaged its target without benefit (stop_no_benefit), split into the failure modes of
-  report.engaged_modes: the target not causal, the wrong time, the wrong patients, the drug fell short, the
+  report.engaged_modes: the target not causal, the wrong patients or time, the drug fell short, the
   trial could not answer, unresolved.
 
 For each row of the evidence chart (report.evidence_lines.chart_rows: each kind and its values) and each line derived
@@ -37,7 +37,7 @@ from report.engaged_modes import ENGAGED_MODES, engaged_modes
 
 OUT = os.path.join(frame.REPO, "report", "output", "failure_modes")
 MODES = ["stop_not_reached", *(f"mode_{m}" for m in ENGAGED_MODES)]
-BY_RECORD = ("mode_not_causal", "mode_wrong_time", "mode_wrong_patients")  # modes the target's approval record defines
+BY_RECORD = ("mode_not_causal", "mode_wrong_patients_or_time")  # modes the target's approval record defines
 
 
 def with_modes(d: pd.DataFrame) -> pd.DataFrame:
