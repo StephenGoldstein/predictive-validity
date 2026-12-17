@@ -1051,21 +1051,427 @@ def goal_panel(axes, invader: bool) -> pd.DataFrame:
     return t[["area", "disease", "outcome_50", "why_not_one_drug", "drug", "single", "combination"]]
 
 
+FIG5_HEAD, FIG5_BODY, FIG5_NUM, FIG5_NOTE, FIG5_PANEL = 8.4, 8.0, 7.6, 7.2, 10.0
+
+FIG5_CLASS_LABELS = {
+    "complex": "Complex",
+    "acquired": "Acquired",
+    "complex_with_monogenic_forms": "Complex, monogenic forms",
+    "infectious": "Infectious disease",
+    "cancer": "Cancer",
+    "monogenic": "Monogenic",
+    "mendelian_heterogeneous": "Mendelian, multi-gene",
+    "chromosomal": "Chromosomal",
+    "mendelian_gene_unknown": "Mendelian, gene unknown",
+}
+
+FIG5_GROUP_SPECS = [
+    ("Choosing the target", "Target selection is the limit", ["complex", "acquired", "complex_with_monogenic_forms"]),
+    ("Target in a tumour or pathogen", "Resistance or access", ["infectious", "cancer"]),
+    ("Target known", "Target known", ["monogenic", "mendelian_heterogeneous", "chromosomal"]),
+    ("The cause", "Gene unknown", ["mendelian_gene_unknown"]),
+]
+
+FIG5_STATUS_STYLE = [
+    ("Never tried", "#e3e5e8", "#b8bcc2"),
+    ("Tried, none approved", "#bdbdbd", "#969696"),
+    ("Approved, not solved", journal.SKY, journal.SKY),
+    ("Solved", journal.BLUE, journal.BLUE),
+]
+
+FIG5_AREA_NAMES = {
+    "autoimmune": "Autoimmune",
+    "neurology": "Neurology",
+    "cardiovascular": "Cardiovascular",
+    "psychiatry": "Psychiatry",
+    "endocrine": "Endocrine",
+    "respiratory": "Respiratory",
+    "metabolic": "Metabolic",
+    "ophthalmology": "Ophthalmology",
+    "gastroenterology": "Gastroenterology",
+    "hematology": "Hematology",
+    "allergy": "Allergy",
+    "urology": "Urology",
+    "other": "Other",
+}
+
+FIG5_FLAGSHIP = [
+    ("psoriasis", "Psoriasis"),
+    ("asthma", "Asthma"),
+    ("type 2 diabetes mellitus", "Type 2 diabetes"),
+    ("heart failure", "Heart failure"),
+    ("chronic kidney disease", "Chronic kidney disease"),
+    ("chronic obstructive pulmonary disease", "COPD"),
+    ("bipolar disorder", "Bipolar disorder"),
+    ("rheumatoid arthritis", "Rheumatoid arthritis"),
+    ("migraine disorder", "Migraine"),
+    ("ulcerative colitis", "Ulcerative colitis"),
+    ("major depressive disorder", "Major depression"),
+    ("systemic lupus erythematosus", "SLE"),
+    ("Alzheimer disease", "Alzheimer's disease"),
+]
+
+
+def _load_fig5_data() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Load Fig. 5a disease/DALY class breakdowns and Fig. 5b 96-disease treatment-goal outcomes.
+    Reads live from report/output/{disease_landscape,disease_burden,single_target}/ when present; falls back
+    idempotently to committed fig5.values.csv for DB-free offline reproduction."""
+    csv_path = os.path.join(PAPER, "fig5.values.csv")
+
+    terms_p = os.path.join(OUT, "disease_landscape", "terms.csv")
+    status_p = os.path.join(OUT, "disease_burden", "status.csv")
+    if os.path.exists(terms_p) and os.path.exists(status_p):
+        st = landscape_status()
+        rows_a = []
+        for grp_key, _, classes in FIG5_GROUP_SPECS:
+            for g in classes:
+                by = st[st.genetics.eq(g)].groupby("family_status")[["diseases", "dalys"]].sum()
+                for col, scale in (("diseases", 1.0), ("dalys", 1e6)):
+                    for label, statuses, _ in figures.MAP_STATUS:
+                        w = float(by.reindex(list(statuses))[col].fillna(0).sum()) / scale
+                        rows_a.append({"group": grp_key, "class": g, "measure": col, "status": label, "value": w})
+        pa = pd.DataFrame(rows_a)
+    else:
+        df = pd.read_csv(csv_path)
+        pa = df[df["panel"].eq("a")][["group", "class", "measure", "status", "value"]].copy()
+
+    univ_p = os.path.join(OUT, "single_target", "universe.csv")
+    est_p = os.path.join(OUT, "single_target", "estimates.csv")
+    if os.path.exists(univ_p) and os.path.exists(est_p):
+        pb = goal_rows(invader=False)[["area", "disease", "outcome_50", "why_not_one_drug", "drug", "single", "combination"]].copy()
+    else:
+        df = pd.read_csv(csv_path)
+        pb = df[df["panel"].eq("b")][["area", "disease", "outcome_50", "why_not_one_drug", "drug", "single", "combination"]].copy()
+
+    return pa, pb
+
+
+def _fig5_outcome_color(row) -> str:
+    if row["outcome_50"] == "solved_by_one_drug":
+        return journal.BLUE
+    if row["outcome_50"] == "solved_by_stacking":
+        return journal.SKY
+    if row["why_not_one_drug"] == "different_patients":
+        return journal.ORANGE
+    if row["why_not_one_drug"] == "several_targets":
+        return journal.PURPLE
+    return "#9e9e9e"
+
+
+def _fig5_beeswarm_offsets(xs: list[float], dx_thresh: float = 3.2, step: float = 0.22) -> list[float]:
+    """Deterministic minimal vertical offsets for dots sitting within dx_thresh percentage points."""
+    order = np.argsort(xs)
+    ys = np.zeros(len(xs))
+    placed: list[tuple[float, float]] = []
+    candidates = [0.0, step, -step, 2 * step, -2 * step]
+    for i in order:
+        x = xs[i]
+        for cand in candidates:
+            if all(abs(x - px) >= dx_thresh or abs(cand - py) >= step * 0.85 for px, py in placed):
+                ys[i] = cand
+                placed.append((x, cand))
+                break
+        else:
+            ys[i] = 0.0
+            placed.append((x, 0.0))
+    return ys.tolist()
+
+
+def _fig5_draw_panel_a(fig, pa: pd.DataFrame) -> pd.DataFrame:
+    """Upgraded Fig. 5a: Distinct diseases (left) vs Global 2023 DALYs (right, tightened 0-600M)."""
+    a1 = place(fig, 48.0, 12.0, 56.0, 57.5)
+    a2 = place(fig, 114.5, 12.0, 62.5, 57.5)
+    tr1 = a1.get_yaxis_transform()
+    ax1_x = lambda mm: (mm - 48.0) / 56.0
+    x_l0, x_l1 = ax1_x(3.5), ax1_x(6.0)
+
+    for gx in (2000, 4000, 6000):
+        a1.axvline(gx, color="#efefef", linewidth=0.5, zorder=0)
+    for gx in (200, 400, 600):
+        a2.axvline(gx, color="#efefef", linewidth=0.5, zorder=0)
+
+    piv = pa.pivot_table(index=["class", "measure"], columns="status", values="value", aggfunc="sum").fillna(0.0)
+    total_dalys = float(pa[pa["measure"].eq("dalys")]["value"].sum())
+
+    y = 0.0
+    for g_idx, (_, title, classes) in enumerate(FIG5_GROUP_SPECS):
+        if g_idx:
+            a1.plot([x_l0, ax1_x(180.5)], [y + 0.48, y + 0.48], transform=tr1,
+                    color=journal.LIGHT, linewidth=0.55, clip_on=False, zorder=0)
+            y -= 0.22
+        grp_dalys = float(pa[pa["class"].isin(classes) & pa["measure"].eq("dalys")]["value"].sum())
+        share_pct = grp_dalys / total_dalys * 100
+        pct_str = f"{share_pct:.1f}%" if share_pct < 10 else f"{share_pct:.0f}%"
+        heading = f"{title} ({pct_str} of burden)" if g_idx == 0 else f"{title} ({pct_str})"
+        a1.text(x_l0, y, heading, transform=tr1, ha="left", va="center",
+                fontsize=FIG5_HEAD - 0.2, fontweight="bold", clip_on=False)
+        y -= 0.92
+        for cls in classes:
+            a1.text(x_l1, y, FIG5_CLASS_LABELS[cls], transform=tr1, ha="left", va="center",
+                    fontsize=FIG5_BODY - 0.2, clip_on=False)
+            for ax, meas, pad, min_in in ((a1, "diseases", 130, 820), (a2, "dalys", 12, 72)):
+                row = piv.loc[(cls, meas)]
+                tot = float(row.sum())
+                left = 0.0
+                for status, fill, _ in FIG5_STATUS_STYLE:
+                    v = float(row.get(status, 0.0))
+                    if v > 0:
+                        ax.barh(y, v, left=left, height=0.66, color=fill, edgecolor="white", linewidth=0.35, zorder=2)
+                        if v >= min_in and v / tot >= 0.16:
+                            txt_col = "#ffffff" if status == "Solved" else journal.INK
+                            ax.text(left + v / 2, y, f"{v / tot:.0%}", ha="center", va="center",
+                                    fontsize=FIG5_NOTE - 0.3, color=txt_col, zorder=4)
+                    left += v
+                ax.text(left + pad, y, f"{tot:,.0f}", ha="left", va="center", fontsize=FIG5_NUM - 0.3, clip_on=False)
+            y -= 0.88
+        y -= 0.14
+
+    ylim = (y + 0.42, 0.65)
+    a1.set_xlim(0, 6800)
+    a1.spines["bottom"].set_bounds(0, 6000)
+    a1.set_xticks([0, 2000, 4000, 6000])
+    a1.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{int(v):,}"))
+    a1.set_xlabel("Distinct diseases", fontsize=FIG5_BODY)
+
+    a2.set_xlim(0, 635)
+    a2.spines["bottom"].set_bounds(0, 600)
+    a2.set_xticks([0, 200, 400, 600])
+    a2.set_xlabel("Global burden, million DALYs (2023)", fontsize=FIG5_BODY)
+
+    handles = [matplotlib.patches.Patch(facecolor=f, edgecolor=e if s == "Never tried" else "none",
+                                        linewidth=0.4, label=s)
+               for s, f, e in FIG5_STATUS_STYLE]
+    a1.legend(handles=handles, loc="lower left", bbox_to_anchor=(x_l0, 1.03), ncol=4,
+              fontsize=FIG5_NOTE, handlelength=0.95, handletextpad=0.35, columnspacing=1.0, borderaxespad=0.0)
+
+    for ax in (a1, a2):
+        ax.set_facecolor("none")
+        ax.set_ylim(*ylim)
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="x", labelsize=FIG5_NUM)
+    return pa
+
+
 @styled
 def fig5():
-    """What remains: (a) every class of disease under the step that limits it, by distinct diseases and by burden, split
-    by how far drugs have got (remaining_panel); (b) how far the best single drug and the best combination bring each
-    disease that has drugs on three or more pathways, outside cancer and infection (goal_panel)."""
+    """Fig. 5 (Option A, 2-panel a-b): (a) distinct diseases vs global 2023 DALYs across bottleneck classes;
+    (b) 13-therapeutic-area beeswarm of all 96 non-cancer/non-infectious diseases across the 50% treatment goal."""
+    pa, pb = _load_fig5_data()
     fig = main_figure(170)
-    a1 = place(fig, 46, 3, 73, 38)
-    a2 = place(fig, 123, 3, 55, 38, sharey=a1)
-    b1 = place(fig, 46, 67, 22, 92)
-    b2 = place(fig, 134, 67, 22, 92)
-    parts = {"a": remaining_panel(a1, a2), "b": goal_panel([b1, b2], invader=False)}
-    legend_below(a1, 8)
-    a2.tick_params(axis="y", labelleft=False)  # the rows are named once, left of a's first half
-    journal.letters(fig, {"a": [a1, a2], "b": [b1, b2]})
-    save(fig, 5, parts)
+    _fig5_draw_panel_a(fig, pa)
+
+    b = place(fig, 44.0, 94.0, 114.0, 64.0)
+    tr = b.get_yaxis_transform()
+    ax_x = lambda mm: (mm - 44.0) / 114.0
+    x_l0, x_cnt = ax_x(4.0), ax_x(180.5)
+
+    for gx in (0, 25, 75, 100):
+        b.axvline(gx, color="#efefef", linewidth=0.5, zorder=0)
+    b.axvline(50.0, color="#444444", linewidth=0.8, linestyle=(0, (3, 2.5)), zorder=1)
+    b.text(50.0, 0.86, "50% treatment goal", ha="center", va="bottom",
+           fontsize=FIG5_NOTE, fontstyle="italic", color=journal.INK, clip_on=False)
+
+    b.text(x_cnt, 0.86, "Solved / N", transform=tr, ha="right", va="bottom",
+           fontsize=FIG5_NUM, fontweight="bold", clip_on=False)
+    b.plot([ax_x(163.0), x_cnt], [0.64, 0.64], transform=tr, color=journal.INK, linewidth=0.5, clip_on=False)
+
+    area_stats = []
+    for area, g in pb.groupby("area"):
+        solved = int(g["outcome_50"].isin(["solved_by_one_drug", "solved_by_stacking"]).sum())
+        best = g[["single", "combination"]].max(axis=1).median()
+        area_stats.append((solved / len(g), best, len(g), area, solved, g))
+    area_stats.sort(key=lambda x: (-x[0], -x[1], -x[2]))
+
+    anchors = {
+        "psoriasis": ("Psoriasis", 2.0, 0.0, "left"),
+        "heart failure": ("Heart failure (combo)", 2.0, 0.0, "left"),
+    }
+
+    y = 0.0
+    for idx, (_, _, n_a, area, solved, g) in enumerate(area_stats):
+        if idx % 2 == 0:
+            b.add_patch(matplotlib.patches.Rectangle(
+                (x_l0 - 0.01, y - 0.46), (x_cnt - x_l0) + 0.02, 0.92,
+                transform=tr, facecolor="#f7f8fa", edgecolor="none", clip_on=False, zorder=0))
+        pts = []
+        for _, r in g.iterrows():
+            sv = float(r["single"]) * 100 if pd.notna(r["single"]) else None
+            cv = float(r["combination"]) * 100 if pd.notna(r["combination"]) else None
+            x_main = sv if sv is not None else cv
+            pts.append((x_main, sv, cv, r))
+        offs = _fig5_beeswarm_offsets([p[0] for p in pts])
+        for (x_main, sv, cv, r), dy in zip(pts, offs):
+            yy = y + dy
+            col = _fig5_outcome_color(r)
+            if sv is not None and cv is not None and (cv - sv) >= 3.0:
+                b.plot([sv, cv], [yy, yy], color=col, linewidth=1.0, zorder=2)
+                b.plot(cv, yy, "o", markersize=4.4, markerfacecolor="#ffffff",
+                       markeredgecolor=col, markeredgewidth=0.95, zorder=4, clip_on=False)
+            if sv is not None:
+                b.plot(sv, yy, "o", markersize=4.5, markerfacecolor=col,
+                       markeredgecolor=journal.INK, markeredgewidth=0.45, zorder=3, clip_on=False)
+            elif cv is not None:
+                b.plot(cv, yy, "o", markersize=4.4, markerfacecolor="#ffffff",
+                       markeredgecolor=col, markeredgewidth=0.95, zorder=4, clip_on=False)
+            dlow = str(r["disease"]).lower()
+            if dlow in anchors:
+                lab, dx, ldy, ha = anchors[dlow]
+                ax_px = (cv if (cv is not None and "combo" in lab) else x_main) + dx
+                b.text(ax_px, yy + ldy, lab, ha=ha, va="center", fontsize=FIG5_NOTE - 0.4,
+                       fontstyle="italic", color=journal.INK, zorder=5)
+
+        b.text(x_l0, y, FIG5_AREA_NAMES.get(area, area), transform=tr, ha="left", va="center",
+               fontsize=FIG5_BODY, clip_on=False)
+        b.text(x_cnt, y, f"{solved}/{n_a}", transform=tr, ha="right", va="center",
+               fontsize=FIG5_NUM, clip_on=False)
+        y -= 1.00
+
+    b.set_facecolor("none")
+    b.set_yticks([])
+    b.spines["left"].set_visible(False)
+    b.set_xlim(0, 100)
+    b.set_ylim(y + 0.40, 0.65)
+    b.set_xticks([0, 25, 50, 75, 100])
+    b.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    b.tick_params(axis="x", labelsize=FIG5_NUM)
+    b.set_xlabel("Patients reaching treatment goal beyond control, or events prevented", fontsize=FIG5_BODY)
+
+    handles_b = [
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.BLUE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Solved by 1 drug"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.SKY,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Solved by combo"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.ORANGE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Different patients"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.PURPLE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Several targets"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor="#9e9e9e",
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Unresolved"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.4, markerfacecolor="#ffffff",
+                                markeredgecolor=journal.INK, markeredgewidth=0.95, label="Best combination"),
+    ]
+    b.legend(handles=handles_b, loc="lower left", bbox_to_anchor=(x_l0, 1.06), ncol=3,
+             fontsize=FIG5_NOTE, handletextpad=0.25, columnspacing=0.9, borderaxespad=0.0, labelspacing=0.22)
+
+    w, h = fig.get_size_inches() / journal.MM
+    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 1.5, 79.0)):
+        fig.text(xm / w, 1 - ym / h, letter, fontsize=FIG5_PANEL, fontweight="bold",
+                 ha="left", va="top", color=journal.INK)
+    save(fig, 5, {"a": pa, "b": pb})
+
+
+@styled
+def fig5_option_b():
+    """Fig. 5 (Option B, 3-panel a-c): (a) distinct diseases vs global 2023 DALYs; (b) 13-area solved vs not-solved
+    stacked counts; (c) 13 flagship high-burden diseases showing single-drug vs combo effect and switch mechanisms."""
+    pa, pb = _load_fig5_data()
+    fig = main_figure(170)
+    _fig5_draw_panel_a(fig, pa)
+
+    b = place(fig, 36.5, 94.0, 44.0, 64.0)
+    tr_b = b.get_yaxis_transform()
+    ax_b_x = lambda mm: (mm - 36.5) / 44.0
+    x_bl0 = ax_b_x(4.0)
+
+    area_rows = []
+    for area, g in pb.groupby("area"):
+        n1 = int(g["outcome_50"].eq("solved_by_one_drug").sum())
+        nc = int(g["outcome_50"].eq("solved_by_stacking").sum())
+        nu = len(g) - n1 - nc
+        area_rows.append(((n1 + nc) / len(g), len(g), area, n1, nc, nu))
+    area_rows.sort(key=lambda x: (-x[0], -x[1]))
+
+    b_vals, y = [], 0.0
+    for _, n_a, area, n1, nc, nu in area_rows:
+        left = 0.0
+        for val, fill in ((n1, journal.BLUE), (nc, journal.SKY), (nu, "#d6d8dc")):
+            if val > 0:
+                b.barh(y, val, left=left, height=0.66, color=fill, edgecolor="white", linewidth=0.4, zorder=2)
+            left += val
+        b.text(n_a + 0.45, y, f"{n1 + nc}/{n_a}", ha="left", va="center", fontsize=FIG5_NOTE, clip_on=False)
+        b.text(x_bl0, y, FIG5_AREA_NAMES.get(area, area), transform=tr_b, ha="left", va="center",
+               fontsize=FIG5_BODY - 0.2, clip_on=False)
+        b_vals.append({"area": area, "solved_one": n1, "solved_combo": nc, "not_solved": nu, "total": n_a})
+        y -= 1.00
+
+    b.set_yticks([])
+    b.spines["left"].set_visible(False)
+    b.set_xlim(0, 18.5)
+    b.spines["bottom"].set_bounds(0, 15)
+    b.set_xticks([0, 5, 10, 15])
+    b.set_ylim(y + 0.40, 0.65)
+    b.tick_params(axis="x", labelsize=FIG5_NUM)
+    b.set_xlabel("Diseases (solved / total)", fontsize=FIG5_BODY)
+    handles_b = [
+        matplotlib.patches.Patch(facecolor=journal.BLUE, edgecolor="none", label="1 drug"),
+        matplotlib.patches.Patch(facecolor=journal.SKY, edgecolor="none", label="Combo"),
+        matplotlib.patches.Patch(facecolor="#d6d8dc", edgecolor="#b0b4ba", linewidth=0.4, label="Not solved"),
+    ]
+    b.legend(handles=handles_b, loc="lower left", bbox_to_anchor=(x_bl0, 1.03), ncol=3,
+             fontsize=FIG5_NOTE, handlelength=0.85, handletextpad=0.3, columnspacing=0.7, borderaxespad=0.0)
+
+    c = place(fig, 134.5, 94.0, 45.5, 64.0)
+    tr_c = c.get_yaxis_transform()
+    ax_c_x = lambda mm: (mm - 134.5) / 45.5
+    x_cl0 = ax_c_x(95.5)
+
+    for gx in (0, 25, 75, 100):
+        c.axvline(gx, color="#efefef", linewidth=0.5, zorder=0)
+    c.axvline(50.0, color="#444444", linewidth=0.75, linestyle=(0, (3, 2.5)), zorder=1)
+
+    pb_by_low = pb.assign(dlow=pb["disease"].str.lower()).set_index("dlow")
+    c_vals, y = [], 0.0
+    for dkey, dlabel in FIG5_FLAGSHIP:
+        r = pb_by_low.loc[dkey.lower()]
+        if isinstance(r, pd.DataFrame):
+            r = r.iloc[0]
+        col = _fig5_outcome_color(r)
+        sv = float(r["single"]) * 100 if pd.notna(r["single"]) else None
+        cv = float(r["combination"]) * 100 if pd.notna(r["combination"]) else None
+        if sv is not None and cv is not None and (cv - sv) >= 3.0:
+            c.plot([sv, cv], [y, y], color=col, linewidth=1.3, zorder=2)
+            c.plot(cv, y, "o", markersize=4.8, markerfacecolor="#ffffff",
+                   markeredgecolor=col, markeredgewidth=1.0, zorder=4, clip_on=False)
+        if sv is not None:
+            c.plot(sv, y, "o", markersize=5.0, markerfacecolor=col,
+                   markeredgecolor=journal.INK, markeredgewidth=0.5, zorder=3, clip_on=False)
+        c.text(x_cl0, y, dlabel, transform=tr_c, ha="left", va="center",
+               fontsize=FIG5_BODY - 0.2, clip_on=False)
+        c_vals.append({"disease": r["disease"], "label": dlabel, "outcome_50": r["outcome_50"],
+                       "why_not_one_drug": r["why_not_one_drug"], "single": r["single"],
+                       "combination": r["combination"]})
+        y -= 1.00
+
+    c.text(52.5, y + 0.85, "50% goal", ha="left", va="bottom",
+           fontsize=FIG5_NOTE, fontstyle="italic", color=journal.INK, zorder=5)
+    c.set_yticks([])
+    c.spines["left"].set_visible(False)
+    c.set_xlim(0, 100)
+    c.set_ylim(y + 0.40, 0.65)
+    c.set_xticks([0, 25, 50, 75, 100])
+    c.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    c.tick_params(axis="x", labelsize=FIG5_NUM)
+    c.set_xlabel("Patients reaching goal beyond control", fontsize=FIG5_BODY)
+
+    handles_c = [
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.5, markerfacecolor=journal.ORANGE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Different patients"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.5, markerfacecolor=journal.PURPLE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Several targets"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.4, markerfacecolor="#ffffff",
+                                markeredgecolor=journal.INK, markeredgewidth=0.95, label="Best combo"),
+    ]
+    c.legend(handles=handles_c, loc="lower left", bbox_to_anchor=(x_cl0, 1.03), ncol=3,
+             fontsize=FIG5_NOTE - 0.2, handletextpad=0.25, columnspacing=0.55, borderaxespad=0.0)
+
+    w, h = fig.get_size_inches() / journal.MM
+    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 1.5, 81.5), ("c", 92.5, 81.5)):
+        fig.text(xm / w, 1 - ym / h, letter, fontsize=FIG5_PANEL, fontweight="bold",
+                 ha="left", va="top", color=journal.INK)
+    journal.save(fig, os.path.join(PAPER, "fig5_option_b"),
+                 pd.concat([pa.assign(panel="a"), pd.DataFrame(b_vals).assign(panel="b"),
+                            pd.DataFrame(c_vals).assign(panel="c")], ignore_index=True))
 
 
 # Extended Data ------------------------------------------------------------------------------------------------------
