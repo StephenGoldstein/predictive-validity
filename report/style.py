@@ -22,7 +22,7 @@ from matplotlib.transforms import Bbox
 
 MM = 1 / 25.4
 SINGLE, DOUBLE, MAX_HEIGHT = 89 * MM, 183 * MM, 247 * MM   # Nature Portfolio column widths and page height, inches
-BASE, FLOOR, PANEL, MAX_FONT = 7, 6, 8, 10                # points: default body; floor; default panel; max allowed
+BASE, FLOOR, PANEL = 7, 6, 8                                # points: labels and ticks; annotations; panel letters
 
 INK = "#000000"
 # Okabe-Ito, colour-blind safe
@@ -96,7 +96,7 @@ def breaches(fig) -> list[str]:
         text = t.get_text().strip()
         if not text or not t.get_visible():
             continue
-        if not FLOOR <= t.get_fontsize() <= MAX_FONT:
+        if not FLOOR <= t.get_fontsize() <= PANEL:
             out.append(f"{text[:40]!r} at {t.get_fontsize():g} pt")
         if mpl.colors.to_hex(t.get_color()) not in (INK, "#ffffff"):
             out.append(f"{text[:40]!r} in {mpl.colors.to_hex(t.get_color())}")
