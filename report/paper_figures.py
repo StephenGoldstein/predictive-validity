@@ -1158,29 +1158,37 @@ def _fig5_outcome_color(row) -> str:
     return "#9e9e9e"
 
 
-def _fig5_beeswarm_offsets(xs: list[float], dx_thresh: float = 3.2, step: float = 0.22) -> list[float]:
-    """Deterministic minimal vertical offsets for dots sitting within dx_thresh percentage points."""
+def _fig5_beeswarm_offsets(xs: list[float], x_mm_per_pct: float = 1.14, y_mm_per_row: float = 5.90,
+                           min_dist_mm: float = 1.62) -> list[float]:
+    """Deterministic minimal physical-mm vertical offsets so circular markers never touch or overlap."""
     order = np.argsort(xs)
     ys = np.zeros(len(xs))
     placed: list[tuple[float, float]] = []
-    candidates = [0.0, step, -step, 2 * step, -2 * step]
+    # Fine symmetric candidates inside [-0.36, +0.36] row units so dots stay strictly inside their row band
+    candidates = [0.0] + [s * k for k in (0.14, 0.22, 0.28, 0.34, 0.38) for s in (1.0, -1.0)]
+    min_d2 = min_dist_mm ** 2
     for i in order:
         x = xs[i]
         for cand in candidates:
-            if all(abs(x - px) >= dx_thresh or abs(cand - py) >= step * 0.85 for px, py in placed):
+            if all(((x - px) * x_mm_per_pct) ** 2 + ((cand - py) * y_mm_per_row) ** 2 >= min_d2 for px, py in placed):
                 ys[i] = cand
                 placed.append((x, cand))
                 break
         else:
-            ys[i] = 0.0
-            placed.append((x, 0.0))
+            # Fallback: pick candidate maximizing minimum distance to already-placed dots
+            best_c = max(
+                candidates,
+                key=lambda c: min(((x - px) * x_mm_per_pct) ** 2 + ((c - py) * y_mm_per_row) ** 2 for px, py in placed),
+            )
+            ys[i] = best_c
+            placed.append((x, best_c))
     return ys.tolist()
 
 
-def _fig5_draw_panel_a(fig, pa: pd.DataFrame) -> pd.DataFrame:
+def _fig5_draw_panel_a(fig, pa: pd.DataFrame, height_mm: float = 57.5) -> pd.DataFrame:
     """Upgraded Fig. 5a: Distinct diseases (left) vs Global 2023 DALYs (right, tightened 0-600M)."""
-    a1 = place(fig, 48.0, 12.0, 56.0, 57.5)
-    a2 = place(fig, 114.5, 12.0, 62.5, 57.5)
+    a1 = place(fig, 48.0, 11.0, 56.0, height_mm)
+    a2 = place(fig, 114.5, 11.0, 62.5, height_mm)
     tr1 = a1.get_yaxis_transform()
     ax1_x = lambda mm: (mm - 48.0) / 56.0
     x_l0, x_l1 = ax1_x(3.5), ax1_x(6.0)
@@ -1256,12 +1264,12 @@ def _fig5_draw_panel_a(fig, pa: pd.DataFrame) -> pd.DataFrame:
 @styled
 def fig5():
     """Fig. 5 (Option A, 2-panel a-b): (a) distinct diseases vs global 2023 DALYs across bottleneck classes;
-    (b) 13-therapeutic-area beeswarm of all 96 non-cancer/non-infectious diseases across the 50% treatment goal."""
+    (b) 13-therapeutic-area distribution of all 96 non-cancer/non-infectious diseases across the 50% treatment goal."""
     pa, pb = _load_fig5_data()
     fig = main_figure(170)
-    _fig5_draw_panel_a(fig, pa)
+    _fig5_draw_panel_a(fig, pa, height_mm=50.5)
 
-    b = place(fig, 44.0, 94.0, 114.0, 64.0)
+    b = place(fig, 44.0, 82.0, 114.0, 78.0)
     tr = b.get_yaxis_transform()
     ax_x = lambda mm: (mm - 44.0) / 114.0
     x_l0, x_cnt = ax_x(4.0), ax_x(180.5)
@@ -1269,10 +1277,10 @@ def fig5():
     for gx in (0, 25, 75, 100):
         b.axvline(gx, color="#efefef", linewidth=0.5, zorder=0)
     b.axvline(50.0, color="#444444", linewidth=0.8, linestyle=(0, (3, 2.5)), zorder=1)
-    b.text(50.0, 0.86, "50% treatment goal", ha="center", va="bottom",
+    b.text(50.0, 0.84, "50% treatment goal", ha="center", va="bottom",
            fontsize=FIG5_NOTE, fontstyle="italic", color=journal.INK, clip_on=False)
 
-    b.text(x_cnt, 0.86, "Solved / N", transform=tr, ha="right", va="bottom",
+    b.text(x_cnt, 0.84, "Solved / N", transform=tr, ha="right", va="bottom",
            fontsize=FIG5_NUM, fontweight="bold", clip_on=False)
     b.plot([ax_x(163.0), x_cnt], [0.64, 0.64], transform=tr, color=journal.INK, linewidth=0.5, clip_on=False)
 
@@ -1284,15 +1292,15 @@ def fig5():
     area_stats.sort(key=lambda x: (-x[0], -x[1], -x[2]))
 
     anchors = {
-        "psoriasis": ("Psoriasis", 2.0, 0.0, "left"),
-        "heart failure": ("Heart failure", 2.0, 0.0, "left"),
+        "psoriasis": ("Psoriasis", 1.8, 0.0, "left"),
+        "heart failure": ("Heart failure", 1.8, 0.0, "left"),
     }
 
     y = 0.0
-    for idx, (_, _, n_a, area, solved, g) in enumerate(area_stats):
+    for idx, (_, med, n_a, area, solved, g) in enumerate(area_stats):
         if idx % 2 == 0:
             b.add_patch(matplotlib.patches.Rectangle(
-                (x_l0 - 0.01, y - 0.46), (x_cnt - x_l0) + 0.02, 0.92,
+                (x_l0 - 0.01, y - 0.48), (x_cnt - x_l0) + 0.02, 0.96,
                 transform=tr, facecolor="#f7f8fa", edgecolor="none", clip_on=False, zorder=0))
         pts = []
         for _, r in g.iterrows():
@@ -1300,19 +1308,24 @@ def fig5():
             cv = float(r["combination"]) * 100 if pd.notna(r["combination"]) else None
             best = max(v for v in (sv, cv) if v is not None)
             pts.append((best, r))
-        offs = _fig5_beeswarm_offsets([p[0] for p in pts], dx_thresh=2.8, step=0.23)
+        xs_area = [p[0] for p in pts]
+        # Subtle range spine + vertical median tick anchor each row's distribution cleanly
+        b.plot([min(xs_area), max(xs_area)], [y, y], color="#d4d7dc", linewidth=0.9, zorder=1)
+        b.plot([med * 100, med * 100], [y - 0.32, y + 0.32], color="#444444", linewidth=1.35, zorder=2)
+
+        offs = _fig5_beeswarm_offsets(xs_area, x_mm_per_pct=1.14, y_mm_per_row=5.90, min_dist_mm=1.62)
         for (best, r), dy in zip(pts, offs):
             yy = y + dy
             col = _fig5_outcome_color(r)
             is_combo = r["outcome_50"] == "solved_by_stacking"
             marker = "D" if is_combo else "o"
-            ms = 4.5 if is_combo else 4.6
+            ms = 3.6 if is_combo else 3.7
             b.plot(best, yy, marker, markersize=ms, markerfacecolor=col,
-                   markeredgecolor=journal.INK, markeredgewidth=0.5, zorder=4 if is_combo else 3, clip_on=False)
+                   markeredgecolor=journal.INK, markeredgewidth=0.45, zorder=4 if is_combo else 3, clip_on=False)
             dlow = str(r["disease"]).lower()
             if dlow in anchors:
                 lab, dx, ldy, ha = anchors[dlow]
-                b.text(best + dx, yy + ldy, lab, ha=ha, va="center", fontsize=FIG5_NOTE - 0.4,
+                b.text(best + dx, yy + ldy, lab, ha=ha, va="center", fontsize=FIG5_NOTE - 0.3,
                        fontstyle="italic", color=journal.INK, zorder=5)
 
         b.text(x_l0, y, FIG5_AREA_NAMES.get(area, area), transform=tr, ha="left", va="center",
@@ -1325,29 +1338,31 @@ def fig5():
     b.set_yticks([])
     b.spines["left"].set_visible(False)
     b.set_xlim(0, 100)
-    b.set_ylim(y + 0.40, 0.65)
+    b.set_ylim(y + 0.42, 0.65)
     b.set_xticks([0, 25, 50, 75, 100])
     b.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
     b.tick_params(axis="x", labelsize=FIG5_NUM)
     b.set_xlabel("Best achieved effect (patients reaching goal beyond control, or events prevented)", fontsize=FIG5_BODY)
 
     handles_b = [
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.BLUE,
-                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Solved by 1 drug"),
-        matplotlib.lines.Line2D([], [], marker="D", linestyle="", markersize=4.4, markerfacecolor=journal.SKY,
-                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Solved only by combo"),
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.ORANGE,
-                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Different patients"),
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.PURPLE,
-                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Several targets"),
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor="#9e9e9e",
-                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Unresolved"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.1, markerfacecolor=journal.BLUE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Solved by 1 drug"),
+        matplotlib.lines.Line2D([], [], marker="D", linestyle="", markersize=3.9, markerfacecolor=journal.SKY,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Solved only by combo"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.1, markerfacecolor=journal.ORANGE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Different patients"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.1, markerfacecolor=journal.PURPLE,
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Several targets"),
+        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.1, markerfacecolor="#9e9e9e",
+                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Unresolved"),
+        matplotlib.lines.Line2D([], [], marker="|", linestyle="", markersize=6.5, markeredgewidth=1.35,
+                                color="#333333", label="Area median"),
     ]
-    b.legend(handles=handles_b, loc="lower left", bbox_to_anchor=(x_l0, 1.06), ncol=3,
-             fontsize=FIG5_NOTE, handletextpad=0.25, columnspacing=0.9, borderaxespad=0.0, labelspacing=0.22)
+    b.legend(handles=handles_b, loc="lower left", bbox_to_anchor=(x_l0, 1.045), ncol=3,
+             fontsize=FIG5_NOTE, handletextpad=0.25, columnspacing=0.9, borderaxespad=0.0, labelspacing=0.2)
 
     w, h = fig.get_size_inches() / journal.MM
-    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 1.5, 79.0)):
+    for letter, xm, ym in (("a", 1.5, 1.5), ("b", 1.5, 70.5)):
         fig.text(xm / w, 1 - ym / h, letter, fontsize=FIG5_PANEL, fontweight="bold",
                  ha="left", va="top", color=journal.INK)
     save(fig, 5, {"a": pa, "b": pb})
