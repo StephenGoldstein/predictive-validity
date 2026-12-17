@@ -692,8 +692,8 @@ def _fig2_draw_top_ab(fig, origins_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(values)
 
 
-def _fig2_draw_paired_p2_row(ax, y: float, p_w: float, lo: float, hi: float, p_wo: float, col: str) -> None:
-    """Paired horizontal bars: solid coloured bar + 95% Wilson CI (with evidence) over a slim grey baseline bar."""
+def _fig2_draw_p2_bar(ax, y: float, p_w: float, lo: float, hi: float, p_wo: float, col: str) -> None:
+    """Paired bars: route-coloured supported bar (+ 95% Wilson CI) directly above the slim grey unbacked baseline."""
     fill = "#4c99c8" if col == journal.BLUE else ("#6e6e6e" if col == journal.BLACK else "#4ca98c")
     ax.barh(y + 0.14, p_w, height=0.40, color=fill, edgecolor=col, linewidth=0.55, zorder=3)
     eb = ax.errorbar(p_w, y + 0.14, xerr=[[p_w - lo], [hi - p_w]], fmt="none",
@@ -717,16 +717,16 @@ def _fig2_new_tools_record(key: str, r) -> dict:
 def fig2():
     """Fig. 2 (Option A, 4-panel a-d): (a-b) 2008-2019 earliest target origins and FDA approval risk ratios;
     (c) 2020-2025 pipeline scale by furthest phase for newer target-selection methods and benchmarks;
-    (d) paired-bar 4-year Phase 2->3 advancement (with evidence + 95% Wilson CI over matched without-evidence bar)."""
+    (d) 4-year Phase 2->3 advancement bars (95% Wilson CI) paired with each cohort's unbacked baseline."""
     origins_df, nt_df = _load_fig2_data()
     fig = main_figure(170)
     ab_vals = _fig2_draw_top_ab(fig, origins_df)
 
-    c = place(fig, 56.0, 114.5, 44.0, 44.0)
-    d = place(fig, 112.0, 114.5, 41.0, 44.0)
+    c = place(fig, 56.0, 114.5, 42.0, 44.0)
+    d = place(fig, 110.0, 114.5, 41.0, 44.0)
     tr_c, tr_d = c.get_yaxis_transform(), d.get_yaxis_transform()
-    ax_c_x = lambda mm: (mm - 56.0) / 44.0
-    ax_d_x = lambda mm: (mm - 112.0) / 41.0
+    ax_c_x = lambda mm: (mm - 56.0) / 42.0
+    ax_d_x = lambda mm: (mm - 110.0) / 41.0
     x_l0, x_l1 = ax_c_x(4.0), ax_c_x(7.0)
     x_val = ax_d_x(180.5)
 
@@ -736,9 +736,9 @@ def fig2():
     for gx in (10, 20, 30, 40):
         d.axvline(gx, color="#efefef", linewidth=0.55, zorder=0)
 
-    d.text(x_val, 0.94, "With / without", transform=tr_d, ha="right", va="bottom",
+    d.text(x_val, 0.94, "Advance (95% CI)", transform=tr_d, ha="right", va="bottom",
            fontsize=FIG2_NUM, fontweight="bold", clip_on=False)
-    d.plot([ax_d_x(157.5), x_val], [0.66, 0.66], transform=tr_d, color=journal.INK, linewidth=0.5, clip_on=False)
+    d.plot([ax_d_x(154.0), x_val], [0.66, 0.66], transform=tr_d, color=journal.INK, linewidth=0.5, clip_on=False)
 
     nt_vals, y = [], 0.0
     for s_idx, (heading, rows) in enumerate(FIG2_NEW_TOOLS_SECTIONS):
@@ -767,25 +767,25 @@ def fig2():
             left = 0.0
             for cnt, pcol in zip(phases, phase_cols):
                 if cnt > 0:
-                    c.barh(y, cnt, left=left, height=0.62, color=pcol, edgecolor="white", linewidth=0.4, zorder=2)
+                    c.barh(y, cnt, left=left, height=0.60, color=pcol, edgecolor="white", linewidth=0.4, zorder=2)
                 left += cnt
-            c.text(n_tot + 38, y, f"{n_tot:,}", ha="left", va="center", fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
+            c.text(n_tot + 42, y, f"{n_tot:,}", ha="left", va="center", fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
 
             if not rec["too_few"]:
                 pw, lo, hi, pwo = rec["share_with"] * 100, rec["lo"] * 100, rec["hi"] * 100, rec["share_without"] * 100
-                _fig2_draw_paired_p2_row(d, y, pw, lo, hi, pwo, col)
-                d.text(x_val, y, f"{pw:.0f}% / {pwo:.0f}%", transform=tr_d, ha="right", va="center",
+                _fig2_draw_p2_bar(d, y, pw, lo, hi, pwo, col)
+                d.text(x_val, y, f"{pw:.0f}% ({lo:.0f}–{hi:.0f})", transform=tr_d, ha="right", va="center",
                        fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
             else:
                 d.text(1.0, y, f"Too few Phase 2 entries (n = {rec['p2_entries']})", ha="left", va="center",
                        fontsize=FIG2_NOTE, fontstyle="italic", color=journal.INK,
-                       bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.3}, zorder=5, clip_on=False)
+                       bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.35}, zorder=5, clip_on=False)
                 d.text(x_val, y, "—", transform=tr_d, ha="right", va="center", fontsize=FIG2_NUM, clip_on=False)
             y -= 0.98
         y -= 0.14
 
     ylim = (y + 0.36, 0.64)
-    c.set_xlim(0, 1850)
+    c.set_xlim(0, 1900)
     c.spines["bottom"].set_bounds(0, 1500)
     c.set_xticks([0, 500, 1000, 1500])
     c.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{int(v):,}"))
@@ -804,12 +804,11 @@ def fig2():
              fontsize=FIG2_NOTE, handlelength=0.9, handletextpad=0.3, columnspacing=0.8, borderaxespad=0.0)
 
     handles_d = [
-        matplotlib.patches.Patch(facecolor="#6e6e6e", edgecolor=journal.INK, linewidth=0.5,
-                                 label="With (by route)"),
-        matplotlib.patches.Patch(facecolor="#d8d8d8", edgecolor="#969696", linewidth=0.5, label="Without"),
+        matplotlib.patches.Patch(facecolor="#6e6e6e", edgecolor=journal.INK, linewidth=0.5, label="Supported"),
+        matplotlib.patches.Patch(facecolor="#d8d8d8", edgecolor="#969696", linewidth=0.5, label="Unbacked baseline"),
     ]
-    d.legend(handles=handles_d, loc="lower left", bbox_to_anchor=(-0.04, 1.03), ncol=2,
-             fontsize=FIG2_NOTE, handlelength=0.9, handletextpad=0.3, columnspacing=0.7, borderaxespad=0.0)
+    d.legend(handles=handles_d, loc="lower left", bbox_to_anchor=(-0.05, 1.03), ncol=2,
+             fontsize=FIG2_NOTE, handlelength=0.9, handletextpad=0.3, columnspacing=0.65, borderaxespad=0.0)
 
     for ax in (c, d):
         ax.set_facecolor("none")
@@ -819,7 +818,7 @@ def fig2():
         ax.tick_params(axis="x", labelsize=FIG2_NUM)
 
     w, h = fig.get_size_inches() / journal.MM
-    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 101.0, 2.0), ("c", 1.5, 102.0), ("d", 107.0, 102.0)):
+    for letter, xm, ym in (("a", 1.5, 2.0), ("b", 101.0, 2.0), ("c", 1.5, 102.0), ("d", 105.0, 102.0)):
         fig.text(xm / w, 1 - ym / h, letter, fontsize=FIG2_PANEL, fontweight="bold",
                  ha="left", va="top", color=journal.INK)
     save(fig, 2, {"a-b": ab_vals, "c-d": pd.DataFrame(nt_vals)})
@@ -828,24 +827,25 @@ def fig2():
 @styled
 def fig2_option_b():
     """Fig. 2 (Option B, 3-panel a-c): (a-b) 2008-2019 earliest target origins and FDA approval risk ratios;
-    (c) spacious paired-bar 4-year Phase 2->3 advance plot with tabular 2020-2025 program and P3/Approved columns."""
+    (c) spacious 4-year Phase 2->3 advancement bars (95% Wilson CI) paired with unbacked cohort baselines and tabular
+    2020-2025 program and P3/Approved columns."""
     origins_df, nt_df = _load_fig2_data()
     fig = main_figure(170)
     ab_vals = _fig2_draw_top_ab(fig, origins_df)
 
-    c = place(fig, 56.0, 114.5, 62.0, 44.0)
+    c = place(fig, 56.0, 114.5, 58.0, 44.0)
     tr = c.get_yaxis_transform()
-    ax_x = lambda mm: (mm - 56.0) / 62.0
+    ax_x = lambda mm: (mm - 56.0) / 58.0
     x_l0, x_l1 = ax_x(4.0), ax_x(7.0)
-    x_n, x_p3, x_adv = ax_x(135.5), ax_x(154.5), ax_x(180.5)
+    x_n, x_p3, x_adv = ax_x(131.5), ax_x(150.5), ax_x(180.5)
 
     for gx in (10, 20, 30, 40):
         c.axvline(gx, color="#efefef", linewidth=0.55, zorder=0)
 
-    for xp, txt in ((x_n, "2020–25"), (x_p3, "P3 / App."), (x_adv, "With / without")):
+    for xp, txt in ((x_n, "2020–25"), (x_p3, "P3 / App."), (x_adv, "Advance (95% CI)")):
         c.text(xp, 0.94, txt, transform=tr, ha="right", va="bottom",
                fontsize=FIG2_NUM, fontweight="bold", clip_on=False)
-    c.plot([ax_x(122.0), x_adv], [0.66, 0.66], transform=tr, color=journal.INK, linewidth=0.5, clip_on=False)
+    c.plot([ax_x(118.5), x_adv], [0.66, 0.66], transform=tr, color=journal.INK, linewidth=0.5, clip_on=False)
 
     nt_vals, y = [], 0.0
     for s_idx, (heading, rows) in enumerate(FIG2_NEW_TOOLS_SECTIONS):
@@ -874,13 +874,13 @@ def fig2_option_b():
                    fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
             if not rec["too_few"]:
                 pw, lo, hi, pwo = rec["share_with"] * 100, rec["lo"] * 100, rec["hi"] * 100, rec["share_without"] * 100
-                _fig2_draw_paired_p2_row(c, y, pw, lo, hi, pwo, col)
-                c.text(x_adv, y, f"{pw:.0f}% / {pwo:.0f}%", transform=tr, ha="right", va="center",
+                _fig2_draw_p2_bar(c, y, pw, lo, hi, pwo, col)
+                c.text(x_adv, y, f"{pw:.0f}% ({lo:.0f}–{hi:.0f})", transform=tr, ha="right", va="center",
                        fontsize=FIG2_NUM, fontweight=wt, clip_on=False)
             else:
                 c.text(1.0, y, f"Too few Phase 2 entries (n = {rec['p2_entries']})", ha="left", va="center",
                        fontsize=FIG2_NOTE, fontstyle="italic", color=journal.INK,
-                       bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.3}, zorder=5, clip_on=False)
+                       bbox={"facecolor": "#ffffff", "edgecolor": "none", "pad": 0.35}, zorder=5, clip_on=False)
                 c.text(x_adv, y, "—", transform=tr, ha="right", va="center", fontsize=FIG2_NUM, clip_on=False)
             y -= 0.98
         y -= 0.14
@@ -898,9 +898,9 @@ def fig2_option_b():
 
     handles = [
         matplotlib.patches.Patch(facecolor="#6e6e6e", edgecolor=journal.INK, linewidth=0.5,
-                                 label="With evidence (by route, 95% Wilson CI)"),
+                                 label="Supported by method (95% Wilson CI)"),
         matplotlib.patches.Patch(facecolor="#d8d8d8", edgecolor="#969696", linewidth=0.5,
-                                 label="Without that evidence"),
+                                 label="Unbacked Phase 2 baseline"),
     ]
     c.legend(handles=handles, loc="lower left", bbox_to_anchor=(x_l0, 1.03), ncol=2,
              fontsize=FIG2_NOTE, handlelength=0.95, handletextpad=0.35, columnspacing=1.0, borderaxespad=0.0)
