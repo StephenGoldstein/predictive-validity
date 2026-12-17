@@ -8,7 +8,7 @@ Supplementary Tables 5 and 6 as CSV and Markdown. A figure fits one page with it
 MAIN_DEPTH mm deep, an Extended Data figure at most EXTENDED_DEPTH. Extended Data Table 1 is extended_data_table1.html beside them, drawn to PNG with
 
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
-        --force-device-scale-factor=1.25 --window-size=1760,1250 --screenshot=extended_data_table1.png \
+        --force-device-scale-factor=1.25 --window-size=1760,1197 --screenshot=extended_data_table1.png \
         extended_data_table1.html
 """
 from __future__ import annotations
@@ -133,7 +133,7 @@ def failure_counts(cause: dict, engagement: dict, mode: dict) -> list[int]:
     """Stops per FAILURE_SEGMENTS from the counts by cause, by engagement (efficacy stops) and by failure mode
     (engaged without benefit) of report.stop_causes drilldown; they sum to the stops."""
     drug = engagement["not_engaged"] + mode["drug_fell_short"]
-    timing = mode["wrong_patients"] + mode["wrong_time"]
+    timing = mode["wrong_patients_or_time"]
     rest = cause["efficacy"] - mode["not_causal"] - drug - timing
     return [mode["not_causal"], drug, timing, rest, cause["safety"], cause["sponsor_decision"],
             cause["positive_not_advanced"], cause["operational"], cause["unknown"]]

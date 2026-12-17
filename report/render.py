@@ -187,8 +187,8 @@ def stop_cause_table() -> str:
 
 GROUP_NAMES = {"not_causal": "Target not causal", "causal": "Target causal", "unclear": "Unclear"}
 # The failure modes under a group that holds more than one, named with their group
-SUBCATEGORY_NAMES = {"drug_fell_short": "Causal: drug fell short", "wrong_patients": "Causal: wrong patients",
-                     "wrong_time": "Causal: wrong time", "trial_could_not_answer": "Unclear: trial couldn't answer",
+SUBCATEGORY_NAMES = {"drug_fell_short": "Causal: drug fell short", "wrong_patients_or_time": "Causal: wrong patients or time",
+                     "trial_could_not_answer": "Unclear: trial couldn't answer",
                      "unresolved": "Unclear: unresolved"}
 
 
@@ -239,7 +239,7 @@ def engaged_evidence_table() -> str:
                          + f"{r[f'{c}_rr']:.2f} ({r[f'{c}_lo']:.2f}–{r[f'{c}_hi']:.2f})"
                          + ("**" if r[f"{c}_lo"] > 1 or r[f"{c}_hi"] < 1 else ""))
     cols = {"stop_not_reached": "Target never reached", "mode_not_causal": "Target not causal",
-            "mode_wrong_patients": "Wrong patients", "mode_drug_fell_short": "Drug fell short"}
+            "mode_wrong_patients_or_time": "Wrong patients or time", "mode_drug_fell_short": "Drug fell short"}
     rows = [[f"{name} ({int(t.loc[k, 'exposed']):,})"] + [cell(t.loc[k], c) for c in cols]
             for k, name in ENGAGED_EVIDENCE_ROWS.items() if k in t.index]
     return table(pd.DataFrame(rows, columns=["Evidence before entry (entries)", *cols.values()]))

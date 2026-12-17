@@ -28,15 +28,14 @@ phase,cause,stops,share,bar,segment,n,panel,class
 ,,,,efficacy,trial_design,155.0,a,
 ,,,,efficacy,no_engagement_data,898.0,a,
 ,,,,efficacy,not_examined,34.0,a,
-,,,,engaged,not_causal,846.0,a,
-,,,,engaged,wrong_patients,74.0,a,
+,,,,engaged,not_causal,849.0,a,
+,,,,engaged,wrong_patients_or_time,88.0,a,
 ,,,,engaged,drug_fell_short,77.0,a,
-,,,,engaged,wrong_time,17.0,a,
 ,,,,engaged,trial_could_not_answer,95.0,a,
 ,,,,engaged,unresolved,39.0,a,
-,,846.0,0.15953234018480106,,Target never validated in the disease,,b,All classes
+,,849.0,0.16009805770318689,,Target never validated in the disease,,b,All classes
 ,,354.0,0.06675466716952669,,Drug never reached its target or fell short,,b,All classes
-,,91.0,0.017160098057703188,,Wrong patients or wrong time,,b,All classes
+,,88.0,0.016594380539317367,,Wrong patients or wrong time,,b,All classes
 ,,1221.0,0.23024702998302848,,"Efficacy, reason not resolved",,b,All classes
 ,,215.0,0.04054308881765039,,Safety,,b,All classes
 ,,1114.0,0.21006977182726758,,Sponsor decision,,b,All classes
@@ -61,19 +60,19 @@ phase,cause,stops,share,bar,segment,n,panel,class
 ,,18.0,0.2608695652173913,,"Positive result, not taken forward",,b,"Mendelian, several genes"
 ,,0.0,0.0,,Operational,,b,"Mendelian, several genes"
 ,,2.0,0.028985507246376812,,Unknown,,b,"Mendelian, several genes"
-,,176.0,0.17582417582417584,,Target never validated in the disease,,b,"Complex, rare monogenic forms"
+,,178.0,0.17782217782217782,,Target never validated in the disease,,b,"Complex, rare monogenic forms"
 ,,62.0,0.061938061938061936,,Drug never reached its target or fell short,,b,"Complex, rare monogenic forms"
-,,15.0,0.014985014985014986,,Wrong patients or wrong time,,b,"Complex, rare monogenic forms"
+,,13.0,0.012987012987012988,,Wrong patients or wrong time,,b,"Complex, rare monogenic forms"
 ,,254.0,0.25374625374625376,,"Efficacy, reason not resolved",,b,"Complex, rare monogenic forms"
 ,,57.0,0.056943056943056944,,Safety,,b,"Complex, rare monogenic forms"
 ,,172.0,0.17182817182817184,,Sponsor decision,,b,"Complex, rare monogenic forms"
 ,,214.0,0.2137862137862138,,"Positive result, not taken forward",,b,"Complex, rare monogenic forms"
 ,,35.0,0.03496503496503497,,Operational,,b,"Complex, rare monogenic forms"
 ,,16.0,0.015984015984015984,,Unknown,,b,"Complex, rare monogenic forms"
-,,213.0,0.1868421052631579,,Target never validated in the disease,,b,Complex
+,,214.0,0.18771929824561404,,Target never validated in the disease,,b,Complex
 ,,73.0,0.06403508771929825,,Drug never reached its target or fell short,,b,Complex
 ,,13.0,0.011403508771929825,,Wrong patients or wrong time,,b,Complex
-,,313.0,0.27456140350877195,,"Efficacy, reason not resolved",,b,Complex
+,,312.0,0.2736842105263158,,"Efficacy, reason not resolved",,b,Complex
 ,,32.0,0.028070175438596492,,Safety,,b,Complex
 ,,179.0,0.1570175438596491,,Sponsor decision,,b,Complex
 ,,227.0,0.19912280701754387,,"Positive result, not taken forward",,b,Complex
@@ -90,8 +89,8 @@ phase,cause,stops,share,bar,segment,n,panel,class
 ,,18.0,0.028938906752411574,,Unknown,,b,Acquired
 ,,178.0,0.19517543859649122,,Target never validated in the disease,,b,Cancer
 ,,91.0,0.09978070175438597,,Drug never reached its target or fell short,,b,Cancer
-,,33.0,0.03618421052631579,,Wrong patients or wrong time,,b,Cancer
-,,139.0,0.1524122807017544,,"Efficacy, reason not resolved",,b,Cancer
+,,32.0,0.03508771929824561,,Wrong patients or wrong time,,b,Cancer
+,,140.0,0.15350877192982457,,"Efficacy, reason not resolved",,b,Cancer
 ,,33.0,0.03618421052631579,,Safety,,b,Cancer
 ,,246.0,0.26973684210526316,,Sponsor decision,,b,Cancer
 ,,102.0,0.1118421052631579,,"Positive result, not taken forward",,b,Cancer
