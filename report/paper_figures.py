@@ -477,8 +477,9 @@ def fig1_engagement_panel(ax, drill: dict[str, int]) -> pd.DataFrame:
 
 
 def fig1_classes_panel(ax, cls_df: pd.DataFrame) -> pd.DataFrame:
-    """Fig. 1c: resolved scientific failure shares (unvalidated target, inadequate engagement/potency, safety)
-    across disease classes, tightly ranged 0-21% with zero wasted horizontal whitespace."""
+    """Fig. 1c: zoomed horizontal stacked bars (0-35% single shared scale) of the three main resolved scientific
+    failure causes (unvalidated target, inadequate engagement/potency, safety) across disease classes, with direct
+    segment percentages, bar-tip totals, and a single far-right Stops column."""
     t_col = "Target never validated in the disease"
     d_col = "Drug never reached its target or fell short"
     s_col = "Safety"
@@ -492,20 +493,17 @@ def fig1_classes_panel(ax, cls_df: pd.DataFrame) -> pd.DataFrame:
     rest = df[~df["class"].eq("All classes")].sort_values("t_share", ascending=False)
     ordered = pd.concat([top, rest], ignore_index=True)
 
+    # Panel c horizontal rails (aligned to Panel a's 0% rail at 58.0 mm): plot 58..167 mm (109 mm), Stops at 180.5 mm
     tr = ax.get_yaxis_transform()
-    # Panel c horizontal mm rails (8.5 pt body): labels 4.5 mm, plot 60..123 mm (63 mm), cols 137.5, 151.5, 165.5, 180.5 mm
-    ax_x = lambda mm: (mm - 60.0) / 63.0
-    x_l0 = ax_x(4.5)
-    x_t, x_d, x_s, x_n = ax_x(137.5), ax_x(151.5), ax_x(165.5), ax_x(180.5)
+    ax_x = lambda mm: (mm - 58.0) / 109.0
+    x_l0, x_n = ax_x(4.5), ax_x(180.5)
 
     all_t = float(top["t_share"].iloc[0])
-    ax.axvline(all_t, color=journal.EFFICACY[0], linewidth=0.65, linestyle=(0, (3, 2.5)), alpha=0.5, zorder=1)
+    ax.axvline(all_t, color=journal.EFFICACY[0], linewidth=0.65, linestyle=(0, (3, 2.5)), alpha=0.45, zorder=1)
 
-    # Column headers
-    for xp, txt in ((x_t, "Target"), (x_d, "Drug"), (x_s, "Safety"), (x_n, "Stops")):
-        ax.text(xp, 0.98, txt, transform=tr, ha="right", va="bottom",
-                fontsize=FIG1_NUM, fontweight="bold")
-    ax.plot([ax_x(126.0), x_n], [0.76, 0.76], transform=tr, color=journal.INK, linewidth=0.5, clip_on=False)
+    ax.text(x_n, 0.98, "Stops", transform=tr, ha="right", va="bottom",
+            fontsize=FIG1_NUM, fontweight="bold", clip_on=False)
+    ax.plot([ax_x(168.5), x_n], [0.76, 0.76], transform=tr, color=journal.INK, linewidth=0.5, clip_on=False)
 
     values, y = [], 0.0
     for idx, r in ordered.iterrows():
@@ -520,23 +518,23 @@ def fig1_classes_panel(ax, cls_df: pd.DataFrame) -> pd.DataFrame:
                 transform=tr, facecolor="#f4f4f4", edgecolor="none", clip_on=False, zorder=0))
 
         tv, dv, sv = float(r["t_share"]), float(r["d_share"]), float(r["s_share"])
-        ax.plot([min(tv, dv, sv), max(tv, dv, sv)], [y, y], color="#cccccc", linewidth=1.25, zorder=2)
-        ax.plot(sv, y, "^", markersize=5.8, markerfacecolor=journal.PURPLE, markeredgecolor=journal.INK,
-                markeredgewidth=0.65, zorder=3, clip_on=False)
-        ax.plot(dv, y, "s", markersize=5.2, markerfacecolor=journal.ORANGE, markeredgecolor=journal.INK,
-                markeredgewidth=0.65, zorder=4, clip_on=False)
-        ax.plot(tv, y, "o", markersize=6.0, markerfacecolor=journal.EFFICACY[0], markeredgecolor=journal.INK,
-                markeredgewidth=0.7, zorder=5, clip_on=False)
-
         wt = "bold" if is_all else "normal"
+        left = 0.0
+        for val, color, txt_col in (
+            (tv, journal.EFFICACY[0], "#ffffff"),
+            (dv, journal.ORANGE, journal.INK),
+            (sv, journal.PURPLE, journal.INK),
+        ):
+            ax.barh(y, val, left=left, height=0.64, color=color, edgecolor="white", linewidth=0.65, zorder=2)
+            if val >= 3.5:
+                ax.text(left + val / 2, y, f"{val:.1f}%", ha="center", va="center",
+                        fontsize=FIG1_NUM - 0.5, fontweight=wt, color=txt_col, zorder=4)
+            left += val
+
+        ax.text(left + 0.65, y, f"{left:.1f}%", ha="left", va="center",
+                fontsize=FIG1_NUM, fontweight=wt, color=journal.INK, zorder=4)
         ax.text(x_l0, y, FIG1_CLASS_NAMES.get(r["class"], r["class"]), transform=tr, ha="left", va="center",
-                fontsize=FIG1_BODY, fontweight=wt)
-        ax.text(x_t, y, f"{tv:.1f}%", transform=tr, ha="right", va="center",
-                fontsize=FIG1_NUM, fontweight=wt, clip_on=False)
-        ax.text(x_d, y, f"{dv:.1f}%", transform=tr, ha="right", va="center",
-                fontsize=FIG1_NUM, fontweight=wt, clip_on=False)
-        ax.text(x_s, y, f"{sv:.1f}%", transform=tr, ha="right", va="center",
-                fontsize=FIG1_NUM, fontweight=wt, clip_on=False)
+                fontsize=FIG1_BODY, fontweight=wt, clip_on=False)
         ax.text(x_n, y, f"{int(r['stops']):,}", transform=tr, ha="right", va="center",
                 fontsize=FIG1_NUM, fontweight=wt, clip_on=False)
 
@@ -554,23 +552,21 @@ def fig1_classes_panel(ax, cls_df: pd.DataFrame) -> pd.DataFrame:
 
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
-    ax.set_xlim(0, 21)
+    ax.set_xlim(0, 38)
+    ax.spines["bottom"].set_bounds(0, 35)
     ax.set_ylim(y + 0.32, 0.74)
-    ax.set_xticks([0, 5, 10, 15, 20])
+    ax.set_xticks([0, 5, 10, 15, 20, 25, 30, 35])
     ax.tick_params(axis="x", labelsize=FIG1_NUM)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
     ax.set_xlabel("Share of each class's Phase 2 and 3 stops", fontsize=FIG1_BODY)
 
     handles = [
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=6.0, markerfacecolor=journal.EFFICACY[0],
-                                markeredgecolor=journal.INK, markeredgewidth=0.7, label="Clinically unvalidated target"),
-        matplotlib.lines.Line2D([], [], marker="s", linestyle="", markersize=5.2, markerfacecolor=journal.ORANGE,
-                                markeredgecolor=journal.INK, markeredgewidth=0.65, label="Inadequate engagement or potency"),
-        matplotlib.lines.Line2D([], [], marker="^", linestyle="", markersize=5.8, markerfacecolor=journal.PURPLE,
-                                markeredgecolor=journal.INK, markeredgewidth=0.65, label="Safety"),
+        matplotlib.patches.Patch(facecolor=journal.EFFICACY[0], edgecolor="none", label="Clinically unvalidated target"),
+        matplotlib.patches.Patch(facecolor=journal.ORANGE, edgecolor="none", label="Inadequate engagement or potency"),
+        matplotlib.patches.Patch(facecolor=journal.PURPLE, edgecolor="none", label="Safety"),
     ]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(x_l0, 1.04), ncol=3,
-              fontsize=FIG1_NUM, handletextpad=0.3, columnspacing=0.85, borderaxespad=0.0)
+              fontsize=FIG1_NUM, handlelength=1.0, handletextpad=0.35, columnspacing=1.0, borderaxespad=0.0)
     return pd.DataFrame(values)
 
 
@@ -578,12 +574,13 @@ def fig1_classes_panel(ax, cls_df: pd.DataFrame) -> pd.DataFrame:
 def fig1():
     """Why late-stage drug programs stop: (a) all 5,303 Phase 2 and 3 stops on one denominator, separating resolved
     scientific failures from unresolved and non-scientific stops; (b) two-bar engagement cascade for efficacy stops
-    with measured human pharmacodynamics; (c) resolved scientific failures across disease classes."""
+    with measured human pharmacodynamics; (c) zoomed horizontal stacked bars of resolved scientific failures across
+    disease classes on one shared scale."""
     overall, drill, cls_df = _load_fig1_data()
     fig = main_figure(170)
     a = place(fig, 58, 12, 31, 71)
     b = place(fig, 136, 12, 45, 71)
-    c = place(fig, 60, 106, 63, 52)
+    c = place(fig, 58, 106, 109, 52)
     parts = {
         "a": fig1_causes_panel(a, overall),
         "b": fig1_engagement_panel(b, drill),
