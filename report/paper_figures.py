@@ -19,7 +19,6 @@ import os
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.legend_handler
 import matplotlib.lines
 import matplotlib.patches
 import matplotlib.pyplot as plt
@@ -306,20 +305,22 @@ def route_file(name: str) -> str:
     return os.path.join(OUT, "target_origin", f"{name}{target_origin.ALL_PROGRAMS}.csv")
 
 
-RATIO_COLUMN = 1.52  # right edge of the written ratios of Fig. 2b, in widths of its axes
+RATIO_COLUMN = 1.6  # right edge of the written ratios of Fig. 2b-c, in widths of their axes
 
 
-def origin_columns(a, b) -> pd.DataFrame:
-    """One row per origin across two aligned columns: (a) settled targets first proposed by it (report.target_origin
-    origin_counts); (b) the unadjusted risk ratio of approval against targets chosen any other way, among every Phase 2
-    and 3 entry, developed in the US or not, as the targets of (a) are counted (route_file), drawn and written out."""
+def origin_columns(a, b, c) -> pd.DataFrame:
+    """One row per origin across three aligned columns: (a) settled targets first proposed by it (report.target_origin
+    origin_counts); (b) the unadjusted risk ratio of approval and (c) of stopping on a target never validated in the
+    disease, each against targets chosen any other way, among every Phase 2 and 3 entry, developed in the US or not,
+    as the targets of (a) are counted (route_file), drawn and written out. An origin a ratio is not fitted for is
+    left blank in its column."""
     counts = pd.read_csv(os.path.join(OUT, "target_origin", "origin_counts.csv")).set_index("origin")
     settled = json.load(open(os.path.join(OUT, "target_origin", "numbers.json")))["origins"]["settled"]
-    rr = pd.read_csv(route_file("route_contrasts"))
-    rr = rr[rr.outcome.eq("approved")].set_index("route")
+    rr = pd.read_csv(route_file("route_contrasts")).dropna(subset=["rr"]).set_index(["outcome", "route"])
+    ratios = ((b, "approved", "origin"), (c, "mode_not_causal", "not_causal"))
     rows = origin_rows()
     values = []
-    for ax in (a, b):
+    for ax in (a, b, c):
         for y, origin, _ in rows:
             if origin is None and y != 0:
                 ax.axhline(y + 0.68, color=journal.LIGHT, linewidth=0.5, zorder=0)
@@ -335,21 +336,25 @@ def origin_columns(a, b) -> pd.DataFrame:
         a.barh(y, k, height=0.6, color=color, linewidth=0)
         a.text(k + 12, y, str(k), va="center", fontsize=journal.FLOOR)
         row = {"origin": origin, "targets": k, "share": k / settled}
-        if origin in rr.index:
-            r = rr.loc[origin]
-            ratio_mark(b, y, r.rr, r.lo, r.hi, color)
-            b.text(RATIO_COLUMN, y, f"{r.rr:.2f} ({r.lo:.2f}–{r.hi:.2f})", transform=b.get_yaxis_transform(),
-                   ha="right", va="center", fontsize=journal.FLOOR)
-            row.update(origin_rr=r.rr, origin_lo=r.lo, origin_hi=r.hi)
+        for ax, outcome, name in ratios:
+            if (outcome, origin) not in rr.index:
+                continue
+            r = rr.loc[(outcome, origin)]
+            ratio_mark(ax, y, r.rr, r.lo, r.hi, color)
+            ax.text(RATIO_COLUMN, y, f"{r.rr:.2f} ({r.lo:.2f}–{r.hi:.2f})", transform=ax.get_yaxis_transform(),
+                    ha="right", va="center", fontsize=journal.FLOOR)
+            row.update({f"{name}_rr": r.rr, f"{name}_lo": r.lo, f"{name}_hi": r.hi})
         values.append(row)
     ylim = (rows[-1][0] - 0.7, 0.7)
     a.set_xlim(0, counts.targets.drop(["unclear", "not_reached", "disputed"], errors="ignore").max() * 1.35)
     a.set_xticks([0, 300, 600])
     a.set_xlabel("Targets first proposed")
-    ratio_axis(b, "When it first proposed the target\n(approval ratio)")
-    b.text(RATIO_COLUMN, 0, "Ratio (95% CI)", transform=b.get_yaxis_transform(), ha="right", va="center",
-           fontsize=journal.FLOOR, fontweight="bold")
-    for ax in (a, b):
+    ratio_axis(b, "Approved\n(ratio)")
+    ratio_axis(c, "Stopped on a target never validated\nin the disease (ratio)")
+    for ax in (b, c):
+        ax.text(RATIO_COLUMN, 0, "Ratio (95% CI)", transform=ax.get_yaxis_transform(), ha="right", va="center",
+                fontsize=journal.FLOOR, fontweight="bold")
+    for ax in (a, b, c):
         ax.set_ylim(*ylim)
         ax.set_yticks([])
         ax.spines["left"].set_visible(False)
@@ -387,73 +392,6 @@ def six_year_column(ax) -> pd.DataFrame:
     ax.set_xlim(0, 40)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
     ax.set_xlabel(f"Targets new to a disease with an approved drug for it within {years} years")
-    return pd.DataFrame(values)
-
-
-# The rows of Fig. 2c: the methods of report.new_tools under their headings, each in the colour its kind of evidence
-# has in Fig. 2a-b
-NEW_TOOL_ROWS = [
-    ("Newer methods", [("pqtl", "Protein genetics (cis-pQTL)", journal.BLACK),
-                       ("gene_burden", "Biobank gene-burden tests", journal.BLACK),
-                       ("knockout_screen", "Knockout screens in cancer cells", journal.BLUE),
-                       ("primary_cells", "Perturbation in primary human cells", journal.BLUE)]),
-    ("For comparison", [("human_genetics", "Human genetics, any", journal.BLACK),
-                        ("animal_pharmacology", "Drug improved an animal model", journal.GREEN)]),
-]
-NEW_TOOL_COLUMNS = (1.3, 1.75)  # right edges of the two written columns of Fig. 2c, in widths of its axes
-
-
-def new_tools_panel(ax) -> pd.DataFrame:
-    """One row per method of report.new_tools: the share of Phase 2 entries with its evidence that reached Phase 3
-    within four years, with its Wilson 95% interval, over the share of the entries without it in grey (phase2.csv);
-    beside them the programs that entered a trial from 2020 to 2025 with the evidence (counts.csv) and the share
-    written out. A method with too few entries to compare says so in place of its bars."""
-    started = pd.read_csv(os.path.join(OUT, "new_tools", "counts.csv"))
-    started = started[started.period.eq("2020-2025")].groupby("method").programs.sum()
-    p2 = pd.read_csv(os.path.join(OUT, "new_tools", "phase2.csv")).set_index(["method", "has_evidence"])
-    tr = ax.get_yaxis_transform()
-    n_x, share_x = NEW_TOOL_COLUMNS
-    y, values = 0.0, []
-    for heading, rows in NEW_TOOL_ROWS:
-        if y:
-            ax.axhline(y + 0.68, color=journal.LIGHT, linewidth=0.5, zorder=0)
-        ax.text(-0.04, y, heading, transform=tr, ha="right", va="center", fontweight="bold")
-        if not y:
-            for x, text in ((n_x, "Programs started\n2020–2025"), (share_x, "Reached Phase 3\n(95% CI)")):
-                ax.text(x, y - 0.4, text, transform=tr, ha="right", va="bottom", fontsize=journal.FLOOR, fontweight="bold")
-        y -= 1
-        for key, label, color in rows:
-            w, wo = p2.loc[(key, True)], p2.loc[(key, False)]
-            ax.text(-0.04, y, label, transform=tr, ha="right", va="center")
-            ax.text(n_x, y, f"{int(started[key]):,}", transform=tr, ha="right", va="center", fontsize=journal.FLOOR)
-            row = {"method": key, "programs_2020_2025": int(started[key]), "entries_with": int(w.entries),
-                   "entries_without": int(wo.entries), "too_few": bool(w.too_few)}
-            if w.too_few:
-                ax.text(1, y, f"Too few Phase 2 entries ({int(w.entries)})", va="center",
-                        fontsize=journal.FLOOR)
-                ax.text(share_x, y, "–", transform=tr, ha="right", va="center", fontsize=journal.FLOOR)
-            else:
-                ax.barh(y + 0.17, w.share * 100, height=0.34, color=color, linewidth=0)
-                ax.plot([w.lo * 100, w.hi * 100], [y + 0.17, y + 0.17], color=journal.MID, linewidth=0.9)
-                ax.barh(y - 0.17, wo.share * 100, height=0.34, color=journal.NEUTRAL, linewidth=0)
-                ax.text(share_x, y, f"{w.share:.0%} ({w.lo * 100:.0f}–{w.hi * 100:.0f})", transform=tr, ha="right",
-                        va="center", fontsize=journal.FLOOR)
-                row.update(share_with=w.share, lo=w.lo, hi=w.hi, share_without=wo.share)
-            values.append(row)
-            y -= 1
-        y -= 0.35
-    ax.set_ylim(y + 0.65, 0.7)
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
-    ax.set_xlim(0, 40)
-    ax.set_xticks([0, 10, 20, 30, 40])
-    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax.set_xlabel("Phase 2 entries of 2020–2022 that reached Phase 3 within 4 years")
-    used = tuple(matplotlib.patches.Patch(color=c) for c in dict.fromkeys(c for _, rows in NEW_TOOL_ROWS
-                                                                          for _, _, c in rows))
-    ax.legend([used, matplotlib.patches.Patch(color=journal.NEUTRAL)], ["With the evidence", "Without it"],
-              handler_map={tuple: matplotlib.legend_handler.HandlerTuple(ndivide=None, pad=0)}, handlelength=3,
-              loc="upper right", bbox_to_anchor=(1, 0.93))
     return pd.DataFrame(values)
 
 
@@ -501,14 +439,11 @@ def picked_panel(ax) -> pd.DataFrame:
 
 @styled
 def fig2():
-    """Where targets came from and how they fared: (a, b) one row per origin across aligned columns (origin_columns),
-    (c) the newer methods of choosing a target and how their programs have fared so far (new_tools_panel)."""
-    fig = main_figure(120)
-    a, b = (place(fig, left, 4, width, 63) for left, width in ((49, 49), (107, 48)))
-    c = place(fig, 49, 82, 64, 29)
-    parts = {"a-b": origin_columns(a, b), "c": new_tools_panel(c)}
+    """Where targets came from and how they fared: one row per origin across three aligned columns (origin_columns)."""
+    fig = main_figure(80)
+    a, b, c = (place(fig, left, 4, width, 63) for left, width in ((49, 27), (82, 30), (135, 30)))
     journal.letters(fig, {"a": a, "b": b, "c": c})
-    save(fig, 2, parts)
+    save(fig, 2, {"a-c": origin_columns(a, b, c)})
 
 
 # Fig. 3 ------------------------------------------------------------------------------------------------------------
