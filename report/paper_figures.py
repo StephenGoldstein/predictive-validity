@@ -723,31 +723,31 @@ FIG3_FAMILY_NAMES = {
     "xenograft_cell_line": "Cell-line xenograft",
     "cell_line_cancer": "Cancer cell line",
     "genetic_disease_model": "Transgenic disease model",
-    "metabolic_disease_model": "Rodent metabolic / renal model",
+    "metabolic_disease_model": "Rodent metabolic or renal model",
     "inflammatory_disease_model": "Induced inflammatory model",
     "allergen_challenge_human": "Human allergen challenge",
-    "behaviour_cns_model": "Rodent behaviour / pain model",
+    "behaviour_cns_model": "Rodent behaviour or pain model",
 }
 
 # Shared Swiss-grid horizontal rails in mm across the 183 mm double-column Nature width
 FIG3_L0 = 6.0      # left-aligned row labels & section headings
 FIG3_X0 = 68.0     # 0% axis left edge (shared pixel-for-pixel across panels a and b)
-FIG3_W = 66.0      # 0% to 100% plot width (ends at 134.0 mm)
-FIG3_C1 = 158.0    # right-aligned tabular column 1
+FIG3_W = 64.0      # 0% to 100% plot width (ends at 132.0 mm)
+FIG3_C1 = 155.0    # right-aligned tabular column 1
 FIG3_C2 = 180.0    # right-aligned tabular column 2
 
-# Panel a rows: (section, column in extended_model_markers.values.csv, clean reader label, primary?)
+# Panel a rows: (section, column in extended_model_markers.values.csv, formal Nature label, primary?)
 FIG3_MARKER_SPEC = [
-    ("Biological and endpoint fidelity", [
-        ("carries", "Carries the disease's cause (primary)", True),
-        ("target_relation", "Drug's target is that cause (causal models)", False),
-        ("conserved_physiology", "Same physiological variable (induced models)", False),
-        ("patient_endpoint_type", "Measured clinical endpoint, not rated", False),
+    ("Alignment with human disease", [
+        ("carries", "Shares human disease or causal driver", True),
+        ("target_relation", "Drug target is the causal driver†", False),
+        ("conserved_physiology", "Readout measures conserved physiology‡", False),
+        ("patient_endpoint_type", "Objective clinical endpoint vs. rating scale", False),
     ]),
-    ("Common preclinical practices", [
-        ("species_nonrodent", "Non-rodent species (animal models)", False),
-        ("background_therapy", "Tested on top of standard therapy", False),
-        ("other_families", "Confirmed in ≥2 other model families", False),
+    ("Standard preclinical practices", [
+        ("species_nonrodent", "Non-rodent animal species", False),
+        ("background_therapy", "Tested alongside standard-of-care therapy", False),
+        ("other_families", "Replicated in ≥2 other model types", False),
     ]),
 ]
 
@@ -765,7 +765,7 @@ def _fmt_diff(diff: float, lo: float, hi: float) -> str:
 
 def fig3_markers_panel(ax) -> pd.DataFrame:
     """Fig. 3a: model features that separate predictive from non-predictive preclinical efficacy studies, alongside
-    common practices that add no predictive value. Reads live from extended_model_markers.values.csv (#276)."""
+    standard practices that add no predictive edge. Reads live from extended_model_markers.values.csv (#276)."""
     m = pd.read_csv(MARKERS_VALUES).set_index("column")
     tr = ax.get_yaxis_transform()
     x_l0 = _fig3_ax_x(FIG3_L0)
@@ -773,9 +773,9 @@ def fig3_markers_panel(ax) -> pd.DataFrame:
     x_c2 = _fig3_ax_x(FIG3_C2)
 
     # Column headers over right tabular rails
-    ax.text(x_c1, 0.96, "With · without", transform=tr, ha="right", va="bottom",
+    ax.text(x_c1, 0.96, "With / without", transform=tr, ha="right", va="bottom",
             fontsize=journal.BASE - 0.5, fontweight="bold")
-    ax.text(x_c2, 0.96, "Δ pp (95% CI)", transform=tr, ha="right", va="bottom",
+    ax.text(x_c2, 0.96, "Diff. (95% CI)", transform=tr, ha="right", va="bottom",
             fontsize=journal.BASE - 0.5, fontweight="bold")
     ax.plot([_fig3_ax_x(FIG3_X0 + FIG3_W + 3.0), x_c2], [0.76, 0.76], transform=tr,
             color=journal.INK, linewidth=0.45, clip_on=False)
@@ -819,11 +819,13 @@ def fig3_markers_panel(ax) -> pd.DataFrame:
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_xlim(0, 100)
-    ax.set_ylim(y + 0.35, 0.72)
+    ax.set_ylim(y + 0.05, 0.72)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.tick_params(axis="x", labelsize=journal.BASE)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax.set_xlabel("Positive efficacy predictions that held in patients", fontsize=journal.BASE)
+    ax.set_xlabel("Preclinical efficacy predictions confirmed in patients", fontsize=journal.BASE)
+    ax.text(x_l0, y + 0.30, "†Among causal models; ‡among induced models", transform=tr,
+            ha="left", va="center", fontsize=journal.FLOOR, fontstyle="italic")
     handles = [
         matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=5.0,
                                 markerfacecolor=journal.BLUE, markeredgecolor=journal.INK, markeredgewidth=0.75,
@@ -839,7 +841,7 @@ def fig3_markers_panel(ax) -> pd.DataFrame:
 
 def fig3_ranked_models_panel(ax) -> pd.DataFrame:
     """Fig. 3b: ranked horizontal bar chart of all 12 individual model systems (n >= 8 predictions), sorted from
-    highest to lowest clinical hit rate and coloured by causal/patient disease (blue) vs artificially induced (grey)."""
+    highest to lowest clinical confirmation rate and coloured by human disease/cause (blue) vs induced (grey)."""
     f = fidelity_predictions()
     f = f.assign(row=[CELL_LINE_ROWS.get(m, fam) if fam == "cell_line_assay" else fam
                       for fam, m in zip(f.family, f.model_id)])
@@ -873,7 +875,7 @@ def fig3_ranked_models_panel(ax) -> pd.DataFrame:
     rows.sort(key=lambda r: (-r["share"], not r["carries"], -r["predictions"]))
 
     # Column headers aligned pixel-for-pixel with Panel a
-    ax.text(x_c1, 0.96, "Held", transform=tr, ha="right", va="bottom",
+    ax.text(x_c1, 0.96, "Confirmed", transform=tr, ha="right", va="bottom",
             fontsize=journal.BASE - 0.5, fontweight="bold")
     ax.text(x_c2, 0.96, "n / N", transform=tr, ha="right", va="bottom",
             fontsize=journal.BASE - 0.5, fontweight="bold")
@@ -881,8 +883,8 @@ def fig3_ranked_models_panel(ax) -> pd.DataFrame:
             color=journal.INK, linewidth=0.45, clip_on=False)
 
     inline_notes = {
-        "metabolic_disease_model": "same physiological variable",
-        "genetic_disease_model": "7 of 11 familial APP/Tau AD mice",
+        "metabolic_disease_model": "conserved physiology",
+        "genetic_disease_model": "familial Alzheimer's models (7/11)",
     }
 
     y = 0.0
@@ -910,7 +912,7 @@ def fig3_ranked_models_panel(ax) -> pd.DataFrame:
     # Subtle mean labels pinned neatly at bottom of the dashed reference lines
     ax.text(trigger_mean + 1.5, y + 0.45, f"Induced ({trigger_mean:.0f}%)",
             ha="left", va="bottom", fontsize=journal.FLOOR, fontstyle="italic")
-    ax.text(carries_mean + 1.5, y + 0.45, f"Cause-driven ({carries_mean:.0f}%)",
+    ax.text(carries_mean + 1.5, y + 0.45, f"Causal ({carries_mean:.0f}%)",
             ha="left", va="bottom", fontsize=journal.FLOOR, fontstyle="italic")
 
     ax.set_yticks([])
@@ -920,10 +922,10 @@ def fig3_ranked_models_panel(ax) -> pd.DataFrame:
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.tick_params(axis="x", labelsize=journal.BASE)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax.set_xlabel("Positive efficacy predictions that held in patients", fontsize=journal.BASE)
+    ax.set_xlabel("Preclinical efficacy predictions confirmed in patients", fontsize=journal.BASE)
     handles = [
-        matplotlib.patches.Patch(facecolor=journal.BLUE, edgecolor=journal.BLUE, label="Carries the disease's cause"),
-        matplotlib.patches.Patch(facecolor=journal.NEUTRAL, edgecolor=journal.MID, label="Artificially induced / other trigger"),
+        matplotlib.patches.Patch(facecolor=journal.BLUE, edgecolor=journal.BLUE, label="Human disease or causal driver"),
+        matplotlib.patches.Patch(facecolor=journal.NEUTRAL, edgecolor=journal.MID, label="Artificially induced disease model"),
     ]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(x_l0, 1.03), ncol=2,
               fontsize=journal.BASE - 0.5, handlelength=1.0, handletextpad=0.4, columnspacing=1.2, borderaxespad=0.0)
