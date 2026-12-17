@@ -1285,7 +1285,7 @@ def fig5():
 
     anchors = {
         "psoriasis": ("Psoriasis", 2.0, 0.0, "left"),
-        "heart failure": ("Heart failure (combo)", 2.0, 0.0, "left"),
+        "heart failure": ("Heart failure", 2.0, 0.0, "left"),
     }
 
     y = 0.0
@@ -1298,27 +1298,21 @@ def fig5():
         for _, r in g.iterrows():
             sv = float(r["single"]) * 100 if pd.notna(r["single"]) else None
             cv = float(r["combination"]) * 100 if pd.notna(r["combination"]) else None
-            x_main = sv if sv is not None else cv
-            pts.append((x_main, sv, cv, r))
-        offs = _fig5_beeswarm_offsets([p[0] for p in pts])
-        for (x_main, sv, cv, r), dy in zip(pts, offs):
+            best = max(v for v in (sv, cv) if v is not None)
+            pts.append((best, r))
+        offs = _fig5_beeswarm_offsets([p[0] for p in pts], dx_thresh=2.8, step=0.23)
+        for (best, r), dy in zip(pts, offs):
             yy = y + dy
             col = _fig5_outcome_color(r)
-            if sv is not None and cv is not None and (cv - sv) >= 3.0:
-                b.plot([sv, cv], [yy, yy], color=col, linewidth=1.0, zorder=2)
-                b.plot(cv, yy, "o", markersize=4.4, markerfacecolor="#ffffff",
-                       markeredgecolor=col, markeredgewidth=0.95, zorder=4, clip_on=False)
-            if sv is not None:
-                b.plot(sv, yy, "o", markersize=4.5, markerfacecolor=col,
-                       markeredgecolor=journal.INK, markeredgewidth=0.45, zorder=3, clip_on=False)
-            elif cv is not None:
-                b.plot(cv, yy, "o", markersize=4.4, markerfacecolor="#ffffff",
-                       markeredgecolor=col, markeredgewidth=0.95, zorder=4, clip_on=False)
+            is_combo = r["outcome_50"] == "solved_by_stacking"
+            marker = "D" if is_combo else "o"
+            ms = 4.5 if is_combo else 4.6
+            b.plot(best, yy, marker, markersize=ms, markerfacecolor=col,
+                   markeredgecolor=journal.INK, markeredgewidth=0.5, zorder=4 if is_combo else 3, clip_on=False)
             dlow = str(r["disease"]).lower()
             if dlow in anchors:
                 lab, dx, ldy, ha = anchors[dlow]
-                ax_px = (cv if (cv is not None and "combo" in lab) else x_main) + dx
-                b.text(ax_px, yy + ldy, lab, ha=ha, va="center", fontsize=FIG5_NOTE - 0.4,
+                b.text(best + dx, yy + ldy, lab, ha=ha, va="center", fontsize=FIG5_NOTE - 0.4,
                        fontstyle="italic", color=journal.INK, zorder=5)
 
         b.text(x_l0, y, FIG5_AREA_NAMES.get(area, area), transform=tr, ha="left", va="center",
@@ -1335,21 +1329,19 @@ def fig5():
     b.set_xticks([0, 25, 50, 75, 100])
     b.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
     b.tick_params(axis="x", labelsize=FIG5_NUM)
-    b.set_xlabel("Patients reaching treatment goal beyond control, or events prevented", fontsize=FIG5_BODY)
+    b.set_xlabel("Best achieved effect (patients reaching goal beyond control, or events prevented)", fontsize=FIG5_BODY)
 
     handles_b = [
         matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.BLUE,
-                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Solved by 1 drug"),
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.SKY,
-                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Solved by combo"),
+                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Solved by 1 drug"),
+        matplotlib.lines.Line2D([], [], marker="D", linestyle="", markersize=4.4, markerfacecolor=journal.SKY,
+                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Solved only by combo"),
         matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.ORANGE,
-                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Different patients"),
+                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Different patients"),
         matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor=journal.PURPLE,
-                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Several targets"),
+                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Several targets"),
         matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.6, markerfacecolor="#9e9e9e",
-                                markeredgecolor=journal.INK, markeredgewidth=0.45, label="Unresolved"),
-        matplotlib.lines.Line2D([], [], marker="o", linestyle="", markersize=4.4, markerfacecolor="#ffffff",
-                                markeredgecolor=journal.INK, markeredgewidth=0.95, label="Best combination"),
+                                markeredgecolor=journal.INK, markeredgewidth=0.5, label="Unresolved"),
     ]
     b.legend(handles=handles_b, loc="lower left", bbox_to_anchor=(x_l0, 1.06), ncol=3,
              fontsize=FIG5_NOTE, handletextpad=0.25, columnspacing=0.9, borderaxespad=0.0, labelspacing=0.22)
