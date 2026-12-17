@@ -42,10 +42,10 @@ For 2,979 of the 5,486 Phase 2 and 3 stops among 2008–2019 entries, the regist
 **Why drugs that engaged their target still failed.** Of the efficacy stops whose engagement was examined, 48% are drugs that reached and engaged their target while the disease did not respond (1,148 stops). Each falls in one of three groups, and within it one subcategory, first from what other drugs on the same target went on to do and, where that leaves the question open, from the program's own sources:
 
 * **The target is not causal** (74%, 849 stops): the target goes along with the disease but does not drive it. It is a biomarker, readout or surrogate, or the biology routes around it, as with CETP inhibitors, NK1 antagonists, 11β-HSD1 inhibitors in type 2 diabetes and anti-IL-13 antibodies in asthma. Where a drug on the target worked in a "related" disease, that disease was almost always a different one (asthma for COPD, ankylosing spondylitis for osteoarthritis), not a subgroup or stage of this one. Where a drug on the target had worked in what the ontology counts as the same disease but the program's sources found the target not causal, a comparison of the two usually found a different disease after all (small-cell for non-small-cell lung cancer, heart failure with reduced for preserved ejection fraction) or a success that came through another of that drug's targets, so the program's own reading stands.
-* **The target is causal, but the program could not show it** (14%, 165 stops). Each stop takes one primary reason, in this order:
+* **The target is causal, but the program could not show it** (14%, 166 stops). Each stop takes one primary reason, in this order:
     * *The drug could not be dosed well enough* (7%): too little engagement, or a therapeutic window capped by effects elsewhere, as with pan-PI3K inhibitors in breast cancer.
     * *The trial treated the wrong patients or at the wrong time* (8%): the target works in a subgroup, often one a biomarker selects, or at another stage of the disease, as in sepsis.
-* **Unclear** (12%, 134 stops):
+* **Unclear** (12%, 133 stops):
     * *The trial could not answer* (8%): too small, too short, or the wrong endpoint.
     * *Nothing settles it* (3%): mostly the only drug ever tried on the target in the disease, with sources that do not say why it failed.
 
@@ -56,7 +56,7 @@ Across all Phase 2 and 3 stops, a target that does not drive the disease account
 | Disease area | Stops | Target not causal | Target causal | Unclear |
 | :---- | :---- | :---- | :---- | :---- |
 | All areas | 1,148 | 74% | 14% | 12% |
-| Oncology | 350 | 69% | 23% | 8% |
+| Oncology | 350 | 69% | 23% | 7% |
 | Autoimmune | 132 | 79% | 10% | 11% |
 | Neurology | 129 | 80% | 11% | 9% |
 | Other | 129 | 87% | 2% | 12% |
@@ -167,13 +167,13 @@ Patient selection does not explain the results: holding biomarker-selected enrol
 
 | Evidence before entry (entries) | Target never reached | Target not causal | Wrong patients or time | Drug fell short |
 | :---- | :---- | :---- | :---- | :---- |
-| Human genetics, rare variants (677) | 1.05 (0.52–2.12) | **0.32 (0.16–0.66)** | **0.14 (0.02–0.94)** | 1.37 (0.51–3.69) |
-| Human genetics, GWAS only (194) | **2.40 (1.03–5.57)** | 0.97 (0.50–1.90) | 0.77 (0.11–5.30) | 1.81 (0.42–7.83) |
-| Tumour mutation matching the drug (778) | 1.55 (0.79–3.05) | **0.54 (0.33–0.88)** | 1.01 (0.28–3.60) | 1.46 (0.64–3.32) |
-| Diseased tissue: RNA level differs (942) | **1.69 (1.01–2.83)** | 0.94 (0.68–1.29) | 1.51 (0.76–3.03) | 1.55 (0.72–3.33) |
-| Mouse genetics resembling the disease (1,580) | 1.03 (0.59–1.79) | **0.72 (0.53–0.96)** | 0.67 (0.31–1.44) | 1.13 (0.55–2.33) |
-| Binding to the target measured (1,720) | 1.44 (0.87–2.37) | **1.60 (1.25–2.04)** | 1.29 (0.68–2.47) | **2.56 (1.10–5.95)** |
-| Animal model pharmacology (today the program's own drug) (4,798) | 1.10 (0.75–1.61) | **0.72 (0.59–0.87)** | 1.12 (0.68–1.83) | 1.37 (0.81–2.32) |
+| Human genetics, rare variants (677) | 1.05 (0.52–2.12) | **0.32 (0.16–0.66)** | **0.14 (0.02–0.93)** | 1.37 (0.51–3.69) |
+| Human genetics, GWAS only (194) | **2.40 (1.03–5.57)** | 0.97 (0.50–1.90) | 0.75 (0.11–5.18) | 1.81 (0.42–7.83) |
+| Tumour mutation matching the drug (778) | 1.55 (0.79–3.05) | **0.54 (0.33–0.88)** | 0.93 (0.27–3.21) | 1.46 (0.64–3.32) |
+| Diseased tissue: RNA level differs (942) | **1.69 (1.01–2.83)** | 0.94 (0.68–1.29) | 1.46 (0.72–2.94) | 1.55 (0.72–3.33) |
+| Mouse genetics resembling the disease (1,580) | 1.03 (0.59–1.79) | **0.72 (0.53–0.96)** | 0.65 (0.30–1.41) | 1.13 (0.55–2.33) |
+| Binding to the target measured (1,720) | 1.44 (0.87–2.37) | **1.60 (1.25–2.04)** | 1.38 (0.71–2.67) | **2.56 (1.10–5.95)** |
+| Animal model pharmacology (today the program's own drug) (4,798) | 1.10 (0.75–1.61) | **0.72 (0.59–0.87)** | 1.15 (0.71–1.86) | 1.37 (0.81–2.32) |
 | A drug on the target approved for this disease (validated) (1,436) | 0.72 (0.42–1.20) | not testable | not testable | 1.63 (0.87–3.05) |
 | A drug on the target approved for another disease (3,000) | 0.69 (0.43–1.10) | not testable | not testable | 1.44 (0.71–2.92) |
 

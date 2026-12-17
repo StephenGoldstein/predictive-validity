@@ -3,7 +3,8 @@
     python report/audits/related_success_export.py
 
 Every headline Phase 2/3 efficacy stop whose drug engaged its target without benefit and whose target worked only in
-a disease MONDO rates as related (preclin.stop_target_history target_fate worked_related), with the program's disease
+a disease MONDO rates as related (target fate worked_related as report.engaged_modes counts it), with the program's
+disease
 and the related successes of other drugs on the target. Writes report/audits/related_success_pairs.csv. Needs the
 stop-cause build (report/output/stop_causes/programs.csv).
 """
@@ -11,9 +12,9 @@ import os
 
 import pandas as pd
 
-from pipeline.stops import keys
 from pipeline.target_history import History, cohort
 from report import frame
+from report.engaged_modes import engaged_modes
 
 OUT = os.path.join(frame.REPO, "report", "audits", "related_success_pairs.csv")
 
@@ -22,8 +23,7 @@ def main() -> None:
     p = pd.read_csv(os.path.join(frame.REPO, "report", "output", "stop_causes", "programs.csv"))
     c = cohort()
     c = c[c.key.isin(set(p.loc[p.headline, "key"]))]
-    h = frame.query("SELECT moiety_id, mondo_id, phase, target_fate, verdict FROM preclin.stop_target_history")
-    h["key"] = keys(h)
+    h = engaged_modes()
     c = c.merge(h[["key", "target_fate", "verdict"]], on="key")
     c = c[c.target_fate.eq("worked_related")]
     hist = History()

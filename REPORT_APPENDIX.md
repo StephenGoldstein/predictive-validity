@@ -129,7 +129,7 @@ By disease area, each failure mode as a share of the area's stops.
 | Disease area | Stops | Target not causal | Causal: drug fell short | Causal: wrong patients or time | Unclear: trial couldn't answer | Unclear: unresolved |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
 | All areas | 1,148 | 74% | 7% | 8% | 8% | 3% |
-| Oncology | 350 | 69% | 9% | 13% | 4% | 3% |
+| Oncology | 350 | 69% | 9% | 14% | 4% | 3% |
 | Autoimmune | 132 | 79% | 5% | 5% | 10% | 2% |
 | Neurology | 129 | 80% | 5% | 6% | 6% | 3% |
 | Other | 129 | 87% | 1% | 1% | 7% | 5% |
