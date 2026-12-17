@@ -1,0 +1,20 @@
+section,column,label,scope,held_with,n_with,held_without,n_without,difference,lo,hi,panel,family,carries,disease_content,kind_group,held,predictions,share
+Alignment with human disease,carries,Shares human disease or causal driver,all,80.0,178.0,27.0,137.0,0.2523579102763881,0.109999706227967,0.3817331770269968,a,,,,,,,
+Alignment with human disease,target_relation,Drug target is the causal driver†,carries,48.0,82.0,32.0,96.0,0.2520325203252032,0.0607074665862726,0.4516956607581607,a,,,,,,,
+Alignment with human disease,conserved_physiology,Measures conserved physiology‡,other,10.0,22.0,17.0,115.0,0.3067193675889328,0.0335964912280701,0.5806510910815939,a,,,,,,,
+Alignment with human disease,patient_endpoint_type,Objective endpoint vs. rating scale,all,87.0,204.0,20.0,110.0,0.2446524064171122,0.0834299932448699,0.382108583685824,a,,,,,,,
+Standard preclinical practices,species_nonrodent,Non-rodent animal species,all,7.0,20.0,62.0,211.0,0.0561611374407582,-0.1698803842334661,0.2649527169220806,a,,,,,,,
+Standard preclinical practices,background_therapy,Tested with standard-of-care therapy,all,10.0,29.0,53.0,170.0,0.0330628803245436,-0.1802814704477108,0.2388439580466395,a,,,,,,,
+Standard preclinical practices,other_families,Corroborated in ≥2 other model types,all,31.0,118.0,76.0,197.0,-0.1230749376236771,-0.2828366946060488,0.053488471199539,a,,,,,,,
+,,Human loss-of-function genetics,,,,,,,0.5,1.0,b,target_lof_genetics,True,patients_disease,Tests causation in people,8.0,10.0,0.8
+,,Viral replicon or infected culture,,,,,,,0.444047619047619,1.0,b,cell_line_viral,True,engineered_cause,Perturbs the target outside the patient,6.0,8.0,0.75
+,,Syngeneic mouse tumour,,,,,,,0.25,0.9090909090909091,b,syngeneic_tumour,True,engineered_cause,Tests it in another species,6.0,10.0,0.6
+,,Patient cells or organoids,,,,,,,0.25,0.8333333333333334,b,patient_material_ex_vivo,True,patients_disease,Perturbs the target outside the patient,8.0,14.0,0.5714285714285714
+,,Rodent metabolic or renal model,,,,,,,0.2608695652173913,0.7307692307692307,b,metabolic_disease_model,False,provoked_disease+healthy_system_symptom,Tests it in another species,11.0,22.0,0.5
+,,Cell-line xenograft,,,,,,,0.2,0.5609756097560976,b,xenograft_cell_line,True,engineered_cause,Tests it in another species,15.0,39.0,0.38461538461538464
+,,Patient-derived xenograft (PDX),,,,,,,0.0625,0.6190476190476191,b,xenograft_pdx,True,patients_disease,Tests it in another species,6.0,18.0,0.3333333333333333
+,,Cancer cell line,,,,,,,0.05263157894736842,0.5555555555555556,b,cell_line_cancer,True,engineered_cause,Perturbs the target outside the patient,3.0,12.0,0.25
+,,Induced inflammatory model,,,,,,,0.06492459153749476,0.28578296703296663,b,inflammatory_disease_model,False,provoked_disease+healthy_system_symptom,Tests it in another species,9.0,57.0,0.15789473684210525
+,,Human allergen challenge,,,,,,,0.0,0.23076923076923078,b,allergen_challenge_human,False,provoked_disease+healthy_system_symptom,Tests causation in people,1.0,10.0,0.1
+,,Transgenic disease model,,,,,,,0.0,0.0,b,genetic_disease_model,True,engineered_cause,Tests it in another species,0.0,11.0,0.0
+,,Rodent behaviour or pain model,,,,,,,0.0,0.0,b,behaviour_cns_model,False,provoked_disease+healthy_system_symptom,Tests it in another species,0.0,15.0,0.0
