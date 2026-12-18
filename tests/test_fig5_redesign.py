@@ -1,4 +1,4 @@
-"""Reproducibility and numerical-invariance tests for Fig. 5 redesign candidates (Option A & Option B)."""
+"""Reproducibility and numerical-invariance tests for Fig. 5 redesign candidates (Option A, Option B & Option C)."""
 from __future__ import annotations
 
 import shutil
@@ -57,3 +57,38 @@ def test_fig5_option_b_reproduces_deterministically_without_db(tmp_path, monkeyp
     pf.fig5_option_b()
     assert (tmp_path / "fig5_option_b.png").read_bytes() == png_first
     assert (tmp_path / "fig5_option_b.values.csv").read_bytes() == csv_first
+
+
+def test_fig5_option_c_reproduces_deterministically_without_db(tmp_path, monkeypatch):
+    """fig5_option_c() (PR #291 5-way table-bar + 49 diseases >=10 P2-3 targets) reproduces offline & deterministically."""
+    shutil.copyfile(f"{pf.PAPER}/fig5.values.csv", tmp_path / "fig5.values.csv")
+    shutil.copyfile(f"{pf.PAPER}/fig5_option_c.values.csv", tmp_path / "fig5_option_c.values.csv")
+    shutil.copyfile(f"{pf.PAPER}/supplementary_data1.csv", tmp_path / "supplementary_data1.csv")
+    monkeypatch.setattr(pf, "PAPER", str(tmp_path))
+    monkeypatch.setattr(pf, "OUT", str(tmp_path / "no_live_out"))
+
+    pf.fig5_option_c()
+    for name in ("fig5_option_c.pdf", "fig5_option_c.png", "fig5_option_c.svg", "fig5_option_c.values.csv"):
+        assert (tmp_path / name).exists()
+
+    out = pd.read_csv(tmp_path / "fig5_option_c.values.csv")
+    pa = out[out["panel"].eq("a")]
+    pa_all_d = pa[pa["class"].eq("all") & pa["measure"].eq("diseases")].set_index("status")["value"]
+    assert int(round(pa_all_d.sum())) == 14850
+    assert int(round(pa_all_d["Approved, not judged"])) == 512
+    assert int(round(pa_all_d["Approved, not solved"])) == 174
+    pa_all_y = pa[pa["class"].eq("all") & pa["measure"].eq("dalys")]["value"].sum()
+    assert np.isclose(pa_all_y, 2177.812166, atol=1e-3)
+
+    pb = out[out["panel"].eq("b")]
+    assert len(pb) == 49
+    assert int(pb["p23_entries"].min()) >= 10
+    assert int(pb["outcome_50"].eq("solved_by_one_drug").sum()) == 16
+    assert int(pb["outcome_50"].eq("solved_by_stacking").sum()) == 4
+    assert int(pb["outcome_50"].eq("unsolved_with_drugs").sum()) == 29
+
+    png_first = (tmp_path / "fig5_option_c.png").read_bytes()
+    csv_first = (tmp_path / "fig5_option_c.values.csv").read_bytes()
+    pf.fig5_option_c()
+    assert (tmp_path / "fig5_option_c.png").read_bytes() == png_first
+    assert (tmp_path / "fig5_option_c.values.csv").read_bytes() == csv_first
